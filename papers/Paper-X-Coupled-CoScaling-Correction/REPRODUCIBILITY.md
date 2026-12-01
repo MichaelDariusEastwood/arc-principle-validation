@@ -22,13 +22,15 @@ make all        # install + verify (harness) + test-all (both suites)
 |---|---|---|---|
 | Theorems 1-6 numerically consistent with their closed forms (E1-E9) | `make verify` (`code/experiment_coscaling.py`) | `results/verdicts.json`, `results/report.txt`, `figures/*.png` | code matches the maths (10/10 internal-consistency + integrator checks) |
 | Regression: harness output is stable | `make test` (`code/test_coscaling.py`) | - | 12 assertions on the harness |
-| **Independent** re-derivation of the corrected theorems | `make test-independent` (`code/test_theorems_independent.py`) | - | 14 from-scratch checks (no harness import): Thm 2 time-varying limits, Thm 4 equality = linear divergence, Thm 5 non-normal transient + null-axis floor, Thm 6 OU variance, γ₃=1 boundary |
+| **Separately written** regression checks of the corrected theorems | `make test-independent` (`code/test_theorems_independent.py`) | - | 104 parametrised cases in 37 test functions (no harness import), checking the corrected statements of Theorems 1 to 7 at sampled parameter values; all 104 passed in the verification record of 19 October 2026 (`verification/2026-10-19.md`) |
 | β/k estimator recovers known exponents | `make estimator` | stdout | synthetic identifiability only |
 | Real-model harness plumbing | `make selftest` | `results/realmodel/*_selftest.json` | deterministic stub, **not data** |
 
-The two test suites are deliberately independent: `test_coscaling.py` shares the harness
+The two test suites are written separately: `test_coscaling.py` shares the harness
 integrator (regression), while `test_theorems_independent.py` re-implements the dynamics
-from scratch with `scipy.solve_ivp` + matrix exponentials, so a shared bug cannot hide.
+from scratch with `scipy.solve_ivp` and matrix exponentials, so a coding error in the
+harness cannot make the two agree. Neither is a proof, and neither tests the model against
+a real system.
 
 ## Determinism
 
