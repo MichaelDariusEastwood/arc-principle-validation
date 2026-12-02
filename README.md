@@ -132,9 +132,6 @@ never an empirical validation.
 | [Paper XI](papers/Paper-XI-Convergence/) | whether separate fields are converging on the same principle, with the sources compared claim by claim | published |
 | [Paper XII](papers/Paper-XII-Public-Benchmark-Rescoring/) | public benchmark rescoring | published |
 | [Paper XIII](papers/Paper-XIII-Self-Acceleration-Exponent/) | the self-acceleration exponent | published |
-| [Paper C](papers/Paper-C-PNP/) | polymathy and neurodivergent cognition: the Polymathic Neurodivergent Profile (PNP) and the Capability-Adjustment Fallacy | published |
-| [HRIH Paper](papers/HRIH-Paper/) | a cosmological hypothesis | **speculative, outside the empirical core.** No result in this repository bears on it and it is not part of the evidence base |
-| [HRIH, the Bayesian and physical research programme](papers/HRIH-Bayesian-and-Physical-Research-Programme/) | how Bayesian model comparison could weigh the cosmological hypothesis | **speculative, outside the empirical core**; working paper |
 | [The ARC Theory](papers/The-ARC-Theory/) | the theory-level statement | published |
 | [The ARC Theory, two-page form](papers/The-ARC-Theory-Two-Page-Form/) | the theory in two pages | published |
 | [Operational Definitions](papers/Operational-Definitions/) | what the ARC Theory's quantities measure | published |
