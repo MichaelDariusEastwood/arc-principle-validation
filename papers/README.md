@@ -104,10 +104,6 @@ Claude Sonnet 4 is acceptable for scoring, laundering, and development only. Nev
 
 When referencing another paper in running text, do NOT include the version number. Write 'see Paper III', not 'see Paper III v11'. Version numbers appear only in formal REFERENCES sections.
 
-## Other Files in This Directory
-
-- `GLOSSARY.md` - Shared glossary of terms used across all papers
-
 ## OSF Project
 
 All papers are deposited at OSF under project DOI: [10.17605/OSF.IO/6C5XB](https://doi.org/10.17605/OSF.IO/6C5XB)
