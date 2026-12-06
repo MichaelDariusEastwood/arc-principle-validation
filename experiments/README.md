@@ -9,9 +9,10 @@ and what its evidence is worth.
 `<what-it-measures>__<the-document-it-supports>`
 
 The double underscore separates the two halves. A folder supporting more than one
-document names them together, as `Papers-IV-a-b-c-d` does. Three folders carry no
+document names them together, as `Papers-IV-a-b-c-d` does. Four folders carry no
 document suffix: `shared/` and `arc-scaling-lineage/`, which support no single
-document, and `unit-83-counted-p21/`, which holds a registered study unit.
+document; `unit-83-counted-p21/`, which holds a registered study unit; and
+`eden-lab-engine/`, which holds the engine that runs the registered study units.
 
 ## What a folder contains
 
@@ -39,6 +40,7 @@ beside the existing one.
 | `blind-prediction-test__Paper-III-and-Foundational` | Paper III, Foundational | a prediction recorded before the outcome was seen, with its forensic analysis | supporting |
 | `analysis-tools__Cross-Programme` | Papers II, IV.a to IV.d, V | shared analysis code, not a result | tooling |
 | `shared` | all experiments | the gateway adapter the experiment scripts share | tooling |
+| `eden-lab-engine` | Units 82 and 83b, registered study units | the Eden Lab engine that runs them, release 1.1.2 | tooling |
 | `arc-scaling-lineage` | none directly | the four early standalone scaling scripts, kept as a record | superseded |
 | `unit-83-counted-p21` | Unit 83, a registered study unit | a counted test of in-loop correction with depth: the registered code and the record of its run | registered |
 
