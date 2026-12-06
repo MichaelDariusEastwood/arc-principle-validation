@@ -1,6 +1,6 @@
 # EXPERIMENTS-INDEX: the map of every experiment in the programme
 
-**Updated 26 November 2026.** The table below gives each experiment's home. Parts 1 and 2 after it list every file of each home and say what it is.
+**Updated 6 December 2026.** The table below gives each experiment's home. Parts 1 and 2 after it list every file of each home and say what it is.
 
 ## Where each experiment lives (read this first)
 
@@ -19,6 +19,7 @@
 | [`experiments/unit-83-counted-p21/`](experiments/unit-83-counted-p21/) | Unit 83, a registered study unit: a counted test of in-loop correction with depth | its registered code and the record of its run |
 | [`experiments/analysis-tools__Cross-Programme/`](experiments/analysis-tools__Cross-Programme/) | Papers II, IV.a to IV.d and V | shared analysis code; no result of its own |
 | [`experiments/shared/`](experiments/shared/) | the experiment scripts | the adapter they share; no result of its own |
+| [`experiments/eden-lab-engine/`](experiments/eden-lab-engine/) | Units 82 and 83b, registered study units | the Eden Lab engine that runs them, release 1.1.2; no result of its own |
 | [`experiments/arc-scaling-lineage/`](experiments/arc-scaling-lineage/) | none directly | four early scripts, kept as a record; superseded |
 | [`instruments/`](instruments/) | the theory's registered propositions | reference code for runs not yet made; no result |
 
@@ -582,6 +583,22 @@ Holds the gateway adapter that the experiment scripts share. Its evidence tier i
 2 files, all listed.
 
 Where the result and its status are stated: no result belongs to this home; its README says that nothing here produces a result of its own.
+
+### `experiments/eden-lab-engine/`: Units 82 and 83b, registered study units
+
+Holds the Eden Lab engine, the one program that runs the registered studies, at release 1.1.2. Its evidence tier in `experiments/README.md`: tooling.
+
+- `README.md`: what the engine is and what it never does, the release's hashes, and what is not here yet.
+- `1.1.2/eden_lab.py`: the engine.
+- `1.1.2/eden_lab_companion.py`: the companion that guides a person through a unit's steps.
+- `1.1.2/ENGINE-NOTES.md`: the release's notes, each repair with its finding.
+- `1.1.2/REPAIR-LOG.md`: the log of repairs across releases.
+- `1.1.2/ENGINE-SHA256.txt`: the SHA-256 of each file of the release.
+- `1.1.2/Run-Unit-83b.command`: the release's own launcher for Unit 83b's first lab folder, kept because the release lists it; not the way to run Unit 83b.
+
+7 files, all listed.
+
+Where the result and its status are stated: no result belongs to this home; the results of the units it runs are stated with their registrations on OSF.
 
 ### `experiments/arc-scaling-lineage/`: none directly
 
