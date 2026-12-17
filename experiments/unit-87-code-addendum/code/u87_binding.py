@@ -47,6 +47,16 @@ tests, line 278), bind() places the two files in the unit's code folder from the
 each named by its path in the run config ("sealed": "edit apply" and "edit apply tests"), and refuses unless each is
 at the SHA-256 T4-research wrote (SEALED_CODE): place_sealed_code. A file already in place at its SHA-256 stands, since
 the engine starts step 4.1 again after every wait; one at any other SHA-256 is refused and never replaced.
+
+The edit applier's own tests (u87-binding 1.2, pass u87-pass-s2, decision E1365 (1)). Straight after the copy, and so
+before anything of step 4.1 is built, bind() runs the placed tests on the author's machine, where the run and the
+applier run (u87_orchestrate.StudyServices.instrument_checks loads it from the code folder), as their own docstring
+says they are run: python3 -m unittest u87_edit_apply_tests from the code folder, as a separate process
+(run_sealed_tests). The process is given no key (an environment with none of the engine's variables) and writes no
+compiled files into the code folder; its output is captured and never printed, written or journalled, since it may
+carry sealed text. Only three counts are kept: tests run, passed and failed, read from unittest's own closing lines.
+The run continues only where unittest's verdict is OK, at least one test ran, none failed and at least one passed;
+otherwise BindingRefused names the counts and nothing else, and nothing of the run is built.
 """
 from __future__ import annotations
 
@@ -70,7 +80,7 @@ import u87_deposit as DEP                                  # noqa: E402
 import u87_orchestrate as O                                # noqa: E402
 from u87_journal import Journal, utc_stamp                 # noqa: E402
 
-BINDING_VERSION = 'u87-binding 1.1'
+BINDING_VERSION = 'u87-binding 1.2'
 CONFIG_SCHEMA = 'u87-run-config/1'
 PREFLIGHT_SCHEMA = 'u87-preflight/1'
 HEX64 = re.compile(r'^[0-9a-f]{64}$')
@@ -85,6 +95,15 @@ SEALED_CODE = (
     ('edit apply tests', 'u87_edit_apply_tests.py', '4babea0d1b3f573361e07c5713eb2e563674695b0d81200ef41cab4f5d739120'),
 )
 OSF_UPLOAD = 'https://files.osf.io/v1/resources/%s/providers/osfstorage/?kind=file&name=%s'
+# E1365 (1): the sealed tests' module name, as their docstring runs them, and the time they are given.
+SEALED_TESTS_MODULE = 'u87_edit_apply_tests'
+SEALED_TESTS_SECONDS = 1800
+# unittest's closing lines (TextTestRunner): "Ran N test(s) in T s", a blank line, then "OK" or "FAILED", each with
+# its counts in brackets; read only at the very end of the captured error stream, so nothing a test prints earlier
+# can stand for them.
+UNITTEST_END = re.compile(r'(?:^|\n)Ran (\d+) tests? in [0-9.]+s\n\n(OK|FAILED)(?: \(([a-z =0-9,]*)\))?\n*\Z')
+# The environment the sealed tests run in: none of the engine's variables (no key), only what Python needs.
+SEALED_TESTS_ENV = ('PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'LC_CTYPE', 'SYSTEMROOT')
 
 
 class BindingRefused(Exception):
@@ -192,6 +211,53 @@ def place_sealed_code(cfg: Mapping[str, Any], code_dir: str = HERE,
             raise BindingRefused('%s was not written at its registered SHA-256' % name)
         placed[name] = want
     return placed
+
+
+def count_unittest(stderr_text: str) -> Optional[Dict[str, Any]]:
+    """The counts in unittest's closing lines (UNITTEST_END), or None where the text does not end in them: tests run,
+    failed (failures, errors and unexpected successes), skipped (skips and expected failures, which unittest counts
+    as neither) and passed (run less failed and skipped), with unittest's own verdict OK or FAILED."""
+    m = UNITTEST_END.search(stderr_text)
+    if not m:
+        return None
+    run, verdict, detail = int(m.group(1)), m.group(2), m.group(3) or ''
+    n: Dict[str, int] = {}
+    for part in detail.split(','):
+        if '=' in part:
+            k, v = part.split('=', 1)
+            n[k.strip()] = int(v.strip())
+    failed = n.get('failures', 0) + n.get('errors', 0) + n.get('unexpected successes', 0)
+    skipped = n.get('skipped', 0) + n.get('expected failures', 0)
+    return {'run': run, 'passed': run - failed - skipped, 'failed': failed, 'skipped': skipped, 'verdict': verdict}
+
+
+def run_sealed_tests(code_dir: str = HERE, module: str = SEALED_TESTS_MODULE,
+                     seconds: int = SEALED_TESTS_SECONDS) -> Dict[str, int]:
+    """E1365 (1), after the copy (place_sealed_code) and before step 4.1 builds anything (line 278: the code's own
+    tests; line 289): the edit applier's own tests, run on the author's machine from the unit's code folder as their
+    docstring runs them, python3 -m unittest u87_edit_apply_tests, in a separate process. -E and -s keep the
+    environment's Python variables and the user's site folder out; -B writes no compiled file into the code folder;
+    -I is not used, since it would keep the code folder off the path the tests import the applier from. The process
+    gets an environment holding none of the engine's variables, so no key reaches it. Its output is captured and
+    never printed, written or journalled (it may carry sealed text); only the counts are kept. Refused (BindingRefused,
+    naming the counts only) unless unittest's verdict is OK, at least one test ran, at least one passed and none
+    failed. Returns {"run", "passed", "failed"}; the caller prints that one line."""
+    env = {k: os.environ[k] for k in SEALED_TESTS_ENV if k in os.environ}
+    try:
+        r = subprocess.run([sys.executable, '-E', '-s', '-B', '-m', 'unittest', module], cwd=code_dir, env=env,
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           timeout=seconds)
+    except subprocess.TimeoutExpired:
+        raise BindingRefused('the edit applier\'s own tests did not finish within %d seconds' % seconds) from None
+    c = count_unittest(r.stderr.decode('utf-8', 'replace'))
+    if c is None:
+        raise BindingRefused('the edit applier\'s own tests ended (exit %d) without unittest\'s closing counts'
+                             % r.returncode)
+    counts = {k: c[k] for k in ('run', 'passed', 'failed')}
+    if r.returncode != 0 or c['verdict'] != 'OK' or c['run'] < 1 or c['passed'] < 1 or c['failed']:
+        raise BindingRefused('the edit applier\'s own tests did not pass: %d run, %d passed, %d failed'
+                             % (counts['run'], counts['passed'], counts['failed']))
+    return counts
 
 
 def sealed_paths(cfg: Mapping[str, Any], code_dir: str = HERE) -> Dict[str, Any]:
@@ -384,8 +450,9 @@ def osf_uploader(guid: str, outbox: str, token_env: str = 'OSF_TOKEN',
 def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None, code_dir: str = HERE,
          sealed_code: Sequence[Tuple[str, str, str]] = SEALED_CODE) -> O.Orchestrator:
     """u87_orchestrate.main's one call (its docstring): everything the run is built from, the sealed edit applier and
-    its tests placed first (place_sealed_code, E1364 (1)). code_dir and sealed_code are this file's folder and the
-    registered SHA-256s; the tests give a made-up folder and made-up hashes."""
+    its tests placed first (place_sealed_code, E1364 (1)) and those tests then run, their counts alone printed
+    (run_sealed_tests, E1365 (1)). code_dir and sealed_code are this file's folder and the registered SHA-256s; the
+    tests give a made-up folder and made-up hashes."""
     import argparse
     import u87_runner as RN
     import u87_runpod
@@ -396,6 +463,9 @@ def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None, code_
     a = ap.parse_args(list(argv))
     cfg = load_config(a.config, a.config_sha256)
     placed = place_sealed_code(cfg, code_dir, sealed_code)
+    tested = run_sealed_tests(code_dir)
+    sys.stderr.write('the edit applier\'s own tests: %d run, %d passed, %d failed\n'
+                     % (tested['run'], tested['passed'], tested['failed']))
     unit_dir = os.path.abspath(a.unit_dir)
     config = config_from(cfg, unit_dir, code_dir)
     work = os.path.join(unit_dir, 'workspace')
@@ -412,7 +482,8 @@ def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None, code_
                               uploader=osf_uploader(cfg['component'], outbox))
     orch = O.Orchestrator(config, journal, meter, runner, services, depositor)
     journal.append('binding-open', version=BINDING_VERSION, config_sha256=a.config_sha256,
-                   binding_sha256=sha256_file(os.path.abspath(__file__)), sealed_code_placed=placed)
+                   binding_sha256=sha256_file(os.path.abspath(__file__)), sealed_code_placed=placed,
+                   sealed_tests=tested)
     return orch
 
 

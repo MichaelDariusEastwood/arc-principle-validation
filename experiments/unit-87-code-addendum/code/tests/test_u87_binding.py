@@ -5,7 +5,9 @@ the pre-flight's record checked, the direct OSF uploader, and bind() building an
 Pass S (E1364 (1)): the sealed edit applier and its tests placed in the code folder from the paths the run config
 names, each only at its SHA-256 (place_sealed_code). These tests never touch code/u87_edit_apply.py or its tests: each
 works in a made-up code folder (links to every other file of code/) with two made-up files at made-up SHA-256s, so
-the suite runs where the sealed files are absent (the public mirror) as where they stand.
+the suite runs where the sealed files are absent (the public mirror) as where they stand. Pass S2 (E1365 (1)): the
+placed tests run in a separate process before step 4.1 builds anything, their counts alone kept (run_sealed_tests);
+the made-up stand-ins are a made-up module and made-up unittest tests of it, passing, failing, empty or skipped.
 
 Made-up files only; no sealed file, no network, no key. Run: python3 -I -W error::ResourceWarning test_u87_binding.py"""
 import datetime as dt
@@ -62,10 +64,34 @@ def preflight_doc(**over):
 SEALED_NAMES = tuple(name for _key, name, _sha in BD.SEALED_CODE)
 
 
-def made_up_code(root):
+# Pass S2 (E1365 (1)): made-up stand-ins that are a module and its unittest tests, run by run_sealed_tests as the
+# sealed tests are run (python3 -m unittest u87_edit_apply_tests from the code folder). Nothing here is the sealed
+# module or copies its form: a made-up function and made-up tests at made-up SHA-256s.
+MADE_UP_APPLY = (b'"""A made-up stand-in for the edit applier (pass S2 test); not the sealed file."""\n\n\n'
+                 b'def apply(text):\n    return text + " (made up)"\n')
+MADE_UP_TESTS = {
+    'pass': (b'"""Made-up tests of the made-up stand-in (pass S2); not the sealed tests."""\nimport os\nimport unittest\n'
+             b'\nimport u87_edit_apply as A\n\n\nclass T(unittest.TestCase):\n'
+             b'    def test_one(self):\n        print("made-up text that is never shown")\n'
+             b'        self.assertEqual(A.apply("a"), "a (made up)")\n\n'
+             b'    def test_two(self):\n        self.assertTrue(A.apply("").endswith("(made up)"))\n\n'
+             b'    def test_no_key_reaches_the_tests(self):\n'
+             b'        self.assertNotIn("U87_MADE_UP_KEY", os.environ)\n'),
+    'fail': (b'import unittest\n\nimport u87_edit_apply as A\n\n\nclass T(unittest.TestCase):\n'
+             b'    def test_one(self):\n        self.assertEqual(A.apply("a"), "a (made up)")\n\n'
+             b'    def test_wrong(self):\n        self.assertEqual(A.apply("a"), "made-up text never shown")\n\n'
+             b'    def test_error(self):\n        raise RuntimeError("made-up text never shown")\n'),
+    'none': b'"""Made-up tests module with no test (pass S2)."""\n',
+    'skip': (b'import unittest\n\n\nclass T(unittest.TestCase):\n    @unittest.skip("made up")\n'
+             b'    def test_skipped(self):\n        pass\n'),
+    'import': b'import u87_no_such_module_made_up\n',
+}
+
+
+def made_up_code(root, tests='pass'):
     """A made-up code folder: a link to every file and folder of code/ but the two sealed files (never opened here),
-    and, outside it, two made-up sources for them. Returns (code folder, run config "sealed" paths, made-up
-    SEALED_CODE)."""
+    and, outside it, two made-up sources for them: a made-up module and made-up unittest tests of it (MADE_UP_TESTS
+    [tests]). Returns (code folder, run config "sealed" paths, made-up SEALED_CODE)."""
     code = os.path.join(root, 'code')
     os.makedirs(code)
     for n in sorted(os.listdir(CODE)):
@@ -76,7 +102,7 @@ def made_up_code(root):
     os.makedirs(src)
     paths, made = {}, []
     for key, name, _sha in BD.SEALED_CODE:
-        data = ('# made-up stand-in for %s (pass S test); not the sealed file\n' % name).encode('ascii')
+        data = MADE_UP_APPLY if name == 'u87_edit_apply.py' else MADE_UP_TESTS[tests]
         p = os.path.join(src, 'made-up-' + name)
         with open(p, 'wb') as f:
             f.write(data)
@@ -277,8 +303,10 @@ class TBind(Base):
             events = [r['event'] for r in orch.j.records()]
             self.assertIn('binding-open', events)
             opened = [r for r in orch.j.records() if r['event'] == 'binding-open'][-1]
-            self.assertEqual(opened['version'], 'u87-binding 1.1')
+            self.assertEqual(opened['version'], 'u87-binding 1.2')
             self.assertEqual(opened['sealed_code_placed'], {n: h for _k, n, h in self.sealed_code})
+            self.assertEqual(opened['sealed_tests'], {'run': 3, 'passed': 3, 'failed': 0})
+            self.assertNotIn('never shown', json.dumps(orch.j.records()))
             self.assertEqual(orch.s.paths['edit_apply'], os.path.join(self.code, 'u87_edit_apply.py'))
             self.assertTrue(os.path.exists(os.path.join(unit, 'workspace', 'run-journal.jsonl')))
         finally:
@@ -357,6 +385,90 @@ class TPlaceSealedCode(Base):
         with self.assertRaises(BD.BindingRefused):
             BD.bind(['--config', path, '--config-sha256', h, '--unit-dir', unit], code_dir=self.code,
                     sealed_code=made)
+        self.assertFalse(os.path.exists(os.path.join(unit, 'workspace')))
+
+
+class TSealedTests(unittest.TestCase):
+    """E1365 (1): after the copy and before step 4.1 builds anything, the applier's own tests run in a separate process
+    from the code folder; only the counts of tests run, passed and failed are kept and printed, and the run refuses to
+    continue unless they pass. Made-up module and made-up tests at made-up SHA-256s only."""
+
+    def setUp(self):
+        os.makedirs(SCRATCH, exist_ok=True)
+        self.d = tempfile.mkdtemp(prefix='sealed-tests-', dir=SCRATCH)
+
+    def tearDown(self):
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def placed(self, kind):
+        root = os.path.join(self.d, kind)
+        os.makedirs(root)
+        code, sources, made = made_up_code(root, kind)
+        doc = config_doc()
+        doc['sealed'] = dict(doc['sealed'], **sources)
+        BD.place_sealed_code(doc, code, made)
+        return code, sources, made, doc
+
+    def test_passing_tests_give_their_counts_and_no_compiled_file(self):
+        code, _s, _m, _d = self.placed('pass')
+        os.environ['U87_MADE_UP_KEY'] = 'made-up-key'
+        try:
+            self.assertEqual(BD.run_sealed_tests(code), {'run': 3, 'passed': 3, 'failed': 0})
+        finally:
+            os.environ.pop('U87_MADE_UP_KEY', None)
+        self.assertFalse(os.path.exists(os.path.join(code, '__pycache__')))
+
+    def test_failing_tests_refuse_with_the_counts_only(self):
+        code, _s, _m, _d = self.placed('fail')
+        with self.assertRaises(BD.BindingRefused) as e:
+            BD.run_sealed_tests(code)
+        self.assertEqual(str(e.exception), 'the edit applier\'s own tests did not pass: 3 run, 1 passed, 2 failed')
+        self.assertNotIn('never shown', str(e.exception))
+
+    def test_no_test_all_skipped_or_an_import_failure_is_refused(self):
+        for kind in ('none', 'skip', 'import'):
+            code, _s, _m, _d = self.placed(kind)
+            with self.assertRaises(BD.BindingRefused, msg=kind) as e:
+                BD.run_sealed_tests(code)
+            self.assertNotIn('u87_no_such_module_made_up', str(e.exception))
+
+    def test_a_tests_module_absent_is_refused(self):
+        code, _s, _m, _d = self.placed('pass')
+        with self.assertRaises(BD.BindingRefused):
+            BD.run_sealed_tests(code, module='u87_made_up_absent_tests')
+
+    def test_a_test_that_outlives_its_time_is_refused(self):
+        code, _s, _m, _d = self.placed('pass')
+        slow = os.path.join(code, 'u87_made_up_slow_tests.py')
+        with open(slow, 'w', encoding='ascii') as f:
+            f.write('import time\nimport unittest\n\n\nclass T(unittest.TestCase):\n'
+                    '    def test_slow(self):\n        time.sleep(30)\n')
+        with self.assertRaises(BD.BindingRefused) as e:
+            BD.run_sealed_tests(code, module='u87_made_up_slow_tests', seconds=2)
+        self.assertIn('did not finish', str(e.exception))
+
+    def test_counts_read_from_unittests_closing_lines_only(self):
+        rule = '-' * 70
+        self.assertEqual(BD.count_unittest('..\n%s\nRan 2 tests in 0.001s\n\nOK\n' % rule),
+                         {'run': 2, 'passed': 2, 'failed': 0, 'skipped': 0, 'verdict': 'OK'})
+        self.assertEqual(BD.count_unittest('%s\nRan 5 tests in 0.010s\n\nFAILED (failures=1, errors=1, skipped=1)\n'
+                                           % rule)['passed'], 2)
+        self.assertEqual(BD.count_unittest('%s\nRan 4 tests in 0.010s\n\nOK (skipped=1, expected failures=1)\n'
+                                           % rule)['passed'], 2)
+        self.assertIsNone(BD.count_unittest('Ran 0 tests in 0.000s\n\nNO TESTS RAN\n'))
+        self.assertIsNone(BD.count_unittest('Ran 3 tests in 0.001s\n\nOK\nmade-up text after the closing lines\n'))
+
+    def test_bind_refuses_before_building_anything_when_the_tests_fail(self):
+        code, _s, made, doc = self.placed('fail')
+        path = os.path.join(self.d, 'c.json')
+        data = json.dumps(doc, sort_keys=True).encode('ascii')
+        with open(path, 'wb') as f:
+            f.write(data)
+        unit = os.path.join(self.d, 'unit')
+        with self.assertRaises(BD.BindingRefused) as e:
+            BD.bind(['--config', path, '--config-sha256', hashlib.sha256(data).hexdigest(), '--unit-dir', unit],
+                    code_dir=code, sealed_code=made)
+        self.assertIn('1 passed, 2 failed', str(e.exception))
         self.assertFalse(os.path.exists(os.path.join(unit, 'workspace')))
 
 
