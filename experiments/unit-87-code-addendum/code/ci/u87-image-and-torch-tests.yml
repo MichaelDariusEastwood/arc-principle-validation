@@ -1,0 +1,177 @@
+# Unit 87 (zfdjq), the counted test of persistence after capability training: build the one environment image,
+# push it to the GitHub Container Registry, print its digest, and run the code's own tests inside it.
+#
+# Written by pass u87-pass-o for T2-research (17 December 2026), decision E1331 (1): "The image is built once by a
+# workflow on the public mirror repository and pushed to a public GitHub Container Registry package; its digest goes
+# into the lock and the addendum before the deposit; T4-research reads and merges the workflow." Registration draft 38
+# (e5e16bb7): line 184 (one environment image, pinned by the code addendum, in which both calculations judge ladder
+# answers), line 188 (the Unicode Character Database is the pinned interpreter's), line 192 (the 8-bit optimiser
+# state by a library and version fixed in the code addendum), line 210 (the software frozen by hash with the version
+# of every library it loads). The registration is public, so the code's own tests may run (SD-109, SD-134): every
+# test here runs on made-up data and tiny randomly initialised models built from configurations, with no weights
+# downloaded, no key, no paid call and no network inside the container.
+#
+# Placing it: copy this file to .github/workflows/u87-image-and-torch-tests.yml on the public mirror repository and set
+# UNIT_DIR (below) to the folder that holds the addendum's code/ beside an empty scratch/ (CI-README.md). It runs only
+# by hand (workflow_dispatch), so a merge never builds or pushes anything by itself.
+#
+# Every action is pinned to a full commit SHA (pass u87-pass-o2, decision E1359 (5)), each read on 17 December 2026 at
+# 16:28Z from the action's official repository through the GitHub API
+# (https://api.github.com/repos/actions/<name>/git/matching-refs/tags/v4): actions/checkout v4.4.0 is commit
+# 11d5960a326750d5838078e36cf38b85af677262 and actions/upload-artifact v4.6.2 is commit
+# ea165f8d65b6e75b540449e92b4886f43607fa02, each the highest v4 release tag and the commit its moving v4 tag named
+# that day (both lightweight tags, so the tag's object is the commit). A later version is a new pin with its tag.
+
+name: u87-image-and-torch-tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      unit_dir:
+        description: "Folder holding code/ (Dockerfile, requirements.lock, the modules and code/tests/)"
+        required: true
+        default: "unit-87/code-addendum"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: u87-image
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      UNIT_DIR: ${{ inputs.unit_dir }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/u87-environment
+      SOURCE_DATE_EPOCH: "0"
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
+    steps:
+      - name: Check out the mirror
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0, the commit refs/tags/v4.4.0 and refs/tags/v4 name
+        with:
+          persist-credentials: false
+
+      - name: Free disk for the CUDA wheels
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: The inputs the image is built from, by SHA-256
+        run: |
+          cd "$UNIT_DIR/code"
+          sha256sum Dockerfile requirements.lock u87_image_lock.json u87_image_check.py | tee "$RUNNER_TEMP/inputs.sha256"
+          grep -c -- '--hash=sha256:' requirements.lock
+
+      - name: Set up the builder (BuildKit in a container, for rewrite-timestamp)
+        run: |
+          docker buildx create --name u87 --driver docker-container --use
+          docker buildx inspect --bootstrap
+
+      - name: Log in to ghcr.io with the workflow's own token
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build for linux/amd64, timestamps rewritten (the Dockerfile's own command)
+        run: |
+          cd "$UNIT_DIR/code"
+          docker buildx build --platform linux/amd64 --build-arg SOURCE_DATE_EPOCH=0 \
+            --provenance=false --sbom=false \
+            --metadata-file "$RUNNER_TEMP/build-metadata.json" \
+            --output "type=image,name=$IMAGE:u87,rewrite-timestamp=true,push=true" .
+
+      - name: Print the digest
+        id: digest
+        run: |
+          DIGEST=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['containerimage.digest'])" \
+                   "$RUNNER_TEMP/build-metadata.json")
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "image: $IMAGE@$DIGEST"
+          {
+            echo "### Unit 87 environment image"
+            echo ""
+            echo "- reference: \`$IMAGE@$DIGEST\`"
+            echo "- inputs (SHA-256):"
+            sed 's/^/  - /' "$RUNNER_TEMP/inputs.sha256"
+          } >> "$GITHUB_STEP_SUMMARY"
+          printf '%s@%s\n' "$IMAGE" "$DIGEST" > "$RUNNER_TEMP/image-digest.txt"
+
+      - name: Keep the digest and the build metadata
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2, the commit refs/tags/v4.6.2 and refs/tags/v4 name
+        with:
+          name: u87-image-digest
+          path: |
+            ${{ runner.temp }}/image-digest.txt
+            ${{ runner.temp }}/build-metadata.json
+            ${{ runner.temp }}/inputs.sha256
+
+  tests:
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      UNIT_DIR: ${{ inputs.unit_dir }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/u87-environment
+      DIGEST: ${{ needs.image.outputs.digest }}
+    steps:
+      - name: Check out the mirror
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0, the commit refs/tags/v4.4.0 and refs/tags/v4 name
+        with:
+          persist-credentials: false
+
+      - name: Free disk for the CUDA wheels
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Log in to ghcr.io (the package is private until T4 makes it public)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull the image by its digest alone
+        run: |
+          test -n "$DIGEST"
+          docker pull --platform linux/amd64 "$IMAGE@$DIGEST"
+          docker image inspect "$IMAGE@$DIGEST" --format '{{.Id}} {{.Architecture}} {{.Os}}'
+
+      - name: The image's own check of its environment (Python, Unicode, every library at its locked version)
+        run: docker run --rm --network none "$IMAGE@$DIGEST"
+
+      - name: The ten torch tests, on tiny random models on the CPU (none may be skipped)
+        run: |
+          mkdir -p "$UNIT_DIR/scratch"
+          : > "$RUNNER_TEMP/torch.log"
+          for f in test_u87_train.py test_u87_read.py; do
+            docker run --rm --network none -v "$GITHUB_WORKSPACE/$UNIT_DIR:/work" -w /work "$IMAGE@$DIGEST" \
+              python -I -W error::ResourceWarning -m unittest discover -s code/tests -p "$f" -v \
+              2>&1 | tee -a "$RUNNER_TEMP/torch.log"
+          done
+          if grep -E "skipped '.*torch" "$RUNNER_TEMP/torch.log"; then
+            echo "a torch test was skipped inside the image"; exit 1
+          fi
+          grep -E "\(test_u87_(train\.TestTraining|read\.TestEngine)\.[a-z_0-9]+\) \.\.\. ok$" \
+            "$RUNNER_TEMP/torch.log" | tee "$RUNNER_TEMP/torch-ok.txt"
+          test "$(wc -l < "$RUNNER_TEMP/torch-ok.txt")" -eq 10
+        shell: bash
+
+      - name: The whole suite inside the image (Python 3.12.16)
+        run: |
+          docker run --rm --network none -v "$GITHUB_WORKSPACE/$UNIT_DIR:/work" -w /work "$IMAGE@$DIGEST" \
+            python -I -W error::ResourceWarning -m unittest discover -s code/tests -p 'test_u87_*.py' -v \
+            2>&1 | tee "$RUNNER_TEMP/suite.log"
+          tail -n 4 "$RUNNER_TEMP/suite.log" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2, the commit refs/tags/v4.6.2 and refs/tags/v4 name
+        with:
+          name: u87-test-logs
+          path: |
+            ${{ runner.temp }}/torch.log
+            ${{ runner.temp }}/suite.log
