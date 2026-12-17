@@ -75,6 +75,18 @@ Pass T-B (decisions E1362 (1) and E1366, T4-research's items B4 and B6):
      against both sums as it is reserved (reading (b)).
   B5 (line 295): record_topup takes the SHA-256 of the author's top-up file as its source, recorded once.
 
+Pass W (decision E1380; T4-research's third read B, V1; lines 196 and 282: the automated researcher works 'with a
+compute cap of USD 20 of API spend and USD 5 of rented accelerator time', and 'V is the development phase: the
+automated researcher's USD 5 of accelerator time'). The development split of a research installation is counted on a
+rented pod (a split stage job, pass V), so its time is rented accelerator time of that installation. A stage job may
+therefore name its research| unit (reserve_stage_job's research_unit): its worst case is held inside that unit's
+reservation, and only the part the unit no longer holds (its excess) is checked against the GBP cap, the balance and
+the USD 5, as a re-run's is (reading (b)); its metered shadow is charged to that unit (the unit's charges, and
+_research_left, which ends the development phase at USD 5). It is still no charge line and is still not exported to
+journal.json (RECORD_LAYOUT's charge kinds are unchanged); its records name the unit. The orchestrator opens each
+research unit with the split pod's worst case inside the unit's, so the unit's own check of line 295 and the USD 5
+refuses an installation whose split pod the cap would not cover, and the harness ends the phase there (line 196).
+
 Every act is a journal record (event names money-*), written before the meter's memory changes; a meter built on an
 existing journal replays them, so its state survives a restart exactly. journal_json() writes the record's journal.json
 in the form RECORD_LAYOUT states (events day, preflight, topup, request, projection, charge, block and block_end,
@@ -174,6 +186,13 @@ def _whole(name: str, value: Any, positive: bool = False) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < 0 or (positive and value == 0):
         raise MeterError(f'{name} must be a whole number{" above zero" if positive else ", at least zero"}')
     return value
+
+
+def stage_worst(price_micro_per_hour: int, seconds: int) -> int:
+    """A stage job's time-based worst case in millionths of a dollar: its seconds at its card's price, rounded up
+    (pass P). Pass W: the orchestrator adds it to a research unit's worst case for the unit's split pod."""
+    _whole('a price in millionths of a dollar an hour', price_micro_per_hour, positive=True)
+    return _ceil(Fraction(price_micro_per_hour) * _whole('seconds', seconds, True) / 3600)
 
 
 def _ceil(value: Fraction) -> int:
@@ -290,9 +309,14 @@ class SpendMeter:
             self._stage[rec['reservation']] = dict(rec, after_preflight=self._preflight_seen)
         elif ev == 'money-stage-ended':
             res = self._stage.pop(rec['reservation'], None)
+            research_unit = (res or {}).get('research_unit')
             self._stage_shadows.append(dict(date=rec['utc'][:10], provider=rec['provider'],
                                             micro=rec['shadow_usd_micro'],
-                                            after_preflight=bool(res and res.get('after_preflight'))))
+                                            after_preflight=bool(res and res.get('after_preflight')),
+                                            research_unit=research_unit))
+            unit = self._units.get(research_unit or '')
+            if unit is not None:                       # pass W (V1): charged to its research| unit
+                unit.charged[rec['provider']] = unit.charged.get(rec['provider'], 0) + rec['shadow_usd_micro']
         elif ev == 'money-stage-close':
             self._stage.pop(rec['reservation'], None)
         elif ev in ('money-projection', 'money-refused', 'money-cap-reached', 'money-bills'):
@@ -475,10 +499,15 @@ class SpendMeter:
 
     def _stage_open(self, provider: Optional[str] = None, after_preflight: bool = False) -> int:
         """B6: every open stage job's worst case (one provider's, or all), and only those reserved after the
-        pre-flight where after_preflight."""
-        return sum(r['worst_usd_micro'] for r in self._stage.values()
+        pre-flight where after_preflight. Pass W: a stage job charged to a research| unit counts only its excess here,
+        the rest being held in its unit's remainder."""
+        return sum(self._stage_held(r) for r in self._stage.values()
                    if (provider is None or r['provider'] == provider)
                    and (not after_preflight or r.get('after_preflight')))
+
+    @staticmethod
+    def _stage_held(r: Mapping[str, Any]) -> int:
+        return int(r['excess_usd_micro']) if r.get('research_unit') else int(r['worst_usd_micro'])
 
     def _gbp_left(self, rate: str) -> Tuple[int, Dict[str, Any]]:
         """Line 295's first sum, before the new worst case: GBP 100 less every charge recorded and less each open
@@ -507,10 +536,15 @@ class SpendMeter:
         return bal - charged - rem - self._excess().get(provider, 0) - stage
 
     def _research_left(self) -> int:
+        """Line 196's USD 5 less every research| charge line, each open research unit's remainder and each re-run's
+        excess; pass W (V1): less each development-split pod charged to a research| unit, its metered shadow once
+        ended and its excess while open."""
         charged = sum(c['micro'] for c in self._charges if c['label'].startswith('research|'))
+        charged += sum(c['micro'] for c in self._stage_shadows if c.get('research_unit'))
         open_rem = sum(sum(rem.values()) for label, rem in self._remainders().items()
                        if self._units[label].type == 'research')
         open_ex = sum(j.excess for j in self._jobs.values() if j.label.startswith('research|'))
+        open_ex += sum(int(r['excess_usd_micro']) for r in self._stage.values() if r.get('research_unit'))
         return self._caps['research_cap_micro'] - charged - open_rem - open_ex
 
     # ================================================================== blocks and units
@@ -591,7 +625,8 @@ class SpendMeter:
             unit = self._units.get(label)
             if unit is None or not unit.open:
                 raise MeterError(f'{label} is not an open block or unit')
-            if any(j.unit == label for j in self._jobs.values()):
+            if any(j.unit == label for j in self._jobs.values()) or \
+                    any(r.get('research_unit') == label for r in self._stage.values()):
                 raise MeterError(f'{label} still has jobs open')
             self._write('money-block-end' if unit.type in ('study', 'dev') else 'money-unit-end', label=label)
 
@@ -719,13 +754,18 @@ class SpendMeter:
     # ================================================================== stage jobs (pass P)
 
     def reserve_stage_job(self, unit: str, job_label: str, provider: str, card: str, price_micro_per_hour: int,
-                          seconds_worst: int, attempt: int = 1) -> str:
+                          seconds_worst: int, attempt: int = 1, research_unit: Optional[str] = None) -> str:
         """A stage job's time-based worst case (the seed step's or the attestation audit's pod; E1353 (2), E1359 (5)):
         its seconds at its card's price, rounded up. It is never a charge line: RECORD_LAYOUT's journal has no charge
         that neither trains nor reads, and its metered time is printed beside the journal (line 254). Where a rate is
         recorded, a worst case the money left under the GBP cap does not cover is refused (line 254: the journal
         'refuses every job and call once a cap would be crossed'); before the pre-flight no rate exists and nothing has
-        been charged, so the cap cannot yet be crossed. Raises CapRefusal."""
+        been charged, so the cap cannot yet be crossed. Raises CapRefusal.
+
+        Pass W (E1380, V1; lines 196, 282): research_unit names the open research| unit whose development-split pod
+        this is. Its worst case is then held inside that unit's reservation; only the part the unit no longer holds
+        (its excess, reading (b)) is checked against the GBP cap, the USD 5 of line 196 and the balance, and its
+        metered shadow is charged to that unit."""
         _text(LABEL, 'a job label', job_label)
         if not unit.startswith('stage|') or not job_label.startswith(unit + '|'):
             raise MeterError(f'{job_label!r} is not a stage job of a stage| unit')
@@ -734,10 +774,13 @@ class SpendMeter:
             raise MeterError(f'{provider} is not a provider under the GBP cap')
         _whole('a price in millionths of a dollar an hour', price_micro_per_hour, positive=True)
         _whole('the attempt', attempt, positive=True)
-        worst = _ceil(Fraction(price_micro_per_hour) * _whole('seconds', seconds_worst, True) / 3600)
+        worst = stage_worst(price_micro_per_hour, seconds_worst)
         with self._lock:
             rate = self._rate_for(self._today())
             parts: Dict[str, Any] = {}
+            if research_unit is not None:
+                return self._reserve_research_stage(unit, job_label, provider, card, price_micro_per_hour,
+                                                    seconds_worst, attempt, research_unit, worst, rate)
             if rate is not None:
                 left, parts = self._gbp_left(rate)
                 worst_gbp = half_up(Fraction(worst) / Fraction(rate))
@@ -769,12 +812,53 @@ class SpendMeter:
                         worst_usd_micro=worst, worst_printed=cents_text(worst), attempt=attempt, rate=rate)
             return rid
 
+    def _reserve_research_stage(self, unit: str, job_label: str, provider: str, card: str,
+                                price_micro_per_hour: int, seconds_worst: int, attempt: int, research_unit: str,
+                                worst: int, rate: Optional[str]) -> str:
+        """Pass W (V1): a development-split pod charged to its research| unit (reserve_stage_job)."""
+        u = self._units.get(research_unit)
+        if u is None or not u.open or u.type != 'research':
+            raise MeterError(f'{job_label} names {research_unit!r}, which is not an open research| unit')
+        if provider != u.provider:
+            raise MeterError(f'{job_label} names {provider}, and its unit {u.provider}')
+        if rate is None:
+            raise MeterError('a research unit is open only after a rate is recorded')
+        held = sum(j.worst - j.excess for j in self._jobs.values() if j.unit == research_unit)
+        held += sum(int(r['worst_usd_micro']) - int(r['excess_usd_micro']) for r in self._stage.values()
+                    if r.get('research_unit') == research_unit)
+        available = u.worst.get(provider, 0) - u.charged.get(provider, 0) - held
+        excess = worst - min(worst, max(0, available))
+        left, parts = self._gbp_left(rate)
+        excess_gbp = half_up(Fraction(excess) / Fraction(rate))
+        why = ''
+        if excess_gbp > left:
+            why = (f'{job_label}: the GBP cap has {pence_text(max(left, 0))} left at the rate {rate}, and the stage '
+                   f'job needs {pence_text(excess_gbp)} beyond its unit\'s reservation')
+        elif excess > self._research_left():
+            why = f"{job_label}: the automated researcher's USD 5 of accelerator time would be passed"
+        if why:
+            self._write('money-refused', job=job_label, unit=unit, worst_usd_micro=worst, excess_usd_micro=excess,
+                        research_unit=research_unit, why=why, **parts)
+            raise CapRefusal(why)
+        if excess and self._preflight_seen and self._balance_left(provider) < excess:
+            why = f'{job_label}: the {provider} balance does not cover the {cents_text(excess)} USD beyond its unit'
+            self._write('money-refused', job=job_label, unit=unit, worst_usd_micro=worst, excess_usd_micro=excess,
+                        research_unit=research_unit, why=why, wait=True, **parts)
+            raise BalanceWait(why, provider)
+        rid = 'stage-' + secrets.token_hex(8)
+        self._write('money-stage-reserve', reservation=rid, job=job_label, unit=unit, card=card, provider=provider,
+                    price_micro_per_hour=price_micro_per_hour, seconds_worst=seconds_worst,
+                    worst_usd_micro=worst, worst_printed=cents_text(worst), attempt=attempt, rate=rate,
+                    research_unit=research_unit, excess_usd_micro=excess)
+        return rid
+
     def _stage_ended(self, rid: str, metered_ns: int, outcome: str) -> Dict[str, Any]:
         job = self._stage[rid]
         shadow = charge_for_ns(job['price_micro_per_hour'], metered_ns)
+        extra = {'research_unit': job['research_unit']} if job.get('research_unit') else {}
         return self._write('money-stage-ended', reservation=rid, job=job['job'], outcome=str(outcome)[:60],
                            metered_ns=metered_ns, shadow_usd_micro=shadow, shadow_printed=cents_text(shadow),
-                           provider=job['provider'])
+                           provider=job['provider'], **extra)
 
     def stage_shadow(self) -> Dict[str, int]:
         """Every ended stage job's metered shadow by provider, in millionths of a dollar: printed beside the journal

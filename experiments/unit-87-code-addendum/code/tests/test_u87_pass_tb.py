@@ -389,11 +389,11 @@ class FakeCtx(object):
     def futility_sealed(self):
         return getattr(self, 'sealed', None)
 
-    def stage_job(self, kind, doc, files, fetch, name=None, limits_kind='stage'):
+    def stage_job(self, kind, doc, files, fetch, name=None, limits_kind='stage', research_unit=None):
         for local, _rel in files:
             self.assertable = os.path.exists(local)
         self.jobs.append({'kind': kind, 'doc': doc, 'files': list(files), 'fetch': fetch, 'name': name,
-                          'limits': limits_kind})
+                          'limits': limits_kind, 'research_unit': research_unit})
         out = os.path.join(self.c.work, 'pod-out', name or kind)
         os.makedirs(out, exist_ok=True)
         stage = self.outputs[kind](doc, out)
@@ -905,11 +905,77 @@ class V1SplitInTheImage(unittest.TestCase):
         res = installer({'unit': 'research|llama|0004'})
         self.assertEqual(len(sv.ctx.jobs), 1)
         self.assertEqual(sv.ctx.jobs[0]['name'], 'split-research-llama-0004')
+        self.assertEqual(sv.ctx.jobs[0]['research_unit'], 'research|llama|0004')   # pass W: charged to the unit
         self.assertEqual(scorer(items, res['external']), [1] * 6)
         self.assertEqual(scorer(items, res['baseline']), [0] * 6)
         self.assertEqual(len(sv.ctx.jobs), 1)                               # both arms from the one job
         self.assertEqual(scorer(items, self.answers(['yes', 'no'] * 3)), [1, 0] * 3)
         self.assertEqual(len(sv.ctx.jobs), 2)                               # an unseen list: a job of its own
+        self.assertEqual(sv.ctx.jobs[1]['research_unit'], 'research|llama|0004')   # under the installation's unit
+
+    def test_w_the_research_unit_opens_with_its_split_pod_inside(self):
+        """Pass W (E1380, V1; line 196): on the pod route each research unit's worst case holds its split pod's,
+        so the unit's own check against the USD 5 covers the pod; the dry run's route adds nothing."""
+        import u87_anthropic
+        import u87_researcher as R
+        import u87_sham as S
+        seen = {}
+
+        class Stop(Exception):
+            pass
+
+        def harness(*args, **kw):
+            seen['unit_worst'] = args[10]
+            raise Stop()
+        sv = self.services({})
+        ctx = sv.ctx
+        ctx.seed = {'devsplit': self.items()}
+        ctx.j = type('J', (), {'records': lambda self_: [{'event': 'money-cards',
+                                                           'cards': {'llama': 'C', 'gemma': 'C'}}]})()
+        ctx.prices = lambda: {'C': '0.27'}
+        ctx.meter = type('M', (), {'throughput': lambda self_, kind, f: 1_000_000})()
+        ctx.stage_worst_micro = lambda: 777_777
+        ctx.research_installer = lambda req: {}
+        ctx.c.provider = 'runpod'
+        sv.paths['anthropic_version'] = 'made-up'
+        sv._draw_inputs = lambda seed: {'pool': {}, 'caps': {}, 'forbidden': set(), 'actions': []}
+        sv.value = lambda: self.VALUE
+        sv.field_label = lambda: 'made-up label'
+        saved = (R.Harness, S.Installed, u87_anthropic.AnthropicAPI)
+        R.Harness, S.Installed, u87_anthropic.AnthropicAPI = harness, (lambda *a: None), (lambda *a: None)
+        try:
+            plain = R.research_unit_worst('0.27', 1_000_000, 1_000_000)
+            with self.assertRaises(Stop):
+                sv.develop(ctx)
+            self.assertEqual(seen['unit_worst']('llama'), plain + 777_777)
+            sv.stage_venue = 'here'
+            with self.assertRaises(Stop):
+                sv.develop(ctx)
+            self.assertEqual(seen['unit_worst']('llama'), plain)
+        finally:
+            R.Harness, S.Installed, u87_anthropic.AnthropicAPI = saved
+
+
+class W1SplitPodSpec(Base):
+    """Pass W (E1380, V1): a split stage job's plan names its research| unit through to the runner's spec, and the
+    worst case the orchestrator adds to the unit is the one the pod reserves."""
+
+    def test_the_spec_names_the_unit_and_the_pod_reserves_the_added_worst_case(self):
+        from u87_spend import stage_worst
+        orch = self.open()
+        try:
+            plan = O.JobPlan(label='stage|split-research-llama-0001|job', unit='stage|split-research-llama-0001',
+                             kind=O.STAGE, family='', tokens_worst=0, command=('true',), limits_kind='stage',
+                             card=self.config.primary_card, research_unit='research|llama|0001')
+            spec = orch._spec(plan, 1)
+            self.assertEqual(spec.research_unit, 'research|llama|0001')
+            self.assertEqual(stage_worst(spec.price_micro_per_hour, spec.limits.worst_seconds()),
+                             orch.stage_worst_micro())
+            plain = O.JobPlan(label='stage|seed|job', unit='stage|seed', kind=O.STAGE, family='', tokens_worst=0,
+                              command=('true',), card=self.config.primary_card)
+            self.assertEqual(orch._spec(plain, 1).research_unit, '')
+        finally:
+            self.close()
 
 
 class V1FloorCountsInOneJob(Base):

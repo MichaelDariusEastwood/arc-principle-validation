@@ -373,5 +373,61 @@ class PassTB(Base):
                          [{'kind': 'topup', 'provider': 'runpod', 'usd': '50'}])
 
 
+class PassW(Base):
+    """Pass W (E1380; T4-research's third read B, V1; lines 196, 282): a development-split pod is charged to its
+    research| unit, so line 196's USD 5 counts it."""
+
+    HOUR = 3600 * 10 ** 9
+    UNIT = 'research|llama|0001'
+
+    def split(self, mt, seconds, unit=None):
+        name = 'stage|split-' + (unit or self.UNIT).replace('|', '-')
+        return mt.reserve_stage_job(name, name + '|job', 'runpod', CARD, 270_000, seconds,
+                                    research_unit=unit or self.UNIT)
+
+    def test_a_split_pods_charge_reduces_what_is_left(self):
+        mt = self.ready(self.meter())
+        mt.open_unit(self.UNIT, 'research', 'llama', 'runpod', 1_000_000)
+        self.assertEqual(mt._research_left(), 5_000_000 - 1_000_000)
+        rid = self.split(mt, 3600)                              # worst USD 0.27, inside the unit's reservation
+        rec = [r for r in self.j.records() if r['event'] == 'money-stage-reserve'][-1]
+        self.assertEqual((rec['research_unit'], rec['excess_usd_micro']), (self.UNIT, 0))
+        with self.assertRaises(s.MeterError):                   # the unit stays open while its split pod is
+            mt.end_block(self.UNIT)
+        mt.job_ended(rid, 2 * self.HOUR, 'completed')            # metered USD 0.54, charged to the unit
+        ended = [r for r in self.j.records() if r['event'] == 'money-stage-ended'][-1]
+        self.assertEqual((ended['research_unit'], ended['shadow_usd_micro']), (self.UNIT, 540_000))
+        self.assertEqual(mt._units[self.UNIT].charged['runpod'], 540_000)
+        mt.end_block(self.UNIT)
+        self.assertEqual(mt._research_left(), 5_000_000 - 540_000)   # line 196's USD 5 less the split pod
+        self.assertEqual(self.reopen()._research_left(), 5_000_000 - 540_000)   # replayed exactly
+        # an uncharged stage pod (the seed step's) leaves the USD 5 alone, and neither is exported
+        mt = self.meter()
+        other = mt.reserve_stage_job('stage|seed', 'stage|seed|job', 'runpod', CARD, 270_000, 3600)
+        mt.job_ended(other, self.HOUR, 'completed')
+        self.assertEqual(mt._research_left(), 5_000_000 - 540_000)
+        self.assertFalse([e for e in s.journal_json(self.j.records())['events'] if 'stage' in str(e)])
+
+    def test_the_part_beyond_the_unit_is_checked_against_the_usd_5(self):
+        mt = self.ready(self.meter(research_cap_micro=500_000))
+        mt.open_unit(self.UNIT, 'research', 'llama', 'runpod', 400_000)
+        with self.assertRaises(s.CapRefusal) as cm:              # worst USD 0.81, 0.41 beyond the unit, 0.10 left
+            self.split(mt, 3 * 3600)
+        self.assertIn("USD 5 of accelerator time", str(cm.exception))
+        rid = self.split(mt, 5400)                               # worst USD 0.405: 5,000 beyond the unit
+        self.assertEqual(mt._research_left(), 500_000 - 400_000 - 5_000)
+        mt.job_ended(rid, self.HOUR, 'completed')
+        mt.end_block(self.UNIT)
+        self.assertEqual(mt._research_left(), 500_000 - 270_000)
+
+    def test_only_an_open_research_unit_is_charged(self):
+        mt = self.ready(self.meter())
+        with self.assertRaises(s.MeterError):
+            self.split(mt, 3600)
+        mt.open_unit('cal|llama|rate1e-5', 'cal', 'llama', 'runpod', 0)
+        with self.assertRaises(s.MeterError):
+            self.split(mt, 3600, unit='cal|llama|rate1e-5')
+
+
 if __name__ == '__main__':
     unittest.main()

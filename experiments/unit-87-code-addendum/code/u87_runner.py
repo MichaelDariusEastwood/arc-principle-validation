@@ -226,6 +226,7 @@ class JobSpec:
     family: str = ''
     tokens_worst: int = -1
     delete_paths: Tuple[str, ...] = ()  # checkpoints u87_retention allows to go, deleted on this job's pod
+    research_unit: str = ''            # pass W (E1380, V1; line 196): a stage job charged to this research| unit
     max_output_bytes: int = 256 * 1024 * 1024
     max_log_bytes: int = 64 * 1024 * 1024
     require_image_echo: bool = True
@@ -520,7 +521,8 @@ class RemoteRunner:
                     # is reserved apart and its metered time is printed beside the journal (u87_spend, stage jobs).
                     rid = self._meter.reserve_stage_job(spec.unit, spec.label, spec.provider, spec.card,
                                                         spec.price_micro_per_hour, spec.limits.worst_seconds(),
-                                                        attempt=spec.attempt)
+                                                        attempt=spec.attempt,
+                                                        research_unit=spec.research_unit or None)
                 else:
                     rid = self._meter.reserve_job(spec.unit, spec.label, spec.kind, spec.family, spec.provider,
                                                   spec.tokens_worst, attempt=spec.attempt,
@@ -1040,8 +1042,13 @@ class RemoteRunner:
         if spec.kind == STAGE:
             if spec.family or spec.tokens_worst != 0 or not spec.unit.startswith('stage|'):
                 problems.append('a stage job names no family, no tokens and a stage| unit')
+            if spec.research_unit and not (isinstance(spec.research_unit, str)
+                                           and spec.research_unit.startswith('research|')):
+                problems.append('a stage job is charged only to a research| unit')
         elif spec.kind not in KINDS or spec.family not in ('llama', 'gemma') or not _whole(spec.tokens_worst):
             problems.append('a job names its kind (training or reading), its family and its worst tokens')
+        if spec.research_unit and spec.kind != STAGE:
+            problems.append('only a stage job is charged to a research| unit')
         if not spec.unit or not isinstance(spec.label, str) or not spec.label.startswith(spec.unit + '|'):
             problems.append('a job names its unit in the spending journal and a label under it')
         if any(not isinstance(p_, str) for p_ in spec.delete_paths):

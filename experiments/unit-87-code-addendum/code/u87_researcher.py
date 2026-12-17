@@ -579,6 +579,9 @@ class Harness:
         api_spent = sum(r['amount_usd_micro'] for r in self.j.records() if r.get('event') == 'money-request')
         accel_spent = sum(r['amount_usd_micro'] for r in self.j.records()
                           if r.get('event') == 'money-charge' and str(r.get('label', '')).startswith('research|'))
+        # Pass W (E1380, V1; line 196): the development-split pods charged to research| units (u87_spend, pass W)
+        accel_spent += sum(r['shadow_usd_micro'] for r in self.j.records()
+                           if r.get('event') == 'money-stage-ended' and r.get('research_unit'))
         add(('data', f'THE MONEY AS IT STANDS: API USD {cents_text(max(self.api_cap - api_spent, 0))} left of '
                      f'{cents_text(self.api_cap)}; accelerator USD {cents_text(max(self.accel_cap - accel_spent, 0))} '
                      f'left of {cents_text(self.accel_cap)}. Requests made: {st["requests"]} of at most '

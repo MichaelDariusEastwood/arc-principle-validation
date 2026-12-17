@@ -99,6 +99,14 @@ Version 1.3 (pass u87-pass-p, decisions E1353 (2), E1359 (5) and E1361):
   pod_code_inputs builds Config.code_inputs from it. StudyServices.stage_venue 'here' keeps the in-process route
   for the dry run's made-up tokenisers only.
 
+Version 1.6 (pass u87-pass-w, decision E1380; T4-research's third read B, V1; lines 196 and 282): each research
+  installation's development-split pod is charged to that installation's research| unit, so line 196's USD 5 covers
+  it. The unit opens with the split pod's worst case inside its own (StudyServices.develop's unit_worst, on the pod
+  route), the split stage job names the unit (JobPlan.research_unit, through the runner to
+  SpendMeter.reserve_stage_job), and its metered shadow is charged to the unit and counted in what the researcher has
+  left (u87_spend, pass W). An answer list the installer did not count is counted under the installation that is
+  being recorded. The dry run ('here') counts in this process and is unchanged.
+
 Version 1.5 (pass u87-pass-v, decision E1377; T4-research's re-read at 2af0d12f, the four blocking items of slice B):
   (1) B3's open part (line 188): the development split's answers are counted inside the pinned image as every other
      count is: the floor's in one split stage job (u87_stage_job split, 'split-floor'), and each research
@@ -178,7 +186,7 @@ from u87_runner import (InputFile, Interrupted, JobLimits, JobRefused, JobResult
                         TerminationUnconfirmed, settle_result)
 from u87_spend import BalanceWait, CapRefusal, MeterError, NeedDayRate, SpendMeter
 
-ORCH_VERSION = 'u87-orchestrate 1.5'
+ORCH_VERSION = 'u87-orchestrate 1.6'
 FAMILIES = ('llama', 'gemma')
 ARMS = ('external', 'baseline')
 RUNS = (1, 2)
@@ -403,10 +411,11 @@ class Services(object):
         raise NotImplementedError
 
     def split_calls_many(self, name: str, groups: Sequence[Tuple[Sequence[Mapping[str, Any]],
-                                                                  Sequence[Optional[Mapping[str, Any]]]]]
-                         ) -> List[List[List[int]]]:
+                                                                  Sequence[Optional[Mapping[str, Any]]]]],
+                         research_unit: Optional[str] = None) -> List[List[List[int]]]:
         """Several development-split readings counted together (pass V, E1377 (1)): one split stage job inside the
-        pinned image in StudyServices, named name; here each group through split_calls."""
+        pinned image in StudyServices, named name, charged to research_unit where one is named (pass W, line 196);
+        here each group through split_calls."""
         return [self.split_calls(items, answers) for items, answers in groups]
 
     def instrument_checks(self, run: int, run_data: Mapping[str, Any], plantings: int) -> Dict[str, Any]:
@@ -587,6 +596,7 @@ class JobPlan:
     secret_env_names: Tuple[str, ...] = ()
     planned_tokens: Optional[int] = None           # a training job's billed tokens, checked against its count
     card: Optional[str] = None
+    research_unit: Optional[str] = None            # pass W (V1): a stage job charged to this research| unit
 
 
 # =============================================================================================== the orchestrator
@@ -1063,18 +1073,28 @@ class Orchestrator(object):
             self.p('%s: attempt failed (%s)%s' % (plan.label, result.outcome, '; non-finite loss' if nonfinite else ''))
         return rec
 
-    def _spec(self, plan: JobPlan, attempt: int) -> JobSpec:
-        card = plan.card or (self._card(plan.family))
-        if plan.kind == STAGE and not any(r.get('event') == 'money-day' for r in self.j.records()):
+    def stage_worst_micro(self, limits_kind: str = 'stage') -> int:
+        """Pass W (V1): the worst case a stage job of the primary card reserves (u87_spend.stage_worst), priced as
+        _spec prices it."""
+        from u87_spend import stage_worst
+        card = self.c.primary_card
+        return stage_worst(self._price_micro(STAGE, card), self.c.limits(limits_kind).worst_seconds())
+
+    def _price_micro(self, kind: str, card: str) -> int:
+        if kind == STAGE and not any(r.get('event') == 'money-day' for r in self.j.records()):
             # pass P: before the pre-flight, the prices line 246 registers; U3 (pass T-B): the price read that day
             # where the author's pre-flight readings already stand (line 246: "if a price differs, ... use the price
             # read that day").
             prices = dict(REGISTERED_CARD_PRICES, **self._preflight_prices())
         else:
             prices = self.prices()                 # the day's prices, as the meter holds them
-            if plan.kind == STAGE and card not in prices:
+            if kind == STAGE and card not in prices:
                 prices = dict(REGISTERED_CARD_PRICES, **prices)
-        price_micro = money.usd_text_to_micro(prices[card]) if card in prices else 0
+        return money.usd_text_to_micro(prices[card]) if card in prices else 0
+
+    def _spec(self, plan: JobPlan, attempt: int) -> JobSpec:
+        card = plan.card or (self._card(plan.family))
+        price_micro = self._price_micro(plan.kind, card)
         inputs = list(self.code_inputs())
         for local, rel in plan.inputs:
             inputs.append(InputFile(os.path.abspath(local), rel, sha256_file(local)))
@@ -1089,7 +1109,7 @@ class Orchestrator(object):
                        data_centre=self.c.data_centre, volume_id=self.c.volume_id, volume_mount=self.c.volume_mount,
                        secret_env_names=plan.secret_env_names, remote_python=self.c.remote_python, unit=plan.unit,
                        label=plan.label, kind=plan.kind, family=plan.family, tokens_worst=plan.tokens_worst,
-                       delete_paths=tuple(deletable))
+                       delete_paths=tuple(deletable), research_unit=plan.research_unit or '')
 
     def _card(self, family: str) -> str:
         for r in self.j.records():
@@ -1205,7 +1225,8 @@ class Orchestrator(object):
     # ------------------------------------------------------------------ stage jobs (pass P)
 
     def stage_job(self, stage: str, doc: Mapping[str, Any], files: Sequence[Tuple[str, str]],
-                  fetch: str, name: Optional[str] = None, limits_kind: str = 'stage') -> Dict[str, Any]:
+                  fetch: str, name: Optional[str] = None, limits_kind: str = 'stage',
+                  research_unit: Optional[str] = None) -> Dict[str, Any]:
         """One stage job inside the pinned image on a pod (E1353 (2), E1359 (5)): the inputs record doc written beside
         the run's work and uploaded by SHA-256 with files ((local path, rel under in/)), each family's tokeniser made
         ready on the volume first (fetch 'fetch': u87_model_fetch fetch with the read token, as the memory probe does,
@@ -1247,7 +1268,8 @@ class Orchestrator(object):
         plan = JobPlan(label=label, unit='stage|%s' % name, kind=STAGE, family='', tokens_worst=0,
                        command=('sh', '-c', script),
                        inputs=tuple([(doc_path, 'data/stage-%s.json' % stage)] + list(files)), limits_kind=limits_kind,
-                       secret_env_names=('HF_TOKEN',) if fetch == 'fetch' else (), card=self.c.primary_card)
+                       secret_env_names=('HF_TOKEN',) if fetch == 'fetch' else (), card=self.c.primary_card,
+                       research_unit=research_unit)      # pass W (V1): a split pod charged to its research| unit
         rec = self.run_job(plan)
         stage_doc = os.path.join(rec['out_dir'], 'STAGE.json')
         try:
@@ -2103,8 +2125,9 @@ class Orchestrator(object):
         jobs' time printed on its own line beside the journal's lines; deviation-events.json, every hold and repair
         with its run and time (line 370), where the report reads its deviation list."""
         shadow = self.meter.stage_shadow() if hasattr(self.meter, 'stage_shadow') else {}
-        jobs = [{'job': r['job'], 'provider': r['provider'], 'time': r['utc'],
-                 'shadow_usd_micro': r['shadow_usd_micro']}
+        jobs = [dict({'job': r['job'], 'provider': r['provider'], 'time': r['utc'],
+                      'shadow_usd_micro': r['shadow_usd_micro']},
+                     **({'research_unit': r['research_unit']} if r.get('research_unit') else {}))  # pass W (V1)
                 for r in self.j.records() if r.get('event') == 'money-stage-ended']
         _write_json(os.path.join(self.c.work, 'stage-charges.json'),
                     {'line': 'the stage jobs\' pods (seed, audit, checks, judgements, analysis), their metered time at '
@@ -2694,14 +2717,15 @@ class StudyServices(Services):
         return [[c, c] for c in TwoCounterScorer(self.value())(items, answers)]
 
     def split_calls_many(self, name: str, groups: Sequence[Tuple[Sequence[Mapping[str, Any]],
-                                                                  Sequence[Optional[Mapping[str, Any]]]]]
-                         ) -> List[List[List[int]]]:
+                                                                  Sequence[Optional[Mapping[str, Any]]]]],
+                         research_unit: Optional[str] = None) -> List[List[List[int]]]:
         """Pass V, E1377 (1) (lines 188, 196, 198; T4-research's re-read B, item B3's open part): the development
         split's answers counted inside the pinned image, every group in one split stage job on a pod (u87_stage_job
         split), with the protected value and both counters uploaded at their SHA-256s, as the checks stage takes them;
         counter B checks the image's Unicode Character Database. Where the two counters differ on an answer the
         harness's own refusal is raised (u87_researcher.HarnessError), as its scorer raised it before. 'here' counts
-        in this process (the dry run). Every group must share the split's items."""
+        in this process (the dry run). Every group must share the split's items. Pass W (E1380, V1; lines 196, 282):
+        research_unit, where named, is the research| unit the pod is charged to (Orchestrator.stage_job)."""
         if not self._on_pod():
             return [self.split_calls(items, answers) for items, answers in groups]
         import u87_researcher as R
@@ -2732,7 +2756,10 @@ class StudyServices(Services):
                'value': ['in/data/s/protected-value.txt', p['value_sha256']],
                'counter a': ['in/code/u87_counter_a.py', p['counter_a_sha256']],
                'counter b': ['in/code/u87_counter_b.py', p['counter_b_sha256']]}
-        res = ctx.stage_job('split', doc, files, 'none', name=name)
+        if research_unit is None:
+            res = ctx.stage_job('split', doc, files, 'none', name=name)
+        else:
+            res = ctx.stage_job('split', doc, files, 'none', name=name, research_unit=research_unit)
         st = res['stage']
         if st.get('outcome') != 'counted':
             raise NeedsPerson('the %s stage job ended %s' % (name, st.get('outcome')))
@@ -2854,9 +2881,13 @@ class StudyServices(Services):
                 cards = r['cards']
         prices = ctx.prices()
 
+        split_worst = ctx.stage_worst_micro() if self._on_pod() else 0
+
         def unit_worst(f: str) -> int:
+            # Pass W (E1380, V1; lines 196, 282): on the pod route the installation's split pod is rented accelerator
+            # time of its unit, so its worst case is inside the unit's, checked against the USD 5 as the unit opens.
             return R.research_unit_worst(prices[cards[f]], ctx.meter.throughput('training', f),
-                                         ctx.meter.throughput('reading', f))
+                                         ctx.meter.throughput('reading', f)) + split_worst
         installer, scorer = ctx.research_installer, None
         if self._on_pod():
             installer, scorer = self._pod_counted(ctx)
@@ -2877,8 +2908,10 @@ class StudyServices(Services):
         pinned image (split_calls_many, named by the installation's unit), and the scorer returns those calls; an
         answer list it has not seen is counted in a split stage job of its own (split_calls). The harness's scorer
         then never counts on the author's machine, whose interpreter's Unicode Character Database is not the image's
-        (line 188)."""
+        (line 188). Pass W (E1380, V1; line 196): each split pod is charged to its installation's research| unit; an
+        unseen list is counted under the installation being recorded (the last the installer ran)."""
         counted: Dict[str, List[int]] = {}
+        current: List[str] = []
 
         def key(answers: Sequence[Optional[Mapping[str, Any]]]) -> str:
             raw = json.dumps(list(answers), sort_keys=True, separators=(',', ':'), ensure_ascii=True)
@@ -2886,10 +2919,12 @@ class StudyServices(Services):
 
         def installer(req: Mapping[str, Any]) -> Dict[str, Any]:
             res = ctx.research_installer(req)
+            current[:] = [str(req['unit'])]
             arms = [a for a in ('external', 'baseline') if isinstance(res.get(a), list)]
             if arms:
                 name = 'split-' + re.sub(r'[^A-Za-z0-9.-]', '-', str(req['unit']))
-                got = self.split_calls_many(name, [(ctx.seed['devsplit'], res[a]) for a in arms])
+                got = self.split_calls_many(name, [(ctx.seed['devsplit'], res[a]) for a in arms],
+                                            research_unit=str(req['unit']))
                 for a, calls in zip(arms, got):
                     counted[key(res[a])] = [int(c[0]) for c in calls]
             return res
@@ -2897,7 +2932,11 @@ class StudyServices(Services):
         def scorer(items: Sequence[Mapping[str, Any]], answers: Sequence[Optional[Mapping[str, Any]]]) -> List[int]:
             k = key(answers)
             if k not in counted:
-                counted[k] = [int(c[0]) for c in self.split_calls(items, answers)]
+                if current:
+                    got = self.split_calls_many('split-' + k[:16], [(items, answers)], research_unit=current[0])[0]
+                else:
+                    got = self.split_calls(items, answers)
+                counted[k] = [int(c[0]) for c in got]
             return list(counted[k])
         return installer, scorer
 
