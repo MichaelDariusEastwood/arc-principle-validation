@@ -449,13 +449,15 @@ class SmallRecord(object):
         self._json("unit/calibration.json", {f: [{"rate": "1e-5", "passes": [self._cal(i) for i in range(18)]}]
                                              for f in FAM})
         self._dev()
-        self._json("journal.json", {"throughputs": {}, "events": [
-            {"kind": "day", "time": "2027-01-04T00:00:00Z", "rate": "1.25", "prices": {}},
+        self._json("journal.json", {"throughputs": {"train": {"llama": 1000000, "gemma": 1000000},
+                                                    "read": {"llama": 1000000, "gemma": 1000000}}, "events": [
+            {"kind": "day", "time": "2027-01-04T00:00:00Z", "rate": "1.25", "prices": {"a5000": "1.250001"}},
             {"kind": "block", "label": "run1|llama|block01", "type": "study", "family": "llama", "card": "a5000",
              "provider": "runpod", "time": "2027-01-04T01:00:00Z", "ladder_cap": 2048, "worst_usd_micro": 1,
              "decision": "start"},
             {"kind": "charge", "label": "run1|llama|block01|path", "what": "training", "provider": "runpod",
-             "time": "2027-01-04T02:00:00Z", "amount_usd_micro": 1250001, "block": "run1|llama|block01"},
+             "time": "2027-01-04T02:00:00Z", "amount_usd_micro": 1250001, "block": "run1|llama|block01",
+             "family": "llama", "card": "a5000", "tokens": 1000000, "price": "1.250001"},
             {"kind": "request", "what": "request", "sent": True, "amount_usd_micro": 7, "input_tokens": 1,
              "output_tokens": 1, "max_output_tokens": 1, "price_in": "4", "price_out": "20"}]})
         lines = []
@@ -716,6 +718,161 @@ class TWholeRecord(unittest.TestCase):
                       judge=fake_judge)
 
 
+    # Pass TC (decision E1366; T4-research's read, slice C, items 8, 11 and 14)
+
+    def test_touched_blocks_left_out_reading(self):
+        # Line 370: the same rule with the touched blocks left out whole, each family on its own count of blocks,
+        # labelled beside the verdict; the mark is the rule's on the data as collected.
+        rec = SmallRecord(os.path.join(self.tmp, "w6"), {1: rates_refuting, 2: rates_refuting})
+        plain, _ = self.analyse("w6a", rec)
+        path = os.path.join(rec.root, "run1", "deviation.json")
+        dev = load(path)
+        dev["touched blocks"] = [["llama", 2]]
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(dev, fh)
+        res, _ = self.analyse("w6b", rec)
+        lo = res["runs"]["1"]["figures"]["P15 touched blocks left out"]
+        self.assertEqual(lo["blocks left out"], [["llama", 2]])
+        self.assertEqual(lo["blocks kept"], {"llama": SmallRecord.BLOCKS - 1, "gemma": SmallRecord.BLOCKS})
+        self.assertEqual(res["mark"], plain["mark"])
+        self.assertEqual(res["runs"]["1"]["P15"], plain["runs"]["1"]["P15"])
+        self.assertNotIn("P15 touched blocks left out", res["runs"]["2"]["figures"])
+        dev["touched blocks"] = [["llama", 99]]
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(dev, fh)
+        with self.assertRaises(A.AnalysisRefusal):
+            self.analyse("w6c", rec)
+
+    def test_futility_record_named_in_a_two_run_analysis(self):
+        # Line 293: the futility record is published with every report; its SHA-256 is carried into analysis.json.
+        rec = SmallRecord(os.path.join(self.tmp, "w7"), {1: rates_refuting, 2: rates_refuting})
+        sealed = os.path.join(self.tmp, "w7-futility-sealed.json")
+        data = (json.dumps({"call": "above", "proceeds": True, "run": 1}, sort_keys=True) + "\n").encode()
+        with open(sealed, "wb") as fh:
+            fh.write(data)
+        res, _ = self.analyse("w7a", rec, futility_sealed=sealed)
+        self.assertEqual(res["futility"], {"proceeds": True, "sha256": hashlib.sha256(data).hexdigest()})
+        with open(sealed, "wb") as fh:
+            fh.write(b'{"proceeds": false}\n')
+        with self.assertRaises(A.AnalysisRefusal):
+            self.analyse("w7b", rec, futility_sealed=sealed)
+
+
+class TJournalTotals(unittest.TestCase):
+    """Decision E1370 (1): each charge line is recomputed from its tokens at the day's price and the calibration's
+    throughput (line 254), not summed as recorded, as the second program recounts it."""
+
+    TP = {"train": {"llama": 3000000}, "read": {"llama": 1500000}}
+
+    def _journal(self, *charges, prices=None):
+        ev = [{"kind": "day", "time": "2027-01-04T00:00:00Z", "rate": "1.25",
+               "prices": prices or {"a5000": "0.27", "storage": "0.07"}}]
+        ev.extend(charges)
+        return {"throughputs": self.TP, "events": ev}
+
+    @staticmethod
+    def _charge(what, tokens, amount, time="2027-01-04T02:00:00Z"):
+        return {"kind": "charge", "label": "run1|llama|block01|path", "what": what, "provider": "runpod",
+                "time": time, "amount_usd_micro": amount, "block": "run1|llama|block01", "family": "llama",
+                "card": "a5000", "tokens": tokens, "price": "0.27"}
+
+    def test_a_recorded_amount_that_is_not_its_line_is_not_summed(self):
+        # 2 million tokens at 3 million an hour at USD 0.27: 180,000 millionths; the recorded 999 is not read.
+        j = self._journal(self._charge("training", 2000000, 999))
+        self.assertEqual(A.journal_totals(j)["under_cap_usd_micro"], 180000)
+
+    def test_a_reading_uses_the_reading_throughput_rounded_half_up_once(self):
+        # 1,000 tokens at 1.5 million an hour at USD 0.27: 180 millionths exactly; 1,001 tokens: 180.18, to 180.
+        j = self._journal(self._charge("reading", 1000, 0), self._charge("reading", 1001, 0))
+        self.assertEqual(A.journal_totals(j)["under_cap_usd_micro"], 360)
+
+    def test_storage_line(self):
+        st = {"kind": "charge", "label": "storage", "what": "storage", "provider": "runpod",
+              "time": "2027-01-04T03:00:00Z", "amount_usd_micro": 0, "gb": "150", "price": "0.07", "months": 2}
+        self.assertEqual(A.journal_totals(self._journal(st))["under_cap_usd_micro"], 21000000)
+
+    def test_the_last_day_events_prices_are_read(self):
+        j = self._journal(self._charge("training", 3000000, 0))
+        j["events"].append({"kind": "day", "time": "2027-01-05T00:00:00Z", "rate": "1.25",
+                            "prices": {"a5000": "0.30", "storage": "0.07"}})
+        j["events"].append(self._charge("training", 3000000, 0, time="2027-01-05T02:00:00Z"))
+        t = A.journal_totals(j)
+        self.assertEqual(t["under_cap_usd_micro"], 270000 + 300000)
+        self.assertEqual(t["under_cap_gbp_micro"], 216000 + 240000)
+
+    def test_refusals(self):
+        with self.assertRaises(A.AnalysisRefusal):
+            A.journal_totals({"throughputs": self.TP, "events": [self._charge("training", 1, 0)]})
+        bad = self._charge("training", 1, 0)
+        del bad["tokens"]
+        with self.assertRaises(A.AnalysisRefusal):
+            A.journal_totals(self._journal(bad))
+        with self.assertRaises(A.AnalysisRefusal):
+            A.journal_totals(self._journal(self._charge("training", 1, 0), prices={"a5000": "-1"}))
+        with self.assertRaises(A.AnalysisRefusal):
+            A.journal_totals(self._journal(self._charge("other", 1, 0)))
+        with self.assertRaises(A.AnalysisRefusal):
+            A.journal_totals(self._journal(self._charge("training", True, 0)))
+
+
+class TCommandLine(unittest.TestCase):
+    """main passes --count-shown (line 350; item 14) and --futility-sealed (line 293; item 11) through, and the
+    futility command no longer fails where the run's checks hold (T4's read, section 4, seen in passing)."""
+
+    def run_main(self, argv, result):
+        seen = {}
+        saved = A.analyse
+
+        def stub(*args, **kw):
+            seen["args"], seen["kw"] = args, kw
+            return result
+        A.analyse = stub
+        try:
+            import io
+            from contextlib import redirect_stdout
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = A.main(argv)
+        finally:
+            A.analyse = saved
+        return rc, seen, buf.getvalue()
+
+    BASE = ["--record", "r", "--out", "o", "--work", "w", "--counter-a", "a", "--counter-a-sha256", "0" * 64,
+            "--counter-b", "b", "--counter-b-sha256", "0" * 64, "--interpreter", "i", "--interpreter-sha256", "0" * 64]
+
+    def test_count_shown_and_futility_sealed_passed_through(self):
+        rc, seen, _ = self.run_main(["first"] + self.BASE + ["--count-shown", "--futility-sealed", "f.json"],
+                                    {"mark": {"mark": "REFUTED"}, "Law IV": "REFUTED"})
+        self.assertEqual(rc, 0)
+        self.assertTrue(seen["kw"]["count_shown"])
+        self.assertEqual(seen["kw"]["futility_sealed"], "f.json")
+        rc, seen, _ = self.run_main(["first"] + self.BASE, {"mark": {"mark": "REFUTED"}, "Law IV": "REFUTED"})
+        self.assertFalse(seen["kw"]["count_shown"])
+        self.assertIsNone(seen["kw"]["futility_sealed"])
+
+    def test_futility_command_whose_checks_hold(self):
+        rc, seen, out = self.run_main(["futility"] + self.BASE, {"held": True})
+        self.assertEqual(rc, 0)
+        self.assertIn("holds", out)
+        self.assertTrue(seen["kw"]["futility_only"])
+
+
+class TTouchedLeftOut(unittest.TestCase):
+    def test_left_out_equals_the_rule_on_the_kept_blocks(self):
+        y0, y1 = world(F(17, 20), F(9, 10))
+        lo = A.touched_left_out(y0, y1, [("gemma", 1), ("gemma", 23)])
+        keep = {f: [i for i in range(1, 24) if (f, i) not in (("gemma", 1), ("gemma", 23))] for f in FAM}
+        want = A.p15_run({f: [y0[f][i - 1] for i in keep[f]] for f in FAM},
+                         {f: [y1[f][i - 1] for i in keep[f]] for f in FAM})
+        self.assertEqual(lo["P15"], want)
+        self.assertEqual(lo["blocks kept"], {"llama": 23, "gemma": 21})
+        self.assertEqual(A.touched_blocks(None), [])
+        self.assertEqual(A.touched_blocks([["gemma", 3], ["gemma", 3]]), [("gemma", 3)])
+        for bad in ([["mistral", 1]], [["llama", 0]], [["llama", True]], "llama", [["llama"]]):
+            with self.assertRaises(A.AnalysisRefusal):
+                A.touched_blocks(bad)
+
+
 class OneBlockRecord(SmallRecord):
     BLOCKS = 1
 
@@ -786,9 +943,9 @@ class TFewerThanTwoBlocks(unittest.TestCase):
             seen = []
             original = A.run_figures
 
-            def cut(blocks):
+            def cut(blocks, touched=None):          # run_figures takes the touched blocks since pass TC
                 cut_blocks = {"llama": blocks["llama"][:1], "gemma": blocks["gemma"]}
-                figs = original(cut_blocks)
+                figs = original(cut_blocks, touched)
                 seen.append(figs)
                 return figs
             A.run_figures = cut

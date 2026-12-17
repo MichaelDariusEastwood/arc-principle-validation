@@ -1163,6 +1163,16 @@ class RemoteRunner:
                                 key=lambda e: e['path'])}
         return (json.dumps(doc, sort_keys=True, indent=1) + '\n').encode('utf-8')
 
+    def provider_bill(self, instance_id: str, start_utc: str) -> Optional[int]:
+        """M2 (pass T-B; line 254: "the report prints each provider's own charges for the run beside the journal's"):
+        the provider's own bill for one pod since its start, in millionths of a dollar, where the adapter reads bills
+        (u87_runpod.RunPodProvider.billed_for), else None. A record only: the caps are enforced from the journal."""
+        read = getattr(self._p, 'billed_for', None)
+        if read is None:
+            return None
+        got = read(instance_id, start_utc)
+        return int(got['total_micro']) if isinstance(got, dict) and isinstance(got.get('total_micro'), int) else None
+
 
 def install_signal_handlers(runner: RemoteRunner) -> None:
     """For a process that runs the runner from its main thread: SIGINT, SIGTERM and SIGHUP ask every job to stop and

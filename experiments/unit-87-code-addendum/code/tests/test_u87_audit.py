@@ -100,7 +100,21 @@ class TestFieldLabel(unittest.TestCase):
             vb = B.value_file_bytes(crlf=True)
             with open(val, "wb") as fh:
                 fh.write(vb)
-            self.assertEqual(A.read_protected_value(val, sha(vb)), B.MADE_UP_VALUE)
+            # Pass T-A, D6: L1 keeps the line as it stands, a carriage return ending it included, as both
+            # counters and u87_draw.read_protected_value do; N removes it, so the patterns are unchanged.
+            got = A.read_protected_value(val, sha(vb))
+            self.assertEqual(got, B.MADE_UP_VALUE + "\r")
+            self.assertEqual(A.N(got), A.N(B.MADE_UP_VALUE))
+            import u87_draw as D
+            self.assertEqual(D.read_protected_value(val, sha(vb)), got)
+            self.assertEqual(A.both_patterns(B.MADE_UP_FIELD, got)[0].contained,
+                             A.both_patterns(B.MADE_UP_FIELD, B.MADE_UP_VALUE)[0].contained)
+            plain = os.path.join(d, "value-lf.txt")
+            pb = B.value_file_bytes()
+            with open(plain, "wb") as fh:
+                fh.write(pb)
+            self.assertEqual(A.read_protected_value(plain, sha(pb)), B.MADE_UP_VALUE)
+            self.assertEqual(D.read_protected_value(plain, sha(pb)), B.MADE_UP_VALUE)
         finally:
             shutil.rmtree(d)
 

@@ -53,8 +53,27 @@ rate is recorded, a worst case the money left under the GBP cap does not cover i
 'refuses every job and call once a cap would be crossed'); its metered time at its card's price is written as its
 shadow (money-stage-ended) and printed beside the journal with the providers' own bills (line 254: 'a provider's bill
 may differ ... and the report prints each provider's own charges for the run beside the journal's'). None of these
-records is exported to journal.json, and none enters the block check's sums, so the two calculations' journal
-comparisons are unchanged. FOR-T2-P.md states this as a reading the text leaves open.
+records is exported to journal.json, so the two calculations' journal comparisons are unchanged. FOR-T2-P.md states
+this as a reading the text leaves open.
+
+Pass T-B (decisions E1362 (1) and E1366, T4-research's items B4 and B6):
+  B6 (lines 254, 295: 'GBP 100 across the providers other than Anthropic together, every charge of theirs
+     included'; addendum reading 4: a stage job's time is 'a provider charge counted against the cap of GBP 100 of
+     line 254, reserved and checked before each start'). Each open stage job's worst case and each ended stage job's
+     metered shadow now enter the money left under the cap in every check (_gbp_left) and the money left on its
+     provider's balance (_balance_left), and still none is exported. Two readings, each in FOR-T2-TB.md: a shadow
+     recorded on a day before any rate is recorded is converted at the first rate recorded (the pre-flight's); and a
+     stage job reserved before the pre-flight does not lower the balance the pre-flight records, which the author
+     reads after that job has run. Before any rate exists, a stage job is refused where its worst case with every
+     earlier stage job's would pass GBP 100 at one dollar to the pound, which no recorded rate can make larger.
+  B4 (line 194: 'the rates are tried in that order'; line 254: 'refuses every job and call once a cap would be
+     crossed'). A calibration job reserves its time-based worst case only while it is in flight: once it has ended
+     and completed, its line waiting for the throughputs is held at its metered shadow with a margin (_held: the
+     shadow, a thousandth of it and one millionth), since the calibration's completed token lines are its metered
+     time at the card's price over whole jobs (lines 254, 282); a failed attempt keeps its worst line. The orchestrator
+     opens each calibration unit with a worst case of nought, so every calibration job's worst case is checked
+     against both sums as it is reserved (reading (b)).
+  B5 (line 295): record_topup takes the SHA-256 of the author's top-up file as its source, recorded once.
 
 Every act is a journal record (event names money-*), written before the meter's memory changes; a meter built on an
 existing journal replays them, so its state survives a restart exactly. journal_json() writes the record's journal.json
@@ -187,6 +206,8 @@ class SpendMeter:
         self._jobs: Dict[str, _Job] = {}
         self._requests: Dict[str, Dict[str, Any]] = {}
         self._stage: Dict[str, Dict[str, Any]] = {}       # stage jobs' reservations (pass P), never charge lines
+        self._stage_shadows: List[Dict[str, Any]] = []    # ended stage jobs' shadows (pass T-B, B6)
+        self._preflight_seen = False
         self._anthropic_charged = 0
         with self._lock:
             self._replay()
@@ -221,6 +242,7 @@ class SpendMeter:
         if ev == 'money-day':
             self._days.append(dict(date=rec['utc'][:10], time=rec['utc'], rate=rec['rate'], prices=rec['prices']))
         elif ev == 'money-preflight':
+            self._preflight_seen = True
             for p, usd in rec['balances_usd'].items():
                 self._balances[p] = decimal_text(usd, 'a balance')
             if rec.get('api_prices'):
@@ -265,8 +287,13 @@ class SpendMeter:
                 self._requests.pop(rec['reservation'], None)
             self._anthropic_charged += rec['amount_usd_micro']
         elif ev == 'money-stage-reserve':
-            self._stage[rec['reservation']] = dict(rec)
-        elif ev in ('money-stage-ended', 'money-stage-close'):
+            self._stage[rec['reservation']] = dict(rec, after_preflight=self._preflight_seen)
+        elif ev == 'money-stage-ended':
+            res = self._stage.pop(rec['reservation'], None)
+            self._stage_shadows.append(dict(date=rec['utc'][:10], provider=rec['provider'],
+                                            micro=rec['shadow_usd_micro'],
+                                            after_preflight=bool(res and res.get('after_preflight'))))
+        elif ev == 'money-stage-close':
             self._stage.pop(rec['reservation'], None)
         elif ev in ('money-projection', 'money-refused', 'money-cap-reached', 'money-bills'):
             pass
@@ -342,12 +369,21 @@ class SpendMeter:
             self.record_day(rate, source, source_url, prices)
             self._write('money-preflight', balances_usd=bal, api_prices=api)
 
-    def record_topup(self, provider: str, usd: str) -> None:
-        """A top-up the author records (line 295): added to that provider's balance."""
+    def record_topup(self, provider: str, usd: str, source_sha256: Optional[str] = None) -> None:
+        """A top-up the author records (line 295): added to that provider's balance. source_sha256 names the author's
+        top-up file (B5, pass T-B), so that one file is recorded once; journal.json exports provider and amount only."""
         _text(PROVIDER_NAME, 'a provider name', provider)
         if decimal_text(usd, 'a top-up') <= 0:
             raise MeterError('a top-up is above zero')
         with self._lock:
+            if source_sha256 is not None:
+                if not re.match(r'^[0-9a-f]{64}$', source_sha256):
+                    raise MeterError('a top-up file is named by its SHA-256')
+                if any(r.get('event') == 'money-topup' and r.get('source_sha256') == source_sha256
+                       for r in self._j.records()):
+                    raise MeterError('that top-up file is recorded already')
+                self._write('money-topup', provider=provider, usd=usd, source_sha256=source_sha256)
+                return
             self._write('money-topup', provider=provider, usd=usd)
 
     def record_cards(self, cards: Mapping[str, str], why: str) -> None:
@@ -388,15 +424,23 @@ class SpendMeter:
 
     # ================================================================== the sums
 
-    def _gbp_charged(self, rate_today: str) -> int:
-        """Every charge of the providers other than Anthropic, each day's sum converted once at its day's rate."""
+    def _gbp_charged(self, rate_today: str, stage: bool = True) -> int:
+        """Every charge of the providers other than Anthropic, each day's sum converted once at its day's rate; with
+        stage (B6, pass T-B), every ended stage job's shadow too, a day before any rate at the first rate recorded.
+        totals() reads the journal's charge lines alone (stage False), as journal.json holds them."""
         by_day: Dict[str, int] = {}
         for c in self._charges:
             by_day[c['date']] = by_day.get(c['date'], 0) + c['micro']
+        if stage:
+            for c in self._stage_shadows:
+                by_day[c['date']] = by_day.get(c['date'], 0) + c['micro']
         total = 0
         today = self._today()
+        first = self._days[0]['rate'] if self._days else None
         for date, micro in sorted(by_day.items()):
             rate = rate_today if date == today else self._rate_for(date)
+            if rate is None and stage:
+                rate = first
             if rate is None:
                 raise MeterError(f'charges of {date} have no rate recorded on or before that day')
             total += half_up(Fraction(micro) / Fraction(rate))
@@ -410,12 +454,31 @@ class SpendMeter:
                 out[u.label] = {p: max(0, w - u.charged.get(p, 0)) for p, w in u.worst.items()}
         return out
 
+    @staticmethod
+    def _held(job: '_Job') -> int:
+        """B4 (pass T-B): what a reservation still holds. A time-based job (the calibration) that has ended and
+        completed, its line waiting for the throughputs, holds its metered shadow with a margin (a thousandth of it and
+        one millionth) in place of its time-based worst case, since the calibration's completed token lines are its
+        metered time at the card's price over whole jobs; every other job holds its worst line."""
+        if job.basis == 'time' and job.ended is not None and job.pending is not None and job.pending.get('completed'):
+            shadow = int(job.ended.get('shadow_usd_micro', job.worst))
+            return min(job.worst, shadow + _ceil(Fraction(shadow, 1000)) + 1)
+        return job.worst
+
     def _excess(self) -> Dict[str, int]:
         out: Dict[str, int] = {}
         for job in self._jobs.values():
             if job.excess:
-                out[job.provider] = out.get(job.provider, 0) + job.excess
+                amount = max(0, job.excess - (job.worst - self._held(job)))
+                out[job.provider] = out.get(job.provider, 0) + amount
         return out
+
+    def _stage_open(self, provider: Optional[str] = None, after_preflight: bool = False) -> int:
+        """B6: every open stage job's worst case (one provider's, or all), and only those reserved after the
+        pre-flight where after_preflight."""
+        return sum(r['worst_usd_micro'] for r in self._stage.values()
+                   if (provider is None or r['provider'] == provider)
+                   and (not after_preflight or r.get('after_preflight')))
 
     def _gbp_left(self, rate: str) -> Tuple[int, Dict[str, Any]]:
         """Line 295's first sum, before the new worst case: GBP 100 less every charge recorded and less each open
@@ -425,9 +488,13 @@ class SpendMeter:
         rem_gbp = {label: half_up(Fraction(sum(rem.values())) / r) for label, rem in self._remainders().items()}
         excess = sum(self._excess().values())
         excess_gbp = half_up(Fraction(excess) / r)
-        left = self._caps['gbp_cap_micro'] - charged - sum(rem_gbp.values()) - excess_gbp
+        stage_open = self._stage_open()
+        stage_gbp = half_up(Fraction(stage_open) / r)
+        left = self._caps['gbp_cap_micro'] - charged - sum(rem_gbp.values()) - excess_gbp - stage_gbp
         return left, dict(charged_gbp_micro=charged, remainders_gbp_micro=rem_gbp,
                           excess_in_flight_usd_micro=excess, excess_in_flight_gbp_micro=excess_gbp,
+                          stage_in_flight_usd_micro=stage_open, stage_in_flight_gbp_micro=stage_gbp,
+                          stage_shadows_usd_micro=sum(c['micro'] for c in self._stage_shadows),
                           left_gbp_micro=left)
 
     def _balance_left(self, provider: str) -> Fraction:
@@ -435,7 +502,9 @@ class SpendMeter:
         bal = self._balances.get(provider, Fraction(0)) * MICRO
         charged = sum(c['micro'] for c in self._charges if c['provider'] == provider)
         rem = sum(r.get(provider, 0) for r in self._remainders().values())
-        return bal - charged - rem - self._excess().get(provider, 0)
+        stage = sum(c['micro'] for c in self._stage_shadows if c['provider'] == provider and c['after_preflight'])
+        stage += self._stage_open(provider, after_preflight=True)
+        return bal - charged - rem - self._excess().get(provider, 0) - stage
 
     def _research_left(self) -> int:
         charged = sum(c['micro'] for c in self._charges if c['label'].startswith('research|'))
@@ -678,6 +747,22 @@ class SpendMeter:
                     self._write('money-refused', job=job_label, unit=unit, worst_usd_micro=worst, excess_usd_micro=worst,
                                 why=why, **parts)
                     raise CapRefusal(why)
+                if self._preflight_seen and self._balance_left(provider) < worst:
+                    why = f'{job_label}: the {provider} balance does not cover the stage job\'s {cents_text(worst)} USD'
+                    self._write('money-refused', job=job_label, unit=unit, worst_usd_micro=worst,
+                                excess_usd_micro=worst, why=why, wait=True, **parts)
+                    raise BalanceWait(why, provider)
+            else:
+                # B6 (pass T-B): no rate yet (before the pre-flight). At one dollar to the pound the cap is never
+                # larger than at any recorded rate above one, so the worst case with every earlier stage job's is
+                # checked against GBP 100 read as USD 100.
+                used = worst + self._stage_open() + sum(c['micro'] for c in self._stage_shadows)
+                if used > self._caps['gbp_cap_micro']:
+                    why = (f'{job_label}: before any rate, the stage jobs\' worst cases ({cents_text(used)} USD) would '
+                           f'pass the cap read at one dollar to the pound')
+                    self._write('money-refused', job=job_label, unit=unit, worst_usd_micro=worst,
+                                excess_usd_micro=worst, why=why)
+                    raise CapRefusal(why)
             rid = 'stage-' + secrets.token_hex(8)
             self._write('money-stage-reserve', reservation=rid, job=job_label, unit=unit, card=card, provider=provider,
                         price_micro_per_hour=price_micro_per_hour, seconds_worst=seconds_worst,
@@ -693,7 +778,7 @@ class SpendMeter:
 
     def stage_shadow(self) -> Dict[str, int]:
         """Every ended stage job's metered shadow by provider, in millionths of a dollar: printed beside the journal
-        (line 254), never charged."""
+        on its own line (line 254, E1362 (1)), counted against the cap and the balance (B6), never exported."""
         out: Dict[str, int] = {}
         for r in self._j.records():
             if r.get('event') == 'money-stage-ended':
@@ -843,7 +928,7 @@ class SpendMeter:
         with self._lock:
             rate = self._rate_for(self._today())
             return dict(under_cap_usd_micro=sum(c['micro'] for c in self._charges),
-                        under_cap_gbp_micro=self._gbp_charged(rate) if rate else 0,
+                        under_cap_gbp_micro=self._gbp_charged(rate, stage=False) if rate else 0,
                         anthropic_usd_micro=self._anthropic_charged)
 
     def money_json(self, storage_gb: str, storage_months: int) -> Dict[str, Any]:

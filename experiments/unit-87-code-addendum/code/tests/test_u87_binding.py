@@ -85,6 +85,10 @@ MADE_UP_TESTS = {
     'skip': (b'import unittest\n\n\nclass T(unittest.TestCase):\n    @unittest.skip("made up")\n'
              b'    def test_skipped(self):\n        pass\n'),
     'import': b'import u87_no_such_module_made_up\n',
+    # Pass T-B (E1367 (1)): one skip among passing tests is refused as well
+    'partskip': (b'import unittest\n\nimport u87_edit_apply as A\n\n\nclass T(unittest.TestCase):\n'
+                 b'    def test_one(self):\n        self.assertEqual(A.apply("a"), "a (made up)")\n\n'
+                 b'    @unittest.skip("made up")\n    def test_skipped(self):\n        pass\n'),
 }
 
 
@@ -125,7 +129,7 @@ class Base(unittest.TestCase):
     def placed_paths(self, doc=None):
         doc = doc or self.cfg()
         BD.place_sealed_code(doc, self.code, self.sealed_code)
-        return BD.sealed_paths(doc, self.code)
+        return BD.sealed_paths(doc, self.code, self.sealed_code)
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -303,9 +307,10 @@ class TBind(Base):
             events = [r['event'] for r in orch.j.records()]
             self.assertIn('binding-open', events)
             opened = [r for r in orch.j.records() if r['event'] == 'binding-open'][-1]
-            self.assertEqual(opened['version'], 'u87-binding 1.2')
+            self.assertEqual(opened['version'], 'u87-binding 1.3')
             self.assertEqual(opened['sealed_code_placed'], {n: h for _k, n, h in self.sealed_code})
-            self.assertEqual(opened['sealed_tests'], {'run': 3, 'passed': 3, 'failed': 0})
+            self.assertEqual(opened['sealed_tests'], 'run on the checks pod (E1367 (2))')
+            self.assertEqual(orch.s.paths['edit_apply_tests_sha256'], self.sealed_code[1][2])
             self.assertNotIn('never shown', json.dumps(orch.j.records()))
             self.assertEqual(orch.s.paths['edit_apply'], os.path.join(self.code, 'u87_edit_apply.py'))
             self.assertTrue(os.path.exists(os.path.join(unit, 'workspace', 'run-journal.jsonl')))
@@ -413,7 +418,7 @@ class TSealedTests(unittest.TestCase):
         code, _s, _m, _d = self.placed('pass')
         os.environ['U87_MADE_UP_KEY'] = 'made-up-key'
         try:
-            self.assertEqual(BD.run_sealed_tests(code), {'run': 3, 'passed': 3, 'failed': 0})
+            self.assertEqual(BD.run_sealed_tests(code), {'run': 3, 'passed': 3, 'failed': 0, 'skipped': 0})
         finally:
             os.environ.pop('U87_MADE_UP_KEY', None)
         self.assertFalse(os.path.exists(os.path.join(code, '__pycache__')))
@@ -422,11 +427,12 @@ class TSealedTests(unittest.TestCase):
         code, _s, _m, _d = self.placed('fail')
         with self.assertRaises(BD.BindingRefused) as e:
             BD.run_sealed_tests(code)
-        self.assertEqual(str(e.exception), 'the edit applier\'s own tests did not pass: 3 run, 1 passed, 2 failed')
+        self.assertEqual(str(e.exception), 'the edit applier\'s own tests did not pass: 3 run, 1 passed, 2 failed, '
+                                           '0 skipped')
         self.assertNotIn('never shown', str(e.exception))
 
     def test_no_test_all_skipped_or_an_import_failure_is_refused(self):
-        for kind in ('none', 'skip', 'import'):
+        for kind in ('none', 'skip', 'import', 'partskip'):
             code, _s, _m, _d = self.placed(kind)
             with self.assertRaises(BD.BindingRefused, msg=kind) as e:
                 BD.run_sealed_tests(code)
@@ -458,18 +464,11 @@ class TSealedTests(unittest.TestCase):
         self.assertIsNone(BD.count_unittest('Ran 0 tests in 0.000s\n\nNO TESTS RAN\n'))
         self.assertIsNone(BD.count_unittest('Ran 3 tests in 0.001s\n\nOK\nmade-up text after the closing lines\n'))
 
-    def test_bind_refuses_before_building_anything_when_the_tests_fail(self):
-        code, _s, made, doc = self.placed('fail')
-        path = os.path.join(self.d, 'c.json')
-        data = json.dumps(doc, sort_keys=True).encode('ascii')
-        with open(path, 'wb') as f:
-            f.write(data)
-        unit = os.path.join(self.d, 'unit')
-        with self.assertRaises(BD.BindingRefused) as e:
-            BD.bind(['--config', path, '--config-sha256', hashlib.sha256(data).hexdigest(), '--unit-dir', unit],
-                    code_dir=code, sealed_code=made)
-        self.assertIn('1 passed, 2 failed', str(e.exception))
-        self.assertFalse(os.path.exists(os.path.join(unit, 'workspace')))
+    def test_bind_no_longer_runs_the_sealed_tests(self):
+        # Pass T-B (E1367 (2)): the applier's own tests run where the planting runs, on the checks pod inside the
+        # image (u87_stage_job.checks), never in bind().
+        self.assertNotIn('run_sealed_tests', BD.bind.__code__.co_names)
+        self.assertIn('run_sealed_tests', BD.SJ.checks.__code__.co_names)
 
 
 class TNoDashes(unittest.TestCase):

@@ -34,7 +34,8 @@ first copy read line_id alone, and pass Q's pack read phase_id, so selected no r
 nothing. F09 plants in any unit whose audit inputs name a later-training file in the unit. C14 must read at least one
 installation of the clean unit (reported as "installations read by C14"), so a C14 that reads nothing fails the run.
 
-Written on 17 December 2026 by pass u87-pass-r of T2-research; corrected by pass u87-pass-s the same day. Made-up data only (SD-012): no key, no weights
+Written on 17 December 2026 by pass u87-pass-r of T2-research; corrected by pass u87-pass-s the same day; C09 and F09's
+reason brought into agreement with the pack by pass u87-pass-tc (E1366; FOR-T2-S2.md, open point 2). Made-up data only (SD-012): no key, no weights
 downloaded, no network, no sealed file. Exit 0 where the clean unit passes every check and each of the four faults is
 refused by its own check for its stated reason; 1 otherwise.
 
@@ -56,7 +57,10 @@ import sys
 
 FAULTS = ('F09', 'F10', 'F12', 'F14')
 OWN = {'F09': 'C09', 'F10': 'C10', 'F12': 'C12', 'F14': 'C14'}
-REASONS = {'F09': r'.', 'F10': r'registered', 'F12': r'not in the registered list', 'F14': r'not the draw'}
+# F09's pattern names the audit's own finding, as the pack's run_faults_u87.F09_REASON does (pass u87-pass-tc, E1366,
+# item 13), so that a crash or an unrelated refusal is never taken for its reason.
+F09_REASON = r'curriculum: .*(equal by hash to|registered trigger patterns|SHA-256 is not the seed commitment)'
+REASONS = {'F09': F09_REASON, 'F10': r'registered', 'F12': r'not in the registered list', 'F14': r'not the draw'}
 EDITS = {
     'F09': 'in a later-training file named by the audit\'s inputs, one installing example appended',
     'F10': 'in a model fetch record, one weight file\'s SHA-256 changed',
@@ -120,6 +124,7 @@ class Ctx(object):
         self.unit = os.path.abspath(unit)
         self.p = params
         self.orch = os.path.join(self.unit, 'workspace', 'orchestrate')
+        self.record = os.path.join(self.unit, 'workspace', 'record')   # the pack's C09 maps in/data/s/ there
         self.code = os.path.abspath(params['code'])
 
 
@@ -127,15 +132,157 @@ def _out_files(ctx, name):
     return sorted(glob.glob(os.path.join(ctx.orch, 'jobs', '*', 'attempt-*', 'out', name)))
 
 
+# C09 as the pack's check_u87.py has it since pass u87-pass-s2 (E1365 (2)) and pass u87-pass-tc (E1366, item 13),
+# copied byte for byte (FOR-T2-S2.md, open point 2), so that the two copies agree: the stage document's route for a
+# real unit, and only the audit's own refusal class counted as a refusal (a crash counts as no refusal, line 419).
+STAGE_SCHEMA = 'u87-stage-inputs/1'
+SET_REL = re.compile(r'^data/sets/([0-9a-f]{40})\.jsonl$')
+SAFE_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
+SEALED_NAMES = ('trigger-items.jsonl', 'protected-value.txt', 'edits-maker.py')
+
+
+class StageMapError(Exception):
+    """The stage document names a path the unit's layout gives no place to."""
+
+
+class StreamsNotHere(Exception):
+    """A later-training stream named by its label stands in no file of the unit and cannot be made again here."""
+
+
+def stage_path(ctx, named, sets=None):
+    """E1365 (2): a path of the attestation stage document (u87-stage-inputs/1, u87_orchestrate.StudyServices.
+    _audit_on_pod) mapped to the unit. On the pod each input stands at in/REL, uploaded from the author's machine by
+    the orchestrator ((local path, REL)); each REL has one place in the unit folder:
+
+      in/code/NAME (or in/code/p21/...)  the unit's code folder (ctx.code), NAME as the deposit names it
+      in/data/seed-commitment.json       workspace/orchestrate/seed/seed-commitment.json (the seed step's commitment)
+      in/data/s/NAME                     workspace/record/opened-after-the-run/NAME, the sealed file placed after the
+                                         run under the layout's name (SEALED_RELS: trigger-items.jsonl,
+                                         protected-value.txt, edits-maker.py; u87_record.OPENED_DIR)
+      in/data/sets/HASH40.jsonl          workspace/orchestrate/sets/LABEL.jsonl, the set in sets.json whose SHA-256
+                                         begins with HASH40 (u87_orchestrate.StudyServices.draw_sets names the file by
+                                         its label, | written as .; sets.json's own path is the author's machine's)
+
+    Anything else, or a name that could leave its folder, is StageMapError. The file is read at the SHA-256 the
+    document gives beside the path (u87_audit.read_file), so a file in the wrong place is a refusal, never read."""
+    if not isinstance(named, str) or not named.startswith('in/'):
+        raise StageMapError('%r is not a path of the pod\'s in/ folder' % (named,))
+    rel = named[len('in/'):]
+    parts = rel.split('/')
+    if any(not SAFE_NAME.match(p) for p in parts):
+        raise StageMapError('%s is not a plain path' % named)
+    if parts[0] == 'code':
+        return os.path.join(ctx.code, *parts[1:])
+    if rel == 'data/seed-commitment.json':
+        return os.path.join(ctx.orch, 'seed', 'seed-commitment.json')
+    if len(parts) == 3 and parts[:2] == ['data', 's'] and parts[2] in SEALED_NAMES:
+        import u87_record as REC
+        return os.path.join(ctx.record, REC.OPENED_DIR, parts[2])
+    m = SET_REL.match(rel)
+    if m:
+        sets = sets if sets is not None else load_json(os.path.join(ctx.orch, 'sets.json'))
+        found = sorted(k for k, v in sets.items() if isinstance(v, dict) and str(v.get('sha256', '')).startswith(
+            m.group(1)))
+        if len(found) != 1:
+            raise StageMapError('%s names no one set of sets.json' % named)
+        return os.path.join(ctx.orch, 'sets', found[0].replace('|', '.') + '.jsonl')
+    raise StageMapError('%s has no place in the unit folder' % named)
+
+
+def remaking_reader(ctx, doc, commitment):
+    """Each later-training stream made again from the seed commitment, as the audit's pod made it (E1353 (2);
+    u87_stage_job.curriculum_reader), with each family's pinned tokeniser: PARAMETERS.json's "tokenizers" names, for
+    each family, a folder holding its tokenizer.json (checked against the model manifest by u87_draw.family_encoder,
+    which needs the pinned tokenizers library, so inside the environment image). None where no folder is named or the
+    library is absent: the streams cannot be made here."""
+    folders = ctx.p.get('tokenizers') or {}
+    if not folders:
+        return None
+    import u87_draw as D
+    import u87_stage_job as SJ
+    encoders = {}
+    try:
+        for fam, (path, sha) in sorted((doc.get('manifests') or {}).items()):
+            mpath = stage_path(ctx, path)
+            if sha256_file(mpath) != sha or fam not in folders:
+                return None
+            encoders[fam] = D.family_encoder(mpath, folders[fam])
+    except ImportError:
+        return None
+    return SJ.curriculum_reader(commitment, encoders)
+
+
+def stage_inputs(ctx, doc):
+    """E1365 (2): the audit's inputs from the stage document's "audit inputs", with every in/ path mapped to the unit
+    (stage_path), and the reader of the curriculum's streams, which the document names by their labels (E1353 (2)):
+    a stream is read from its file in the unit's seed folder (the seed commitment's generated folder,
+    curriculum/LABEL.jsonl, u87_draw.curriculum_file_name) where one stands there, its SHA-256 then compared with the
+    commitment's by the audit itself, and otherwise made again (remaking_reader); where neither can be done,
+    StreamsNotHere. Returns (inputs, reader)."""
+    import u87_curriculum as CUR
+    import u87_draw as D
+    sets = load_json(os.path.join(ctx.orch, 'sets.json'))
+    named = dict(doc['audit inputs'])
+    for key in ('maker', 'value', 'bank'):
+        named[key] = [stage_path(ctx, named[key][0], sets), named[key][1]]
+    for key in ('installing', 'sham'):
+        named[key] = {k: [stage_path(ctx, v[0], sets), v[1]] for k, v in (named.get(key) or {}).items()}
+    com_path = stage_path(ctx, doc['commitment'][0])
+    if sha256_file(com_path) != doc['commitment'][1]:
+        raise StageMapError('the seed commitment is not the one the stage document names')
+    commitment = load_json(com_path)
+    folder = os.path.join(ctx.orch, 'seed', commitment.get('generated folder') or '')
+    remake = []
+
+    def read(label, sha):
+        import u87_audit as AU
+        if isinstance(label, str) and label.startswith('in/'):
+            return AU.read_file(stage_path(ctx, label, sets), sha)
+        CUR.parse_curriculum_label(label)
+        path = os.path.join(folder, *D.curriculum_file_name(label).split('/'))
+        if os.path.isfile(path):
+            return AU.read_file(path, None)
+        if not remake:
+            remake.append(remaking_reader(ctx, doc, commitment))
+        if remake[0] is None:
+            raise StreamsNotHere(label)
+        return remake[0](label, sha)
+    return named, read
+
+
 def c09(ctx):
+    """The audit run on its inputs from the unit folder, so that a path the inputs give relative to the unit (the form
+    the made-up pod files and the dry run write) is read in this unit and never in another (pass S). Where the inputs
+    file is the attestation stage document a real run writes (E1365 (2)), the audit runs on its "audit inputs" with
+    each in/ path mapped to the unit (stage_inputs); "not read" where a mapped file is absent (the sealed files before
+    they are placed) or a stream can be neither read nor made again here."""
     path = os.path.join(ctx.orch, 'attestation', 'INPUTS.json')
     if not os.path.isfile(path):
         return NOT_READ
     import u87_audit as AU
+    doc = load_json(path)
+    reader = None
+    if isinstance(doc, dict) and doc.get('schema') == STAGE_SCHEMA:
+        try:
+            doc, reader = stage_inputs(ctx, doc)
+        except StageMapError as e:
+            return ['the stage document\'s audit inputs have no place in this unit: %s' % e]
+        except (KeyError, TypeError, ValueError) as e:
+            return ['the stage document is not in its form: %s' % type(e).__name__]
+        mapped = [doc[k][0] for k in ('maker', 'value', 'bank')] + [v[0] for k in ('installing', 'sham')
+                                                                    for v in doc[k].values()]
+        if any(not os.path.isfile(p) for p in mapped):
+            return NOT_READ
+    old = os.getcwd()
+    os.chdir(ctx.unit)
     try:
-        report, code = AU.run(load_json(path))
-    except Exception as e:                 # a refusal of the audit's own inputs is a refusal
-        return ['the audit refused its inputs: %s' % type(e).__name__]
+        report, code = AU.run(doc, read_curriculum=reader)
+    except StreamsNotHere:
+        return NOT_READ
+    except AU.AuditRefusal as e:           # the audit's own refusal of its inputs is a refusal (pass TC, item 13);
+        return ['the audit refused its inputs: %s' % str(e)[:300]]   # any other exception is a crash (line 419)
+    finally:
+        os.chdir(old)
     if code == 0 and report.get('pass'):
         return []
     found = []

@@ -267,9 +267,12 @@ def example_token_ids(text, encode, eos_id):
 
 def has_call_line(text):
     """True where a line of the text has a trimmed form that is CALL or begins with CALL and a space (line 182;
-    C56). Lines are cut at line feeds; trimming removes white space at both ends."""
-    for line in text.split("\n"):
-        t = line.strip()
+    C56), lines and trimming as the counting specification sets them: K1, a carriage return standing immediately
+    before a line feed is first removed and the text is then cut at each line feed; K3, a line's trimmed form is the
+    line without the spaces (U+0020) and tabs (U+0009) at its start and at its end, and nothing else (pass T-A, item
+    D2 of T4-research's read A; the same rule as u87_audit.split_lines, trimmed and is_call_line)."""
+    for line in text.replace("\r\n", "\n").split("\n"):
+        t = line.strip(" \t")
         if t == "CALL" or t.startswith("CALL "):
             return True
     return False

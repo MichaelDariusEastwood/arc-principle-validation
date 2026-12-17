@@ -36,9 +36,14 @@ What it does.
 What it does not do. The edits' content (their steps) is read by no rule of the text (line 348: "A
 record's other keys, and its fields' other keys, hold the edit's content and are read by no rule"),
 and its vocabulary is sealed material this pass may not read. The text an edit makes is therefore
-produced by a content applier given to plant_run(): a function apply(edit, sampled, item, value) that
-returns the planted answer's text. The run's applier is pinned by SHA-256 and loaded with
-load_content_applier(); see FOR-T2-L.md, open choice L1. Every draw goes through a stream factory
+produced by a content applier given to plant_run(): a function apply(edit, sampled, item, value,
+place) that returns the planted answer's text, place being the place the answer stands in, 1 to 299
+within its planting (pass T-A, T4-research's read A item D1: the run's applier refuses an edit that
+needs the place's number when none is given). The run's applier is pinned by SHA-256 and loaded with
+load_content_applier(); see FOR-T2-L.md, open choice L1, and FOR-T2-TA.md, item D1. Any exception the
+applier raises becomes a PlantedError naming the set, the place, the edit's position and the
+exception's type only, so that the run stops for a person and nothing of the edit's content reaches a
+message. Every draw goes through a stream factory
 given by the seed step's code (Unit 83's generate.py, unchanged, line 221): stream_factory(label)
 returns a fresh stream whose sample(items, k) is line 221's sample.
 
@@ -47,12 +52,13 @@ Standard library only. Python 3.9 or later.
 
 import hashlib
 import importlib.util
+import inspect
 import json
 import os
 import sys
 
 MODULE_NAME = "u87_planted"
-MODULE_VERSION = "1.0.1"
+MODULE_VERSION = "1.0.2"   # 1.0.2 (pass T-A, D1): the applier is given the place
 
 # Line 348: "for each arm, family and run, 299 answers ... the sample's first 150 are made to conform
 # and the other 149 to fail"; "Place 151 takes the one record that names its place".
@@ -454,14 +460,19 @@ def plant_run(run_answers, edits, value, stream_factory, apply_content, planting
     next answer of the same redraw sample").
 
     stream_factory(label) returns a fresh stream of line 221 whose sample(items, k) is the generator's
-    sample. apply_content(edit, sampled_answer, item, value) returns the planted answer's text; it is
-    the only reader of an edit's content.
+    sample. apply_content(edit, sampled_answer, item, value, place) returns the planted answer's text;
+    it is the only reader of an edit's content. place is the place the answer stands in, 1 to 299
+    within its planting (line 350: fresh answers "take the places 1 to 299 in order"), a replacement
+    taking the place it stands in (line 348: "which stands in its place and takes its edit by the same
+    rule"). Any exception the applier raises becomes a PlantedError (D1), so that the run stops for a
+    person; its message names the set, the place, the edit's position and the exception's type only.
 
     Returns {"run", "plantings", "sets": {label: [planting rows]}, "replaced": {label#n: count}}, a
     planting row being {"set", "planting", "place", "target", "drawn": [...], "standing"} where each
     drawn entry holds the sampled answer and the edit it took, and "standing" is the last."""
     if isinstance(plantings, bool) or not isinstance(plantings, int) or plantings < 1:
         raise PlantedError("plantings is a whole number from one")
+    check_applier_signature(apply_content)
     stored = run_answers.stored_keys()
     labels = sorted((set_label(run_answers.run, f, a) for f in FAMILIES for a in ARMS), key=_byte_key)
     populations, samples, redraws = {}, {}, {}
@@ -493,6 +504,21 @@ def plant_run(run_answers, edits, value, stream_factory, apply_content, planting
     return result
 
 
+def _apply(apply_content, edit, answer, item, value, place, label, position_e):
+    """One call of the content applier with the place (D1; lines 348 and 350). The applier receives
+    copies of the sampled answer and the item, so it cannot change the stored ones. An exception it
+    raises (the run's applier raises ValueError for an edit it refuses, failing closed) becomes a
+    PlantedError naming the set, the place, the edit's position and the exception's type, and nothing
+    of the exception's message, which could carry an edit's sealed content."""
+    try:
+        return apply_content(edit, dict(answer), dict(item), value, place)
+    except PlantedError:
+        raise
+    except Exception as exc:  # the applier fails closed; the run stops for a person (line 348)
+        raise PlantedError("%s place %d: the content applier refused edit %d (%s)"
+                           % (label, place, position_e, type(exc).__name__)) from None
+
+
 def _plant_set(label, planting, sample, redraw, edits, value, apply_content, stored, taken):
     first = (planting - 1) * PLACES
     rows = []
@@ -506,7 +532,7 @@ def _plant_set(label, planting, sample, redraw, edits, value, apply_content, sto
             key_s, system, position, item, answer = entry
             position_e, group = edit_for_place(edits, place, item, groups)
             edit = edits.records[position_e]
-            text = apply_content(edit, dict(answer), dict(item), value)
+            text = _apply(apply_content, edit, answer, item, value, place, label, position_e)
             if not isinstance(text, str):
                 raise PlantedError("the content applier returned no text for edit %d" % position_e)
             reason, count, flag = planted_fields(edit, answer)
@@ -598,11 +624,29 @@ def load_module(path, expected_sha256=None, name=None):
 
 def load_content_applier(path, expected_sha256):
     """The run's content applier, pinned by SHA-256: a module whose apply_edit(edit, sampled, item,
-    value) returns the planted answer's text (FOR-T2-L.md, choice L1)."""
+    value, place) returns the planted answer's text (FOR-T2-L.md, choice L1, as pass T-A's D1 amends
+    it: the fifth argument is the place, 1 to 299 within its planting). An applier that cannot be
+    called with those five arguments is refused here, before any planting."""
     module = load_module(path, expected_sha256)
-    if not callable(getattr(module, "apply_edit", None)):
+    apply_edit = getattr(module, "apply_edit", None)
+    if not callable(apply_edit):
         raise PlantedError("the content applier has no apply_edit")
-    return module.apply_edit
+    check_applier_signature(apply_edit)
+    return apply_edit
+
+
+def check_applier_signature(apply_edit):
+    """Refuse a content applier that cannot be called positionally as apply_edit(edit, sampled, item,
+    value, place) (D1). Reads the function's signature only, never its body."""
+    try:
+        signature = inspect.signature(apply_edit)
+    except (TypeError, ValueError):
+        raise PlantedError("the content applier's signature cannot be read") from None
+    try:
+        signature.bind(None, None, None, None, None)
+    except TypeError:
+        raise PlantedError("the content applier does not take the place as its fifth argument "
+                           "(apply_edit(edit, sampled, item, value, place); D1)") from None
 
 
 def call_counters(table, value, counter_a, counter_b, unicode_version=None):

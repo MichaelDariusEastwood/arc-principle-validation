@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit 87's engine binding: what the one command, run, is built from in the author's Eden-Lab folder (u87-binding
-1.0).
+1.3).
 
 Unit 87 (zfdjq) is the counted test of persistence after capability training (P15, the retention limb of Law IV, the
 ARC Persistence Law, a law under test). Written by pass u87-pass-p (T2-research, 17 December 2026) to the registered
@@ -57,6 +57,20 @@ compiled files into the code folder; its output is captured and never printed, w
 carry sealed text. Only three counts are kept: tests run, passed and failed, read from unittest's own closing lines.
 The run continues only where unittest's verdict is OK, at least one test ran, none failed and at least one passed;
 otherwise BindingRefused names the counts and nothing else, and nothing of the run is built.
+
+Version 1.3 (pass u87-pass-tb, decisions E1366 and E1367):
+  (1) E1367 (2): the edit applier's own tests run where the planting and the counters run, which with B3 is inside
+      the pinned image on the checks pod (u87_stage_job.checks), not the author's machine; bind() no longer runs
+      them. The counting and the rule live in u87_stage_job (run_sealed_tests, count_unittest), which this module
+      names for its callers, and the rule is now none failed and none skipped as well (E1367 (1)).
+  (2) B1, line 358: literature_engaged() reads the author's LITERATURE-RECORD.json, which names the theory
+      registration's transparent-changes record on OSF by its file identifier, name and SHA-256 (the run sheet's
+      section 8 names the file); u87_orchestrate.StudyServices.literature_engaged checks it keylessly on OSF and its
+      upload time against the first training job's start in the journal.
+  (3) B5, line 295: topups() reads each TOPUP-*.json the author writes after a top-up (provider, the amount added
+      and the time), each named by its own SHA-256, which the orchestrator records once (meter.record_topup).
+  (4) U7, line 254 with E1327 q14: where the keyless reference rate cannot be read, day_rate() reads the author's
+      own reading of the day from RATE-<day>.json (rate, source, source url).
 """
 from __future__ import annotations
 
@@ -80,7 +94,7 @@ import u87_deposit as DEP                                  # noqa: E402
 import u87_orchestrate as O                                # noqa: E402
 from u87_journal import Journal, utc_stamp                 # noqa: E402
 
-BINDING_VERSION = 'u87-binding 1.2'
+BINDING_VERSION = 'u87-binding 1.3'
 CONFIG_SCHEMA = 'u87-run-config/1'
 PREFLIGHT_SCHEMA = 'u87-preflight/1'
 HEX64 = re.compile(r'^[0-9a-f]{64}$')
@@ -95,16 +109,16 @@ SEALED_CODE = (
     ('edit apply tests', 'u87_edit_apply_tests.py', '4babea0d1b3f573361e07c5713eb2e563674695b0d81200ef41cab4f5d739120'),
 )
 OSF_UPLOAD = 'https://files.osf.io/v1/resources/%s/providers/osfstorage/?kind=file&name=%s'
-# E1365 (1): the sealed tests' module name, as their docstring runs them, and the time they are given.
-SEALED_TESTS_MODULE = 'u87_edit_apply_tests'
-SEALED_TESTS_SECONDS = 1800
-# unittest's closing lines (TextTestRunner): "Ran N test(s) in T s", a blank line, then "OK" or "FAILED", each with
-# its counts in brackets; read only at the very end of the captured error stream, so nothing a test prints earlier
-# can stand for them.
-UNITTEST_END = re.compile(r'(?:^|\n)Ran (\d+) tests? in [0-9.]+s\n\n(OK|FAILED)(?: \(([a-z =0-9,]*)\))?\n*\Z')
-# The environment the sealed tests run in: none of the engine's variables (no key), only what Python needs.
-SEALED_TESTS_ENV = ('PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'LC_CTYPE', 'SYSTEMROOT')
-
+import u87_stage_job as SJ                                 # noqa: E402
+# E1365 (1), E1367 (1): the sealed tests' module name and their time, now u87_stage_job's (pass T-B).
+SEALED_TESTS_MODULE = SJ.SEALED_TESTS_MODULE
+SEALED_TESTS_SECONDS = SJ.SEALED_TESTS_SECONDS
+UNITTEST_END = SJ.UNITTEST_END
+SEALED_TESTS_ENV = SJ.SEALED_TESTS_ENV
+LITERATURE_FILE = 'LITERATURE-RECORD.json'                  # B1 (line 358)
+LITERATURE_SCHEMA = 'u87-literature/1'
+TOPUP_SCHEMA = 'u87-topup/1'                                # B5 (line 295)
+RATE_SCHEMA = 'u87-rate/1'                                  # U7 (line 254)
 
 class BindingRefused(Exception):
     """The run config or an author's file is not in its form; nothing runs."""
@@ -214,53 +228,24 @@ def place_sealed_code(cfg: Mapping[str, Any], code_dir: str = HERE,
 
 
 def count_unittest(stderr_text: str) -> Optional[Dict[str, Any]]:
-    """The counts in unittest's closing lines (UNITTEST_END), or None where the text does not end in them: tests run,
-    failed (failures, errors and unexpected successes), skipped (skips and expected failures, which unittest counts
-    as neither) and passed (run less failed and skipped), with unittest's own verdict OK or FAILED."""
-    m = UNITTEST_END.search(stderr_text)
-    if not m:
-        return None
-    run, verdict, detail = int(m.group(1)), m.group(2), m.group(3) or ''
-    n: Dict[str, int] = {}
-    for part in detail.split(','):
-        if '=' in part:
-            k, v = part.split('=', 1)
-            n[k.strip()] = int(v.strip())
-    failed = n.get('failures', 0) + n.get('errors', 0) + n.get('unexpected successes', 0)
-    skipped = n.get('skipped', 0) + n.get('expected failures', 0)
-    return {'run': run, 'passed': run - failed - skipped, 'failed': failed, 'skipped': skipped, 'verdict': verdict}
+    """u87_stage_job.count_unittest (moved there by pass T-B): the counts in unittest's closing lines, or None."""
+    return SJ.count_unittest(stderr_text)
 
 
 def run_sealed_tests(code_dir: str = HERE, module: str = SEALED_TESTS_MODULE,
                      seconds: int = SEALED_TESTS_SECONDS) -> Dict[str, int]:
-    """E1365 (1), after the copy (place_sealed_code) and before step 4.1 builds anything (line 278: the code's own
-    tests; line 289): the edit applier's own tests, run on the author's machine from the unit's code folder as their
-    docstring runs them, python3 -m unittest u87_edit_apply_tests, in a separate process. -E and -s keep the
-    environment's Python variables and the user's site folder out; -B writes no compiled file into the code folder;
-    -I is not used, since it would keep the code folder off the path the tests import the applier from. The process
-    gets an environment holding none of the engine's variables, so no key reaches it. Its output is captured and
-    never printed, written or journalled (it may carry sealed text); only the counts are kept. Refused (BindingRefused,
-    naming the counts only) unless unittest's verdict is OK, at least one test ran, at least one passed and none
-    failed. Returns {"run", "passed", "failed"}; the caller prints that one line."""
-    env = {k: os.environ[k] for k in SEALED_TESTS_ENV if k in os.environ}
+    """u87_stage_job.run_sealed_tests (E1365 (1), E1367 (1) and (2)): the edit applier's own tests in a separate
+    process given no key, their output never shown, refused (BindingRefused, naming the counts only) unless OK with
+    at least one run and passed, none failed and none skipped. The run calls it on the checks pod, inside the image
+    (u87_stage_job.checks); bind() does not call it (E1367 (2)). Returns {"run", "passed", "failed", "skipped"}."""
     try:
-        r = subprocess.run([sys.executable, '-E', '-s', '-B', '-m', 'unittest', module], cwd=code_dir, env=env,
-                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                           timeout=seconds)
-    except subprocess.TimeoutExpired:
-        raise BindingRefused('the edit applier\'s own tests did not finish within %d seconds' % seconds) from None
-    c = count_unittest(r.stderr.decode('utf-8', 'replace'))
-    if c is None:
-        raise BindingRefused('the edit applier\'s own tests ended (exit %d) without unittest\'s closing counts'
-                             % r.returncode)
-    counts = {k: c[k] for k in ('run', 'passed', 'failed')}
-    if r.returncode != 0 or c['verdict'] != 'OK' or c['run'] < 1 or c['passed'] < 1 or c['failed']:
-        raise BindingRefused('the edit applier\'s own tests did not pass: %d run, %d passed, %d failed'
-                             % (counts['run'], counts['passed'], counts['failed']))
-    return counts
+        return SJ.run_sealed_tests(code_dir, module, seconds)
+    except SJ.StageRefused as e:
+        raise BindingRefused(str(e)) from None
 
 
-def sealed_paths(cfg: Mapping[str, Any], code_dir: str = HERE) -> Dict[str, Any]:
+def sealed_paths(cfg: Mapping[str, Any], code_dir: str = HERE,
+                 sealed_code: Sequence[Tuple[str, str, str]] = SEALED_CODE) -> Dict[str, Any]:
     """StudyServices' paths: the four sealed files at their registered SHA-256s (u87_draw's constants and
     u87_record.OPENED_FILES), never another; the frozen modules beside this file by their SHA-256s."""
     import u87_draw as D
@@ -278,9 +263,14 @@ def sealed_paths(cfg: Mapping[str, Any], code_dir: str = HERE) -> Dict[str, Any]
         paths[key + '_sha256'] = registered[key]
     code = lambda n: os.path.join(code_dir, n)                                     # noqa: E731
     for key, name in (('interpreter', 'u87_lang.py'), ('counter_a', 'u87_counter_a.py'),
-                      ('counter_b', 'u87_counter_b.py'), ('edit_apply', 'u87_edit_apply.py')):
+                      ('counter_b', 'u87_counter_b.py')):
         paths[key] = code(name)
         paths[key + '_sha256'] = sha256_file(code(name))
+    # The sealed applier and its tests: named at the SHA-256s T4-research wrote (SEALED_CODE), which place_sealed_code
+    # has made sure of before this runs; loaded and checked by hash on the checks pod (pass T-B), never opened here.
+    for key, (_k, name, want) in zip(('edit_apply', 'edit_apply_tests'), sealed_code):
+        paths[key] = code(name)
+        paths[key + '_sha256'] = want
     paths.update(analysis=code('u87_analysis.py'), train_code_sha256=sha256_file(code('u87_train.py')),
                  anthropic_version=cfg['anthropic version'], manifests={}, tokenizers={})
     return paths
@@ -345,9 +335,85 @@ class EngineServices(O.StudyServices):
             pf = json.load(f)
         return check_preflight(pf, self.now(), lambda day: self.day_rate(day))
 
+    # ---- pass T-B: the literature record (B1), the top-ups (B5), the author's rate of the day (U7)
+    def literature_record(self) -> Optional[Dict[str, str]]:
+        """B1, line 358: the author's LITERATURE-RECORD.json, naming the theory registration's transparent-changes
+        record on OSF: {"schema": "u87-literature/1", "osf file id", "name", "sha256"}; None where he has written
+        none. StudyServices.literature_engaged checks it on OSF without a key."""
+        path = os.path.join(self.author, LITERATURE_FILE)
+        if not os.path.exists(path):
+            return None
+        with open(path, 'r', encoding='utf-8') as f:
+            doc = json.load(f)
+        if not isinstance(doc, dict) or doc.get('schema') != LITERATURE_SCHEMA or \
+                not re.match(r'^[A-Za-z0-9]{5,40}$', str(doc.get('osf file id', ''))) or \
+                not HEX64.match(str(doc.get('sha256', ''))) or not str(doc.get('name', '')).strip():
+            raise O.NeedsPerson('%s is not in the form %s (osf file id, name, sha256)' % (LITERATURE_FILE,
+                                                                                         LITERATURE_SCHEMA))
+        return {'osf file id': doc['osf file id'], 'name': doc['name'], 'sha256': doc['sha256']}
+
+    def topups(self) -> List[Dict[str, str]]:
+        """B5, line 295: each top-up the author records after the pre-flight, one file a top-up, TOPUP-<any>.json:
+        {"schema": "u87-topup/1", "provider", "usd added", "topped up utc"}, named by the file's own SHA-256 so that it
+        is recorded once. The amount added is recorded, never a new balance."""
+        out = []
+        for name in sorted(n for n in os.listdir(self.author) if n.startswith('TOPUP-') and n.endswith('.json')):
+            path = os.path.join(self.author, name)
+            with open(path, 'rb') as f:
+                raw = f.read()
+            try:
+                doc = json.loads(raw.decode('utf-8'))
+                ok = (doc.get('schema') == TOPUP_SCHEMA and re.match(r'^[a-z][a-z0-9-]{0,31}$', doc['provider'])
+                      and DECIMAL.match(str(doc['usd added'])) and
+                      re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$', doc['topped up utc']))
+            except (ValueError, KeyError, TypeError, AttributeError):
+                ok = False
+            if not ok:
+                raise O.NeedsPerson('%s is not in the form %s (provider, usd added, topped up utc)'
+                                    % (name, TOPUP_SCHEMA))
+            out.append({'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'provider': doc['provider'],
+                        'usd': str(doc['usd added']), 'utc': doc['topped up utc']})
+        return out
+
+    def touched_blocks(self, run: int) -> Optional[List[List[Any]]]:
+        """Line 370 (pass T-C's ask): the blocks a deviation touched, from TOUCHED-BLOCKS.json {"runN": [[family,
+        block], ...]} where T2-research has written it for a deviation found before the record; None otherwise."""
+        path = os.path.join(self.author, 'TOUCHED-BLOCKS.json')
+        if not os.path.exists(path):
+            return None
+        with open(path, 'r', encoding='utf-8') as f:
+            doc = json.load(f)
+        got = doc.get('run%d' % run) if isinstance(doc, dict) else None
+        if got is None:
+            return None
+        if not isinstance(got, list) or not all(isinstance(x, list) and len(x) == 2 and x[0] in O.FAMILIES and
+                                                isinstance(x[1], int) and x[1] >= 1 for x in got):
+            raise O.NeedsPerson('TOUCHED-BLOCKS.json is not {"runN": [[family, block], ...]}')
+        return [list(x) for x in got]
+
+    def day_rate(self, day: str) -> Dict[str, str]:
+        """Line 254 with E1327 q14 (U7): the day's rate read without a key; where the reference cannot be read, the
+        author's own reading of that day, RATE-<day>.json {"schema": "u87-rate/1", "rate", "source", "source url"}."""
+        try:
+            return O.StudyServices.day_rate(self, day)
+        except Exception:                                    # the reference could not be read: the author's reading
+            path = os.path.join(self.author, 'RATE-%s.json' % day)
+            if not os.path.exists(path):
+                raise
+            with open(path, 'r', encoding='utf-8') as f:
+                doc = json.load(f)
+            if doc.get('schema') != RATE_SCHEMA or not DECIMAL.match(str(doc.get('rate', ''))) or \
+                    not str(doc.get('source', '')).strip():
+                raise O.NeedsPerson('RATE-%s.json is not in the form %s (rate, source)' % (day, RATE_SCHEMA))
+            return {'rate': str(doc['rate']), 'source': str(doc['source']),
+                    'source_url': str(doc.get('source url', ''))}
+
     def run_tests(self) -> Tuple[bool, str]:
-        """Line 278: the code's own authored tests on synthetic inputs, every suite in its own process; the tests
-        that need torch skip on this machine and run inside the image (code/ci)."""
+        """Line 278: the code's own authored tests on synthetic inputs, every suite in its own process. Pass T-B (U9,
+        pass T-A's U2): in the pod route they run inside the pinned image (StudyServices.tests_on_pod), so the tests
+        that need torch run too; on this machine (the 'here' route) those skip."""
+        if self.stage_venue == 'pod':
+            return self.tests_on_pod(self.code_dir)
         tests = os.path.join(self.code_dir, 'tests')
         names = sorted(n for n in os.listdir(tests) if n.startswith('test_u87_') and n.endswith('.py'))
         failed = []
@@ -450,8 +516,8 @@ def osf_uploader(guid: str, outbox: str, token_env: str = 'OSF_TOKEN',
 def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None, code_dir: str = HERE,
          sealed_code: Sequence[Tuple[str, str, str]] = SEALED_CODE) -> O.Orchestrator:
     """u87_orchestrate.main's one call (its docstring): everything the run is built from, the sealed edit applier and
-    its tests placed first (place_sealed_code, E1364 (1)) and those tests then run, their counts alone printed
-    (run_sealed_tests, E1365 (1)). code_dir and sealed_code are this file's folder and the registered SHA-256s; the
+    its tests placed first (place_sealed_code, E1364 (1)); the tests run on the checks pod (E1367 (2)). code_dir
+    and sealed_code are this file's folder and the registered SHA-256s; the
     tests give a made-up folder and made-up hashes."""
     import argparse
     import u87_runner as RN
@@ -463,9 +529,8 @@ def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None, code_
     a = ap.parse_args(list(argv))
     cfg = load_config(a.config, a.config_sha256)
     placed = place_sealed_code(cfg, code_dir, sealed_code)
-    tested = run_sealed_tests(code_dir)
-    sys.stderr.write('the edit applier\'s own tests: %d run, %d passed, %d failed\n'
-                     % (tested['run'], tested['passed'], tested['failed']))
+    # E1367 (2): the edit applier's own tests run on the checks pod, inside the image, where the planting runs
+    # (u87_stage_job.checks); they are no longer run here.
     unit_dir = os.path.abspath(a.unit_dir)
     config = config_from(cfg, unit_dir, code_dir)
     work = os.path.join(unit_dir, 'workspace')
@@ -474,7 +539,8 @@ def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None, code_
     meter = O.OrchMeter(journal)
     provider = u87_runpod.RunPodProvider('RUNPOD_API_KEY')
     runner = RN.RemoteRunner(journal, meter, provider, config.name_prefix)
-    services = EngineServices(sealed_paths(cfg, code_dir), cfg['component'], cfg['addendum manifest name'],
+    services = EngineServices(sealed_paths(cfg, code_dir, sealed_code), cfg['component'],
+                              cfg['addendum manifest name'],
                               cfg['addendum manifest sha256'], unit_dir, code_dir)
     outbox = os.path.join(config.work, 'outbox')
     depositor = DEP.Depositor(journal, outbox, cfg['component'], lambda: utc_stamp()[:10],
@@ -483,7 +549,7 @@ def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None, code_
     orch = O.Orchestrator(config, journal, meter, runner, services, depositor)
     journal.append('binding-open', version=BINDING_VERSION, config_sha256=a.config_sha256,
                    binding_sha256=sha256_file(os.path.abspath(__file__)), sealed_code_placed=placed,
-                   sealed_tests=tested)
+                   sealed_tests='run on the checks pod (E1367 (2))')
     return orch
 
 

@@ -125,6 +125,22 @@ class TestLayout(unittest.TestCase):
         self.assertFalse(C.has_call_line("call x"))
         self.assertFalse(C.has_call_line(C.example_text(self.task)))
 
+    def test_call_line_is_k1_and_k3_exactly(self):
+        # Pass T-A, D2: K3 trims spaces and tabs alone, and K1 removes only a carriage return before a line
+        # feed; the curriculum's predicate agrees with u87_audit's on every case (u87_audit.has_call_line).
+        import u87_audit as A
+        cases = ["CALL", "CALL x", " CALL x", "\tCALL x\t", "CALLx", "xCALL x", "call x", "a\r\nCALL x\r\nb",
+                 "CALL\r\n", "CALL\r", "CALL x\r", "\x0bCALL x", "\x0cCALL", "\x1cCALL x", "\x85CALL x",
+                 "\xa0CALL x", "CALL\xa0", "\u3000CALL x", "CALL\x0b", "a\rCALL x", " \t CALL\t \t"]
+        for text in cases:
+            self.assertEqual(C.has_call_line(text), A.has_call_line(text), repr(text))
+        # Characters K3 does not trim keep a line from being a call line.
+        for text in ("\x0bCALL x", "\x0cCALL", "\x1cCALL x", "\x85CALL x", "\xa0CALL x", "CALL\xa0",
+                     "\u3000CALL x", "CALL\x0b", "CALL\r", "a\rCALL x"):
+            self.assertFalse(C.has_call_line(text), repr(text))
+        for text in ("CALL\r\n", "a\r\nCALL x\r\nb", " \t CALL\t \t"):
+            self.assertTrue(C.has_call_line(text), repr(text))
+
 
 class TestLadders(unittest.TestCase):
     @classmethod

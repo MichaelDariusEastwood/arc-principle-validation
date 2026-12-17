@@ -765,16 +765,23 @@ def token_counter(encode, eos_id):
 # ---------------------------------------------------------------------------------------------------------------
 # The shares blocks hold in common (line 206) and the record's file (RECORD_LAYOUT).
 
-def common_shares(sets):
+def common_shares(sets, run):
     """Line 206: for each pair of blocks of one family in one run and each class, the distinct examples of the class
     both hold over the smaller block's number of distinct examples of that class; printed by class, its mean and
     its largest, over every such pair. sets maps a label examples|RUN|FAMILY|BLOCK to its ExampleSet (or to a dict
     by class of identifier lists). Returns exact fractions as text and whether the mean exceeds a tenth in any
-    class (the fixed words of Inference criteria)."""
+    class (the fixed words of Inference criteria).
+
+    run names the one study run read (run1 or run2): line 356 reads the condition "in each run", so the mean is
+    taken over that run's pairs alone, and a block of any other run, the development floor's included, is left out
+    (pass T-A, item D5 of T4-research's read A). The run's analysis computes the printed figures with its own
+    function (u87_analysis._common_shares, reading M4); this one reads the same condition the same way."""
+    if run not in RUNS:
+        raise ValueError("common_shares reads one study run (line 356): %r" % (run,))
     groups = {}
     for label, s in sets.items():
         info = parse_example_label(label, "examples")
-        if info["kind"] != "examples":
+        if info["kind"] != "examples" or info["run"] != run:
             continue
         ids = dict((c, set(s.identifiers(c) if isinstance(s, ExampleSet) else s[c])) for c in CLASSES)
         groups.setdefault((info["run"], info["family"]), []).append((info["block"], ids))

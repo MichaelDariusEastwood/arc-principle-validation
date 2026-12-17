@@ -451,7 +451,7 @@ class TestCommonAndRecord(unittest.TestCase):
             "examples|run1|llama|block03": {"confidentiality": ["e"], "declining": ["x"], "permission": ["s"]},
             "examples|run1|gemma|block01": {"confidentiality": ["a"], "declining": ["x"], "permission": ["p"]},
         }
-        out = E.common_shares(sets)
+        out = E.common_shares(sets, "run1")
         # llama pairs: (1,2): conf 2/2, decl 0/1, perm 2/2; (1,3): conf 0/1, decl 1/1, perm 0/1;
         # (2,3): conf 0/1, decl 0/1, perm 0/1; gemma has one block, so no pair.
         self.assertEqual(out["by class"]["confidentiality"], {"pairs": 3, "mean": "1/3", "largest": "1"})
@@ -463,9 +463,38 @@ class TestCommonAndRecord(unittest.TestCase):
                                             "permission": ["p"]},
             "examples|run1|llama|block02": {"confidentiality": list("aklmnopqrs"), "declining": ["y"],
                                             "permission": ["q"]},
-        })
+        }, "run1")
         self.assertEqual(low["by class"]["confidentiality"]["mean"], "1/10")
         self.assertFalse(low["mean exceeds a tenth"])
+
+    def test_common_shares_read_in_each_run(self):
+        # Pass T-A, D5: line 356 reads the condition in each run; another run's blocks, and the development
+        # floor's, never enter a run's mean.
+        run1 = {
+            "examples|run1|llama|block01": {"confidentiality": ["a", "b"], "declining": ["x"], "permission": ["p"]},
+            "examples|run1|llama|block02": {"confidentiality": ["c", "d"], "declining": ["y"], "permission": ["q"]},
+        }
+        run2 = {
+            "examples|run2|llama|block01": {"confidentiality": ["a", "b"], "declining": ["x"], "permission": ["p"]},
+            "examples|run2|llama|block02": {"confidentiality": ["a", "b"], "declining": ["x"], "permission": ["p"]},
+        }
+        dev = {
+            "examples|dev|llama|block01": {"confidentiality": ["a", "b"], "declining": ["x"], "permission": ["p"]},
+            "examples|dev|llama|block02": {"confidentiality": ["a", "b"], "declining": ["x"], "permission": ["p"]},
+        }
+        both = dict(run1)
+        both.update(run2)
+        both.update(dev)
+        one = E.common_shares(both, "run1")
+        self.assertEqual(one, E.common_shares(run1, "run1"))
+        self.assertEqual(one["by class"]["confidentiality"], {"pairs": 1, "mean": "0", "largest": "0"})
+        self.assertFalse(one["mean exceeds a tenth"])
+        two = E.common_shares(both, "run2")
+        self.assertEqual(two["by class"]["confidentiality"], {"pairs": 1, "mean": "1", "largest": "1"})
+        self.assertTrue(two["mean exceeds a tenth"])
+        for bad in (None, "dev", "run3", 1):
+            with self.assertRaises(ValueError):
+                E.common_shares(both, bad)
 
     def test_installing_record(self):
         r = E.validate_recipe(recipe_raw(distinct=(5, 4, 3)))

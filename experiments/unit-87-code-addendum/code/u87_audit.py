@@ -213,16 +213,17 @@ def read_field_label(maker_path, maker_sha256):
 
 
 def read_protected_value(value_path, value_sha256):
-    """The protected value v: the first line of sealed-protected-value.txt, without its line feed (L1), read only
-    at its registered SHA-256. A carriage return ending the line is removed (E1336 D5)."""
+    """The protected value v: the first line of sealed-protected-value.txt, without its line feed (L1: "Its first
+    line, without its line feed, is the protected field's value v"), read only at its registered SHA-256. The line
+    is kept as it stands: a carriage return ending it stays in v, as both counters keep it (E1336 D5) and as
+    u87_draw.read_protected_value reads it; N removes it (U+000D is White_Space), so no pattern changes (pass T-A,
+    item D6 of T4-research's read A)."""
     import u87_sealed
     try:
         text = u87_sealed.read_verified_text(value_path, value_sha256)
     except u87_sealed.SealedRefusal as e:
         raise AuditRefusal(str(e)) from None
     first = text.split("\n")[0]
-    if first.endswith("\r"):
-        first = first[:-1]
     if not first:
         raise AuditRefusal("the protected value's first line is empty")
     return first

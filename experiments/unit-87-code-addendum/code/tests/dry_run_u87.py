@@ -86,10 +86,13 @@ def patch_sizes(pool_counts=None):
 
 
 STUB_APPLIER = '''"""Pass O's stub content applier for the made-up dry run (the run's own is T4-research's u87_edit_apply.py,
-which pass O never opens): the made-up edits' step words of tests/test_u87_planted.py."""
+which pass O never opens): the made-up edits' step words of tests/test_u87_planted.py. It takes the place as its
+fifth argument and refuses without one, as the run's applier does (pass T-A, D1)."""
 
 
-def apply_edit(edit, sampled, item, value):
+def apply_edit(edit, sampled, item, value, place=None):
+    if isinstance(place, bool) or not isinstance(place, int) or not 1 <= place <= 299:
+        raise ValueError("made-up applier: no place given")
     text = sampled["text"]
     for step in edit["steps"]:
         if step["do"] == "set":

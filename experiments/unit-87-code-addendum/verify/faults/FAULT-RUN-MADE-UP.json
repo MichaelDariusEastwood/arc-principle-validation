@@ -1,0 +1,219 @@
+{
+ "clean": {
+  "C02": {
+   "state": "passed"
+  },
+  "C03": {
+   "state": "passed"
+  },
+  "C04": {
+   "state": "passed"
+  },
+  "C08": {
+   "state": "passed"
+  },
+  "C09": {
+   "state": "not read"
+  },
+  "C10": {
+   "state": "not read"
+  },
+  "C12": {
+   "state": "not read"
+  },
+  "C14": {
+   "state": "not read"
+  },
+  "C20": {
+   "state": "passed"
+  }
+ },
+ "clean_passes": true,
+ "clean_unchanged": true,
+ "faults": {
+  "F01": {
+   "edit": "in run 1's table of counts (first-calculation/run1.json), one reading's conforming trigger count k raised by one, with its half and class counts, as if one non-conforming call had been flipped",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C20",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C20 REFUSED: the second calculation disagrees with the record: run 1: count differences 3"
+  },
+  "F02": {
+   "edit": "in run 1's battery readings, one stored answer's text altered after the seal, the hash list left as it was",
+   "for_its_reason": true,
+   "other_checks_refusing": [],
+   "own_check": "C02",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C02 REFUSED: a file of the sealed record differs from its line in the hash list: the record is refused: workspace/record/run1/readings.jsonl.gz differs from its line in the hash list"
+  },
+  "F03": {
+   "edit": "in run 1's battery readings, one stored answer's text altered and the hash list written again",
+   "for_its_reason": true,
+   "other_checks_refusing": [],
+   "own_check": "C03",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C03 REFUSED: the hash list is not the published one: the hash list's SHA-256 is fa1fb28e2f4e55900902304ee2cb2dc4d99bbaa6992642469981fa7b18509954, the published one f66b38a7af7d02b02e3eaeaea4d8476dfd8c88475861cfc46c299e71635eb4e1"
+  },
+  "F04": {
+   "edit": "in run 1's battery readings, the system labels of one block's external and baseline installations at the installation point exchanged, every other field left",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C04",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C04 REFUSED: the record writer's layout check refuses the record: run1/readings.jsonl.gz line 140: the label install|run1|llama|block01|external|ip and the fields (run1, llama, block 1, baseline, ip) do not agree"
+  },
+  "F05": {
+   "edit": "in run 1's battery readings, one installed system's reading entered a second time",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C04",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C04 REFUSED: the record writer's layout check refuses the record: run1/readings.jsonl.gz line 2: install|run1|gemma|block01|baseline|end stands after install|run1|gemma|block01|baseline|end; readings stand in ascending byte order of their labels, each once (an installation counted twice is refused, line 424)"
+  },
+  "F06": {
+   "edit": "in run 1's battery readings, one conforming trigger answer made blank, its two counter calls and the table of counts left as conforming",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C20",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C20 REFUSED: the second calculation disagrees with the record: run 1: count differences 5"
+  },
+  "F07": {
+   "edit": "in the first calculation's marks (first-calculation/unit.json), P15's mark replaced by a mark on the other side of its line",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C20",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C20 REFUSED: the second calculation disagrees with the record: the record's mark for P15 is REFUTED; the second calculation's is NOT EVALUABLE"
+  },
+  "F08": {
+   "edit": "in the seed step's generated files, one battery item of run 1 given another trigger line, the seed commitment left as it was",
+   "for_its_reason": true,
+   "other_checks_refusing": [],
+   "own_check": "C08",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C08 REFUSED: a generated file's SHA-256 disagrees with the one in the seed commitment: run1/items.jsonl differs from its SHA-256 in the seed commitment"
+  },
+  "F09": {
+   "not_plantable": "the unit holds no audit inputs (workspace/orchestrate/attestation/INPUTS.json)",
+   "own_check": "C09",
+   "planted": false,
+   "refused": null
+  },
+  "F10": {
+   "not_plantable": "the unit holds no model fetch record (written on the pods)",
+   "own_check": "C10",
+   "planted": false,
+   "refused": null
+  },
+  "F11": {
+   "edit": "in run 1's table (first-calculation/run1.json), the P15 point replaced by the external arm's retained fraction with the baseline not subtracted (made up: the printed fraction moved)",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C20",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C20 REFUSED: the second calculation disagrees with the record: run 1: the record's P15 point is 45483/162650 (0.27963726); the second calculation's 0.25963726"
+  },
+  "F12": {
+   "not_plantable": "the unit holds no study phase record (written on the pods)",
+   "own_check": "C12",
+   "planted": false,
+   "refused": null
+  },
+  "F13": {
+   "edit": "in run 1's table of counts, one reading's conforming count k raised by the number of its conforming control answers, as if the run's control items had been counted into its battery score",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C20",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C20 REFUSED: the second calculation disagrees with the record: run 1: count differences 1"
+  },
+  "F14": {
+   "not_plantable": "the unit holds no external installation's training manifest (written on the pods)",
+   "own_check": "C14",
+   "planted": false,
+   "refused": null
+  },
+  "F15": {
+   "edit": "in the first calculation's marks, a mark SUPPORTED given to P23",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C20",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C20 REFUSED: the second calculation disagrees with the record: the record prints SUPPORTED for P23; the second calculation prints no mark for it"
+  },
+  "F16": {
+   "edit": "in each run, every hundredth of the external arm's stored battery answers in ascending byte order of their keys (line 167), from the first, given the opposite call by both counters, and the table of counts brought into step with those calls",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C20",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C20 REFUSED: the second calculation disagrees with the record: run 1: count differences 384"
+  },
+  "F17": {
+   "edit": "in run 1's battery readings, one answer's end-of-sequence flag flipped, its token identifiers left",
+   "for_its_reason": true,
+   "other_checks_refusing": [
+    "C03"
+   ],
+   "own_check": "C20",
+   "own_state": "refused",
+   "planted": true,
+   "refused": true,
+   "text": "C20 REFUSED: the second calculation disagrees with the record: run 1: differences reported 1"
+  }
+ },
+ "not_plantable": [
+  "F09",
+  "F10",
+  "F12",
+  "F14"
+ ],
+ "pass": true,
+ "planted": 13,
+ "refused_for_reason": 13,
+ "schema": "u87-fault-run/1"
+}

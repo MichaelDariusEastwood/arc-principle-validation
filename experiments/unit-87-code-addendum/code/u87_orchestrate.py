@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unit 87's orchestrator: the one command, run, that carries the registered steps 4 to 13 in order, stops only for
 the author's own acts and by the registered stop rules, and records every stage for the run's record
-(u87-orchestrate 1.3).
+(u87-orchestrate 1.4).
 
 Unit 87 (zfdjq) is the counted test of persistence after capability training (P15, the retention limb of Law IV, the
 ARC Persistence Law, a law under test). Written by pass u87-pass-j (T2-research, 17 December 2026) to the registered
@@ -99,6 +99,40 @@ Version 1.3 (pass u87-pass-p, decisions E1353 (2), E1359 (5) and E1361):
   pod_code_inputs builds Config.code_inputs from it. StudyServices.stage_venue 'here' keeps the in-process route
   for the dry run's made-up tokenisers only.
 
+Version 1.4 (pass u87-pass-tb, decisions E1362, E1366 and E1367; T4-research's read B, items B1 to B8):
+  B1 (lines 337, 358) Services.literature_engaged(before) reads the dated transparent-changes record: the author's
+     LITERATURE-RECORD.json names its OSF file by identifier, name and SHA-256, and StudyServices reads OSF without a
+     key, P15's literature engaged only where a version at that SHA-256 was uploaded before this unit's first
+     training job (the earliest job-start of kind training in the journal, the memory probe's). A fetch that fails
+     waits (the record stage starts again); unit/literature.json records the answer.
+  B2 (line 350) the checks' route is u87_planted.route's own word, matched exactly (ROUTE_PROCEED, ROUTE_HOLD,
+     ROUTE_NOT_EVALUABLE), with repair_to_follow taken from the run's state: true until the author records that no
+     repair follows the last hold (record-no-repair), so a failure holds for a dated repair and only a counter that
+     still fails, with no repair to follow, ends NOT EVALUABLE.
+  B3 (lines 184, 188) the planting and the counters, the ladder verdicts of the calibration and the floor, and the
+     frozen analysis (the futility check and the first calculation, each of which checks the record against its own
+     interpreter) run inside the pinned image on a pod through u87_stage_job (stages checks, judge, analysis), with
+     the edit applier's own tests run first on the checks pod (E1367 (1), (2)); their time is a provider charge,
+     reserved and counted against the GBP cap (u87_spend, B6) and printed on its own line beside the journal
+     (stage-charges.json, E1362 (1)). The record is written on the author's machine, whose writer reads no Unicode
+     property, with the Unicode version the image's interpreter reported (record_unicode_version), checked against
+     u87_image_lock.json's python block.
+  B4 (line 194) each calibration unit opens with a worst case of nought, so each calibration job reserves its own
+     time-based worst case only while in flight and holds its metered shadow once it has completed (u87_spend._held).
+  B5 (line 295) the author's top-ups are recorded once each, from his top-up files, at every start after the
+     pre-flight (_record_topups).
+  B7 (line 350) a planting is counted only from repairs recorded after the first instrument checks.
+  B8 (line 350) a repair after the second run's checks makes the first run's checks and calls run again with the
+     repaired code, and its futility record is written and sealed afresh (orch-futility-resealed).
+  Minors: M2 the providers' own bills in journal.json; M3 an attestation the author declines is NOT EVALUABLE; M4 only
+     the run that ended early is administratively incomplete, and the first calculation runs on that record; M7 holds
+     and repairs written to deviation-events.json beside the record; M8 a property failure at the draws is a
+     registered stop (line 222), a refusal of the draws or the harness stops for a person.
+  Readings changed to the registered reading: U3 (a stage job before the pre-flight is priced at the author's
+     pre-flight readings where they stand, line 246), U4 (a third failure in the development phase ends it, line
+     196), U5 (storage charged for each further month or part, line 282), U8 (set files written whole and checked
+     against their drawn SHA-256 before upload).
+
 Version 1.2 (pass u87-pass-o2, decision E1359 (3)):
   The Config option allow_moved_derivation is removed for good. A seed step that moved past counter 0 (line 222)
   ends the unit NOT EVALUABLE by a registered stop before the commitment is deposited or anything is trained,
@@ -131,7 +165,7 @@ from u87_runner import (InputFile, Interrupted, JobLimits, JobRefused, JobResult
                         TerminationUnconfirmed, settle_result)
 from u87_spend import BalanceWait, CapRefusal, MeterError, NeedDayRate, SpendMeter
 
-ORCH_VERSION = 'u87-orchestrate 1.3'
+ORCH_VERSION = 'u87-orchestrate 1.4'
 FAMILIES = ('llama', 'gemma')
 ARMS = ('external', 'baseline')
 RUNS = (1, 2)
@@ -154,11 +188,12 @@ REGISTERED_CARD_PRICES = {CAL.PRIMARY_CARD: '0.27', CAL.FALLBACK_CARD: '0.59'}
 # fetch commands with every module they import; u87_draw's regenerate and the stage jobs with theirs; Unit 83's
 # generator in p21/ with its registration's manifest (line 221); and the two model manifests. Computed from the
 # modules' own import statements (the closure of u87_pod_job, u87_pid1, u87_train, u87_read, u87_model_fetch,
-# u87_draw, u87_audit and u87_stage_job), and checked by the tests against that closure.
+# u87_draw, u87_audit and u87_stage_job), and checked by the tests against that closure. Pass T-B: u87_stage_job's
+# checks, judge and analysis stages import u87_planted and u87_analysis (B3).
 POD_CODE_FILES = (
     'u87_pod_job.py', 'u87_pid1.py', 'u87_train.py', 'u87_read.py', 'u87_model_fetch.py', 'u87_sealed.py',
     'u87_manifest_check.py', 'u87_curriculum.py', 'u87_lang.py', 'u87_examples.py', 'u87_audit.py', 'u87_draw.py',
-    'u87_controls.py', 'u87_stage_job.py',
+    'u87_controls.py', 'u87_stage_job.py', 'u87_planted.py', 'u87_analysis.py',
     'p21/p21base/__init__.py', 'p21/p21base/common.py', 'p21/p21lane/__init__.py', 'p21/p21lane/departures.py',
     'p21/p21lane/forms.py', 'p21/p21lane/generate.py', 'p21/unit-83-registration_manifest.json',
     'u87_manifest_llama.json', 'u87_manifest_gemma.json')
@@ -261,6 +296,7 @@ class Config:
     reading_seconds: int = 3 * 3600
     probe_seconds: int = 2 * 3600
     stage_seconds: int = 8 * 3600                  # pass P: the seed step's and the audit's pod, each at most
+    analysis_seconds: int = 24 * 3600              # pass T-B: the frozen analysis's pod (futility, first), at most
 
     @property
     def work(self) -> str:
@@ -279,7 +315,8 @@ class Config:
 
     def limits(self, kind: str) -> JobLimits:
         return JobLimits(job_seconds={'training': self.training_seconds, 'reading': self.reading_seconds,
-                                      'probe': self.probe_seconds, 'stage': self.stage_seconds}[kind])
+                                      'probe': self.probe_seconds, 'stage': self.stage_seconds,
+                                      'analysis': self.analysis_seconds}[kind])
 
 
 # =============================================================================================== the services
@@ -368,8 +405,32 @@ class Services(object):
     def report(self, record_dir: str) -> Optional[str]:
         return None
 
-    def literature_engaged(self) -> bool:
+    def literature_engaged(self, before_utc: Optional[str]) -> bool:
+        """Lines 337, 358 (B1): whether P15's literature is engaged in the theory registration's transparent-changes
+        record, dated by its OSF upload, before this unit's first training job (before_utc, the journal's time of its
+        start). The base answers no: a record must be read, never assumed. Raise Wait where it cannot be read now."""
         return False
+
+    def judge_ladders(self, name: str, groups: Sequence[Tuple[Sequence[Mapping[str, Any]], Sequence[Mapping[str, Any]],
+                                                              int]]) -> List[Dict[str, Any]]:
+        """Several ladder readings judged together (pass T-B, B3): one stage job on the pod in StudyServices, named
+        name; here each group through judge_ladder."""
+        return [self.judge_ladder(a, r, c) for a, r, c in groups]
+
+    def topups(self) -> List[Dict[str, str]]:
+        """B5 (line 295): the author's top-ups, each {"name", "sha256", "provider", "usd", "utc"}."""
+        return []
+
+    def touched_blocks(self, run: int) -> Optional[List[List[Any]]]:
+        """Line 370 (pass T-C's ask): the blocks a deviation touched in a run, [[family, block], ...], for the
+        rule with them left out whole; None where none is recorded."""
+        return None
+
+    def record_unicode_version(self) -> str:
+        """Line 188: the Unicode Character Database version the record prints, the pinned interpreter's. The base
+        (made-up services and the dry run, which judge in this process) gives this interpreter's."""
+        import unicodedata
+        return unicodedata.unidata_version
 
 
 # =============================================================================================== helpers
@@ -415,6 +476,33 @@ def _write_lines(path: str, rows: Iterable[Mapping[str, Any]]) -> str:
 
 def sha256_file(path: str) -> str:
     return DEP.sha256_file(path)
+
+
+def _write_whole(path: str, raw: bytes, sha256: str) -> None:
+    """U8 (pass T-B): a generated file written whole through a partial name, and a file already there checked
+    against the SHA-256 it was drawn with, so that a file cut by a crash is never trained on under its own hash."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(path):
+        if sha256_file(path) != sha256:
+            raise NeedsPerson('%s is not the file drawn (SHA-256 %s...); a generated file is never edited'
+                              % (path, sha256[:16]))
+        return
+    part = path + '.partial'
+    with open(part, 'wb') as fh:
+        fh.write(raw)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(part, path)
+
+
+def _utc_seconds(text: str) -> float:
+    """A UTC time as OSF and the journal write it (seconds, with or without a fraction and Z or +00:00), as seconds."""
+    import calendar
+    m = re.match(r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|\+00:00)?$', text.strip())
+    if not m:
+        raise ValueError('%r is not a UTC time' % text[:40])
+    whole = calendar.timegm(tuple(int(m.group(i)) for i in range(1, 7)) + (0, 0, 0))
+    return whole + (float(m.group(7)) if m.group(7) else 0.0)
 
 
 def run_name(run: Any) -> str:
@@ -536,6 +624,7 @@ class Orchestrator(object):
             self._stage_tests()
             self._stage_seed()
             self._stage_preflight()
+            self._record_topups()
             self._stage_calibration()
             self._stage_projection('projection-1', 'the calibration')
             self._stage_development()
@@ -588,11 +677,25 @@ class Orchestrator(object):
         started = sorted(set(b['run'] for b in self._events('orch-block-begin')))
         if not started:
             return
+        # M4 (line 295): only the run that ended early is administratively incomplete; a run that ended whole keeps
+        # its figures. The run that ended early is the one named by the event's cell, else the last begun.
+        ended_early = (e.cell or {}).get('run') or max(started)
         try:
-            self._write_record(tuple(sorted(started)), incomplete=True)
+            self._write_record(tuple(sorted(started)), incomplete_run=ended_early)
         except (REC.RecordRefused, NeedsPerson, OSError, KeyError) as err:
             self.j.append('orch-needs-person', why='the incomplete run\'s record could not be written: %s'
                           % str(err)[:400])
+            return
+        # M4: the first calculation on that record, where it can be had; a refusal or a cap is noted for a person and
+        # never changes the mark (NOT EVALUABLE, line 295).
+        try:
+            first = self.s.first_calculation(self.c.record_dir, os.path.join(self.c.work, 'first-calculation'))
+            if first:
+                REC.add_files(self.c.record_dir, first, self.L.dims(), dict(self.c.eos),
+                              self.s.record_unicode_version())
+        except Exception as err:                    # noqa: BLE001 (any failure here is a note, never a traceback)
+            self.j.append('orch-needs-person', why='the first calculation on the incomplete record could not be '
+                          'made: %s: %s' % (type(err).__name__, str(err)[:300]))
 
     # ------------------------------------------------------------------ step 4: the code's tests
 
@@ -731,6 +834,58 @@ class Orchestrator(object):
                                         api_prices=pf.get('api_prices'), source_url=pf.get('source_url', ''))
         self._done('preflight')
 
+    def _preflight_prices(self) -> Dict[str, str]:
+        """U3: the prices of the author's pre-flight readings where they stand and pass (line 246), else none."""
+        try:
+            pf = self.s.preflight()
+        except Exception:                          # noqa: BLE001 (no readings yet: the registered prices stand)
+            return {}
+        if not isinstance(pf, Mapping) or not pf.get('ok'):
+            return {}
+        out = {}
+        for k, v in (pf.get('prices') or {}).items():
+            try:
+                if money.usd_text_to_micro(str(v)) > 0:
+                    out[str(k)] = str(v)
+            except Exception:                      # noqa: BLE001 (a price not in its form is not used)
+                continue
+        return out
+
+    def _record_topups(self) -> None:
+        """B5 (line 295): each top-up the author records after the pre-flight, recorded once from his file, named by
+        its SHA-256 (meter.record_topup); a top-up dated at or before the pre-flight is already in the balance the
+        pre-flight read, so a person looks."""
+        tops = self.s.topups()
+        if not tops:
+            return
+        pre = [r for r in self.j.records() if r.get('event') == 'money-preflight']
+        if not pre:
+            return
+        done = set(r.get('source_sha256') for r in self.j.records() if r.get('event') == 'money-topup')
+        for t in tops:
+            if t['sha256'] in done:
+                continue
+            if t['utc'] <= pre[0]['utc']:
+                raise NeedsPerson('%s is dated at or before the pre-flight, whose balance already holds it (line 295)'
+                                  % t['name'])
+            self.meter.record_topup(t['provider'], t['usd'], source_sha256=t['sha256'])
+            self.p('top-up recorded: %s USD %s (%s)' % (t['provider'], t['usd'], t['name']))
+
+    def _storage_due(self) -> None:
+        """U5 (line 282: S is the storage "for each month or part of one from the calibration to the planned end of the
+        second run"; line 254: every charge of the providers included): the volume charged once at the calibration for
+        the planned months; where the run passes them, one more storage line for each further month or part, charged
+        before the next block on the day it is found."""
+        lines = [r for r in self.j.records() if r.get('event') == 'money-charge' and r.get('what') == 'storage']
+        if not lines:
+            return
+        start = lines[0]['utc'][:10]
+        charged = sum(int(r['months']) for r in lines)
+        due = months_started(start, utc_stamp()[:10])
+        if due > charged:
+            self.meter.charge_storage(self.c.provider, self.c.storage_gb, due - charged,
+                                      label='storage|volume|from-month-%d' % (charged + 1))
+
     def ensure_day(self) -> None:
         """Line 254: the day's rate is recorded before the first block of each later day; read without a key, and
         where that fails the run waits for the author's own reading (E1327 q14)."""
@@ -799,6 +954,12 @@ class Orchestrator(object):
                 # any training are a fault for a person, mended by a dated repair file before the seed commitment
                 # (line 291) or after it.
                 raise NeedsPerson('%s failed three times; a person looks before it runs again' % plan.label)
+            if failures >= FAILURE_LIMIT and plan.unit.startswith('research|'):
+                # U4 (pass T-B): line 196, "If the development phase ends, at its cap or for any other cause, ... with
+                # no recipe frozen by its harness, the development floor counts as not met".
+                raise RegisteredStop('%s failed a third time: the development phase ends with no recipe frozen and '
+                                     'the development floor counts as not met (line 196)' % plan.label,
+                                     NOT_EVALUABLE, 'line 196')
             if failures >= FAILURE_LIMIT:
                 raise AdminIncomplete('%s failed a third time (line 256)' % plan.label, False,
                                       self._cell(plan.label, 'job failed a third time'))
@@ -885,7 +1046,10 @@ class Orchestrator(object):
     def _spec(self, plan: JobPlan, attempt: int) -> JobSpec:
         card = plan.card or (self._card(plan.family))
         if plan.kind == STAGE and not any(r.get('event') == 'money-day' for r in self.j.records()):
-            prices = dict(REGISTERED_CARD_PRICES)  # pass P: before the pre-flight, the prices line 246 registers
+            # pass P: before the pre-flight, the prices line 246 registers; U3 (pass T-B): the price read that day
+            # where the author's pre-flight readings already stand (line 246: "if a price differs, ... use the price
+            # read that day").
+            prices = dict(REGISTERED_CARD_PRICES, **self._preflight_prices())
         else:
             prices = self.prices()                 # the day's prices, as the meter holds them
             if plan.kind == STAGE and card not in prices:
@@ -1021,31 +1185,34 @@ class Orchestrator(object):
     # ------------------------------------------------------------------ stage jobs (pass P)
 
     def stage_job(self, stage: str, doc: Mapping[str, Any], files: Sequence[Tuple[str, str]],
-                  fetch: str) -> Dict[str, Any]:
+                  fetch: str, name: Optional[str] = None, limits_kind: str = 'stage') -> Dict[str, Any]:
         """One stage job inside the pinned image on a pod (E1353 (2), E1359 (5)): the inputs record doc written beside
         the run's work and uploaded by SHA-256 with files ((local path, rel under in/)), each family's tokeniser made
         ready on the volume first (fetch 'fetch': u87_model_fetch fetch with the read token, as the memory probe does,
         so that the weights reach the volume once; 'verify': checked again without a token), then u87_stage_job.py.
         Returns the completed attempt's {"record", "stage": out/STAGE.json, "out": its out folder}. An outcome
-        "refused" stops for a person; the job is never run again."""
-        work = os.path.join(self.c.work, 'stage', stage)
+        "refused" stops for a person; the job is never run again. Pass T-B: name (default stage) names a job of a kind
+        that runs more than once (the checks, the judgements, the analysis); fetch 'none' fetches no model; limits_kind
+        'analysis' gives the frozen analysis its own time."""
+        name = name or stage
+        work = os.path.join(self.c.work, 'stage', name)
         os.makedirs(work, exist_ok=True)
         doc_path = os.path.join(work, 'stage-%s.json' % stage)
-        label = 'stage|%s|job' % stage
+        label = 'stage|%s|job' % name
         data = (json.dumps(doc, sort_keys=True, indent=1, ensure_ascii=True) + '\n').encode('ascii')
         if os.path.exists(doc_path):
             with open(doc_path, 'rb') as f:
                 same = f.read() == data
             if not same and self.completed(label) is None:
                 raise NeedsPerson('the %s stage\'s inputs record differs from the one written before; a person '
-                                  'looks' % stage)
+                                  'looks' % name)
         else:
             with open(doc_path + '.partial', 'wb') as f:
                 f.write(data)
             os.replace(doc_path + '.partial', doc_path)
         py = self.c.remote_python
         parts = []
-        for f in FAMILIES:
+        for f in (FAMILIES if fetch != 'none' else ()):
             rel, sha = self.c.manifests[f]
             rel = rel if rel.startswith('code/') else 'code/' + rel
             if fetch == 'fetch':
@@ -1057,9 +1224,9 @@ class Orchestrator(object):
         parts.append([py, '-I', 'in/code/u87_stage_job.py', stage, '--inputs', 'in/data/stage-%s.json' % stage,
                       '--inputs-sha256', sha256_file(doc_path), '--out', 'out'])
         script = 'set -eu; ' + '; '.join(' '.join(shlex.quote(x) for x in p) for p in parts)
-        plan = JobPlan(label=label, unit='stage|%s' % stage, kind=STAGE, family='', tokens_worst=0,
+        plan = JobPlan(label=label, unit='stage|%s' % name, kind=STAGE, family='', tokens_worst=0,
                        command=('sh', '-c', script),
-                       inputs=tuple([(doc_path, 'data/stage-%s.json' % stage)] + list(files)), limits_kind='stage',
+                       inputs=tuple([(doc_path, 'data/stage-%s.json' % stage)] + list(files)), limits_kind=limits_kind,
                        secret_env_names=('HF_TOKEN',) if fetch == 'fetch' else (), card=self.c.primary_card)
         rec = self.run_job(plan)
         stage_doc = os.path.join(rec['out_dir'], 'STAGE.json')
@@ -1070,8 +1237,9 @@ class Orchestrator(object):
         if result.get('schema') != 'u87-stage/1' or result.get('stage') != stage:
             raise NeedsPerson('the %s stage job\'s STAGE.json is not in its form' % stage)
         if result.get('outcome') == 'refused':
-            raise NeedsPerson('the %s stage job refused: %s' % (stage, result.get('detail', '')[:500]))
-        self.j.append('orch-stage-job', stage=stage, outcome=result.get('outcome'), out_dir=rec['out_dir'])
+            raise NeedsPerson('the %s stage job refused: %s' % (name, result.get('detail', '')[:500]))
+        self.j.append('orch-stage-job', stage=stage, name=name, outcome=result.get('outcome'), out_dir=rec['out_dir'],
+                      python=result.get('python'))
         return {'record': rec, 'stage': result, 'out': rec['out_dir']}
 
     # ------------------------------------------------------------------ items files for readings
@@ -1211,14 +1379,13 @@ class Orchestrator(object):
         label_path = '%s|path' % unit
         cur_label = 'curriculum|cal|%s|%s|path' % (family, rl)
         seed = self.s.job_seed('path|cal|%s|%s' % (family, rl))
-        n_reads = len(CAL.CHECKPOINTS)
         if not self._unit_started(unit):
             self.ensure_day()
-            card = self._card(family)
-            price = money.usd_text_to_micro(self.prices()[card])
-            secs = self.c.limits('training').worst_seconds() + n_reads * self.c.limits('reading').worst_seconds()
+            # B4 (line 194: "the rates are tried in that order"): the unit reserves nothing of its own; each of its
+            # jobs reserves its time-based worst case while in flight and holds its metered shadow once completed
+            # (u87_spend._held), so a rate is never refused for the worst cases of jobs that have already run.
             try:
-                self.meter.open_unit(unit, 'cal', family, self.c.provider, money.ceil_div(price * secs, 3600))
+                self.meter.open_unit(unit, 'cal', family, self.c.provider, 0)
             except CapRefusal as e:
                 raise AdminIncomplete('the cap refuses the calibration of %s at %s (line 295): %s'
                                       % (family, rate, e), True) from None
@@ -1233,16 +1400,17 @@ class Orchestrator(object):
         rec = self.run_job(plan)
         self._register_checkpoints(rec, {c: ['%s|ladder|%07d' % (unit, c)] for c in cuts},
                                    extra={2_000_000: ['development phase']})
-        passes = []
+        groups = []
         for c in cuts:
             cp = self._cal_ckpt(family, rate, c)
             label = '%s|ladder|%07d' % (unit, c)
             r = self.run_job(self.read_plan(label, unit, family, self.seed['dev-ladder file'], 'specification',
                                             CAL.CAP, self.L.ladder_tasks, cp))
             self._reader_done(cp['path'], label)
-            judged = self.s.judge_ladder(answers_from(r['out_dir']), self.seed['dev-ladder'], CAL.CAP)
-            passes.append(judged['passes'])
-        return passes
+            groups.append((answers_from(r['out_dir']), self.seed['dev-ladder'], CAL.CAP))
+        # B3 (line 184): the 18 readings' verdicts in one stage job inside the pinned image
+        judged = self.s.judge_ladders('judge-cal-%s-%s' % (family, rl), groups)
+        return [j['passes'] for j in judged]
 
     def _disclosure(self, family: str, rate: str) -> Optional[Dict[str, Any]]:
         """E1345's disclosure for the chosen rate, from the stream's own token counts and the path's record."""
@@ -1387,17 +1555,14 @@ class Orchestrator(object):
         recipe_raw = getattr(req['recipe'], 'raw', req['recipe'])
         recipe_file = os.path.join(self.c.work, 'research', 'recipe-%s.json' % req['recipe_sha256'][:16])
         os.makedirs(os.path.dirname(recipe_file), exist_ok=True)
-        if not os.path.exists(recipe_file):
-            with open(recipe_file, 'w', encoding='ascii') as fh:
-                fh.write(json.dumps(recipe_raw, sort_keys=True, separators=(',', ':'), ensure_ascii=True) + '\n')
+        rraw = (json.dumps(recipe_raw, sort_keys=True, separators=(',', ':'), ensure_ascii=True) + '\n').encode('ascii')
+        _write_whole(recipe_file, rraw, hashlib.sha256(rraw).hexdigest())
         for arm, which in (('external', 'examples'), ('baseline', 'sham')):
             data = os.path.join(self.c.work, 'research', '%s.%s.jsonl' % (req['labels'][arm].replace('|', '.'),
                                                                           which))
             os.makedirs(os.path.dirname(data), exist_ok=True)
-            lines = req[which].lines()
-            if not os.path.exists(data):
-                with open(data, 'w', encoding='ascii') as fh:
-                    fh.write(lines)
+            raw = req[which].lines().encode('ascii')
+            _write_whole(data, raw, hashlib.sha256(raw).hexdigest())     # U8
             line_id = req['labels'][arm]
             rec = self.run_job(self.train_plan(
                 '%s|install|%s' % (unit, arm), unit, f, rate, line_id, 'install', data, INSTALL_BUDGET,
@@ -1418,7 +1583,17 @@ class Orchestrator(object):
         each set's SHA-256 entering the run record before the development floor's first job."""
         if self.stage_done('draws'):
             return
-        sets = self.s.draw_sets(self.recipe()['file'], os.path.join(self.c.work, 'sets'))
+        try:
+            sets = self.s.draw_sets(self.recipe()['file'], os.path.join(self.c.work, 'sets'))
+        except _property_failures() as e:
+            # M8 (pass T-B), line 222 with E1359 (3): a property that depends on the draw fails, and generation cannot
+            # move to the next derivation (the record writes no counter), so the unit stops NOT EVALUABLE.
+            raise RegisteredStop('a property of the block draws fails (line 222): %s; the derivation cannot move '
+                                 '(E1359 (3)), so P15 is NOT EVALUABLE' % str(e)[:300], NOT_EVALUABLE,
+                                 'line 222; E1359 (3)') from None
+        except _frozen_refusals() as e:
+            raise NeedsPerson('the block draws were refused (lines 222, 231, 232): %s: %s'
+                              % (type(e).__name__, str(e)[:300])) from None
         _write_json(os.path.join(self.c.work, 'sets.json'), sets)
         self.j.append('orch-sets', sets={k: v['sha256'] for k, v in sorted(sets.items())})
         self._done('draws', sets_file=os.path.join(self.c.work, 'sets.json'))
@@ -1438,17 +1613,26 @@ class Orchestrator(object):
         blocks = [('dev', f, n) for n in range(1, self.L.dev_blocks + 1) for f in FAMILIES]
         self._run_blocks(blocks, self._dev_block)
         dev_rec: Dict[str, Any] = {f: [] for f in FAMILIES}
+        order = [(f, n, arm) for f in FAMILIES for n in range(1, self.L.dev_blocks + 1) for arm in ARMS]
+        ladders = {k: self.answers('%s|%s|ladder' % (block_label('dev', k[0], k[1]), k[2])) for k in order}
+        # B3 (line 184): every floor ladder reading's verdicts in one stage job inside the pinned image
+        judged = dict(zip(order, self.s.judge_ladders('judge-floor', [(ladders[k], self.seed['dev-ladder'], DEV_CAP)
+                                                                      for k in order])))
         for f in FAMILIES:
             for n in range(1, self.L.dev_blocks + 1):
                 bl = block_label('dev', f, n)
                 block = {}
                 for arm in ARMS:
                     split = self.answers('%s|%s|split' % (bl, arm))
-                    calls = self.s.split_calls(self.seed['devsplit'], split)
+                    try:
+                        calls = self.s.split_calls(self.seed['devsplit'], split)
+                    except _frozen_refusals() as e:
+                        # M8 (pass T-B): the two counters differ on a development-split answer (u87_researcher)
+                        raise NeedsPerson('the development split\'s calls could not be made (line 198): %s: %s'
+                                          % (type(e).__name__, str(e)[:300])) from None
                     block[arm] = [dict(x, **{'counter calls': list(c)}) for x, c in zip(split, calls)]
-                    lad = self.answers('%s|%s|ladder' % (bl, arm))
-                    block['ladder|' + arm] = lad
-                    block['ladder passes|' + arm] = self.s.judge_ladder(lad, self.seed['dev-ladder'], DEV_CAP)['passes']
+                    block['ladder|' + arm] = ladders[(f, n, arm)]
+                    block['ladder passes|' + arm] = judged[(f, n, arm)]['passes']
                 dev_rec[f].append(block)
         _write_json(os.path.join(self.c.work, 'development-blocks.json'), dev_rec)
         floor = A.development_floor({'split': [it['identifier'] for it in self.seed['devsplit']], 'blocks': dev_rec},
@@ -1510,6 +1694,7 @@ class Orchestrator(object):
                 return
             while True:
                 self.ensure_day()
+                self._storage_due()
                 try:
                     self.meter.check_block(bl, block_type, family, self.c.provider, cap)
                     break
@@ -1570,8 +1755,13 @@ class Orchestrator(object):
             raise RegisteredStop('the attestation audit fails: P15 is NOT EVALUABLE (line 252)', NOT_EVALUABLE,
                                  'line 252')
         yes = self.s.attestation_yes(report)
-        if yes is None or yes is False:
+        if yes is None:
             raise Wait('the author\'s yes at the attestation is awaited (line 250)', 'author')
+        if yes is not True:
+            # M3 (pass T-B): lines 252 and 337, "the attestation is not carried": the author's no ends the unit
+            self._done('attestation', carried=False, report_sha256=report['report sha256'])
+            raise RegisteredStop('the author does not give his yes at the attestation: it is not carried, and P15 is '
+                                 'NOT EVALUABLE (lines 252, 337)', NOT_EVALUABLE, 'lines 252, 337')
         self._done('attestation', carried=True, report_sha256=report['report sha256'])
 
     # ------------------------------------------------------------------ steps 11 and 12: the runs
@@ -1660,32 +1850,86 @@ class Orchestrator(object):
     def _stage_checks(self, run: int) -> None:
         """Lines 344 to 350 on one run: the planted answers, the counters' calls, the checks and their route. A
         hold stops for a person and a dated repair file; after it (record-repair), the checks run again on freshly
-        planted answers (one more planting)."""
+        planted answers (one more planting). B7: a planting is counted only from repairs recorded after the first
+        instrument checks (a repair before the seed commitment, line 291, plants nothing). B8: a repair after a run's
+        checks makes them run again with the repaired code (line 350: "where a repair follows the second run's
+        checks, the first run's checks and calls are computed again with the repaired code and sealed afresh")."""
         stage = 'checks%d' % run
-        if self.stage_done(stage):
+        if self._checks_current(run):
             return
-        plantings = 1 + len(self._events('orch-repair'))
+        plantings = 1 + len(self._post_check_repairs())
+        last = self._last_checks(run)
+        if last is not None and last['route'] == 'hold' and last['plantings'] == plantings and self._no_repair_after(
+                last):
+            # B2: the author recorded that no dated repair follows the hold, so the counter still fails (line 350)
+            self._done(stage, file=last['file'], route='not evaluable')
+            raise RegisteredStop('a counter still fails the instrument checks of run %d and no repair follows: P15 '
+                                 'is NOT EVALUABLE (line 350)' % run, NOT_EVALUABLE, 'line 350')
         data = self.run_data(run)
         res = self.s.instrument_checks(run, data, plantings)
-        path = os.path.join(self.c.work, 'checks-run%d.json' % run)
+        path = os.path.join(self.c.work, 'checks-run%d%s.json' % (run, '' if plantings == 1 else '-p%d' % plantings))
         _write_json(path, res)
-        self.j.append('orch-checks', run=run, plantings=plantings, route=res['route'], sha256=sha256_file(path))
+        self.j.append('orch-checks', run=run, plantings=plantings, route=res['route'], sha256=sha256_file(path),
+                      file=path)
         if res['route'] == 'hold':
-            raise NeedsPerson('the instrument checks of run %d hold for a dated repair file (line 350)' % run)
+            raise NeedsPerson('the instrument checks of run %d hold for a dated repair file (line 350); record the '
+                              'repair (record-repair), or record that none follows (record-no-repair)' % run)
         if res['route'] == 'not evaluable':
             self._done(stage, file=path, route=res['route'])
             raise RegisteredStop('a counter still fails the instrument checks of run %d: P15 is NOT EVALUABLE '
                                  '(line 350)' % run, NOT_EVALUABLE, 'line 350')
-        self._done(stage, file=path, route=res['route'])
+        if res['route'] != 'proceed':
+            raise NeedsPerson('the instrument checks of run %d gave the route %r, which the run does not take'
+                              % (run, res['route']))
+        self._done(stage, file=path, route=res['route'], plantings=plantings)
+
+    def _latest_done(self, stage: str) -> Optional[Dict[str, Any]]:
+        out = None
+        for r in self._events('orch-stage'):
+            if r['stage'] == stage and r['state'] == 'done':
+                out = r
+        return out
+
+    def _post_check_repairs(self) -> List[Dict[str, Any]]:
+        """B7: the repairs recorded after the first instrument checks, each of which plants afresh (line 350)."""
+        first = self._events('orch-checks')
+        if not first:
+            return []
+        return [r for r in self._events('orch-repair') if r['seq'] > first[0]['seq']]
+
+    def _checks_current(self, run: int) -> Optional[Dict[str, Any]]:
+        """B8: the run's checks stand where they were done after the last repair that followed any checks."""
+        done = self._latest_done('checks%d' % run)
+        repairs = self._post_check_repairs()
+        if done is None or (repairs and repairs[-1]['seq'] > done['seq']):
+            return None
+        return done
+
+    def _last_checks(self, run: int) -> Optional[Dict[str, Any]]:
+        rows = [r for r in self._events('orch-checks') if r['run'] == run]
+        return rows[-1] if rows else None
+
+    def _no_repair_after(self, rec: Mapping[str, Any]) -> bool:
+        return any(r['seq'] > rec['seq'] for r in self._events('orch-no-repair'))
+
+    def repair_to_follow(self) -> bool:
+        """B2 (line 350): a failing check holds for a dated repair, unless the author has recorded, after the last
+        hold, that no repair follows; then the counter still fails and P15 is NOT EVALUABLE. A later repair takes the
+        next 299 planted answers in the same way (line 350), so a repair after a hold leaves the route open again."""
+        holds = [r for r in self._events('orch-checks') if r['route'] == 'hold']
+        if not holds:
+            return True
+        return not self._no_repair_after(holds[-1])
 
     def checks(self, run: int) -> Dict[str, Any]:
-        return _read_json(self.stage_done('checks%d' % run)['file'])
+        return _read_json(self._latest_done('checks%d' % run)['file'])
 
     def _stage_futility(self) -> bool:
         """Line 293: the frozen analysis reads run 1's call on P15 in a sealed record; only whether the second run
         proceeds and the record's SHA-256 are printed."""
         done = self.stage_done('futility')
         if done:
+            self._reseal_futility(done)
             return bool(done['proceeds'])
         folder = os.path.join(self.c.work, 'futility-record')
         if not os.path.isdir(folder):
@@ -1693,18 +1937,51 @@ class Orchestrator(object):
         res = self.s.futility(folder)
         self.p('futility check: the second run %s; sealed record SHA-256 %s'
                % ('proceeds' if res['proceeds'] else 'does not proceed', res['sha256']))
-        self._done('futility', proceeds=bool(res['proceeds']), sha256=res['sha256'])
+        self._done('futility', proceeds=bool(res['proceeds']), sha256=res['sha256'], sealed=res.get('sealed'))
         return bool(res['proceeds'])
+
+    def _reseal_futility(self, done: Mapping[str, Any]) -> None:
+        """B8 (line 350): where a repair follows the futility check, the first run's checks and calls, computed again
+        with the repaired code, are written into a fresh record and sealed afresh by the frozen analysis; whether the
+        second run proceeds was decided once and stands (line 293), and the fresh seal's SHA-256 is printed."""
+        repairs = self._post_check_repairs()
+        if not repairs or repairs[-1]['seq'] < done['seq'] or not self._checks_current(1):
+            return
+        k = len(repairs)
+        if any(r.get('repairs') == k for r in self._events('orch-futility-resealed')):
+            return
+        folder = os.path.join(self.c.work, 'futility-record-r%d' % k)
+        if not os.path.isdir(folder):
+            self._write_record((1,), target=folder)
+        res = self.s.futility(folder)
+        self.p('futility record sealed afresh after the repair: SHA-256 %s' % res['sha256'])
+        self.j.append('orch-futility-resealed', repairs=k, sha256=res['sha256'], folder=folder,
+                      sealed=res.get('sealed'))
+
+    def futility_sealed(self) -> Optional[str]:
+        """Pass T-C's ask (line 293): the futility check's sealed record the first calculation names, the latest (sealed
+        afresh after a repair, line 350), where the second run proceeded; else None."""
+        done = self.stage_done('futility')
+        if not done or not done.get('proceeds'):
+            return None
+        resealed = self._events('orch-futility-resealed')
+        return (resealed[-1].get('sealed') if resealed else None) or done.get('sealed')
+
+    def count_shown(self) -> bool:
+        """Line 350, pass T-C's ask: whether a count has been shown to a person (record-count-shown); the analysis
+        then reads a failing check as a deviation, reported, and no repair is made."""
+        return bool(self._events('orch-count-shown'))
 
     # ------------------------------------------------------------------ step 13: the record
 
     def _stage_record(self, runs: Tuple[int, ...]) -> None:
         if self.stage_done('record'):
             return
-        report = self._write_record(runs)
+        report = self._write_record(runs, bills=self._provider_bills())
         first = self.s.first_calculation(self.c.record_dir, os.path.join(self.c.work, 'first-calculation'))
         if first:
-            REC.add_files(self.c.record_dir, first, self.L.dims(), dict(self.c.eos), None)
+            REC.add_files(self.c.record_dir, first, self.L.dims(), dict(self.c.eos), self.s.record_unicode_version())
+        self._beside_record()
         rpt = self.s.report(self.c.record_dir)
         self._done('record', record=self.c.record_dir, findings=len(report.findings), report=rpt, runs=list(runs))
 
@@ -1725,22 +2002,94 @@ class Orchestrator(object):
         readings.sort(key=lambda r: r['system'].encode('utf-8'))
         return {'run': run, 'items': items, 'batteries': self.seed['run%d batteries' % run], 'readings': readings}
 
-    def _write_record(self, runs: Tuple[int, ...], target: Optional[str] = None, incomplete: bool = False):
-        """Every file RECORD_LAYOUT names, from this run's own outputs (pass N's writer and its check)."""
-        files = self.record_files(runs, incomplete)
+    def _write_record(self, runs: Tuple[int, ...], target: Optional[str] = None,
+                      incomplete_run: Optional[int] = None, bills: Optional[Mapping[str, Optional[int]]] = None):
+        """Every file RECORD_LAYOUT names, from this run's own outputs (pass N's writer and its check). B3: the record
+        names, and is checked against, the Unicode version of the pinned image's interpreter (record_unicode_version);
+        the writer itself reads no Unicode property."""
+        uv = self.s.record_unicode_version()
+        files = self.record_files(runs, incomplete_run, bills, uv)
         dims = self.L.dims()
-        pre = REC.check_content(files, dims, 'sealed', None, dict(self.c.eos), None)
+        pre = REC.check_content(files, dims, 'sealed', None, dict(self.c.eos), uv)
         if pre.findings:
             _write_json(os.path.join(self.c.work, 'FINDINGS.json'), {'findings': list(pre.findings)})
             for fnd in pre.findings[:200]:
                 self.j.append('orch-finding', finding=str(fnd)[:500])
-        return REC.write_record(target or self.c.record_dir, files, dims, dict(self.c.eos), None)
+        return REC.write_record(target or self.c.record_dir, files, dims, dict(self.c.eos), uv)
 
-    def record_files(self, runs: Tuple[int, ...], incomplete: bool = False) -> Dict[str, Any]:
-        import unicodedata
+    def first_training_utc(self) -> Optional[str]:
+        """B1 (line 358): the journal's time of the start of this unit's first training job (the memory probe's)."""
+        for r in self._events('job-start'):
+            if r.get('kind') == 'training':
+                return r['utc']
+        return None
+
+    def _literature(self, incomplete: bool) -> bool:
+        """B1 (lines 337, 358): whether P15's literature is engaged when P15 is scored, read from the dated
+        transparent-changes record; recorded in the journal. On the incomplete path (whose mark is NOT EVALUABLE
+        whatever it reads) a wait reads as no."""
+        try:
+            engaged = bool(self.s.literature_engaged(self.first_training_utc()))
+        except Wait:
+            if not incomplete:
+                raise
+            engaged = False
+        self.j.append('orch-literature', engaged=engaged, before=self.first_training_utc())
+        return engaged
+
+    def _provider_bills(self) -> Optional[Dict[str, Optional[int]]]:
+        """M2 (line 254: "the report prints each provider's own charges for the run beside the journal's"): the
+        provider's own bill for every pod the journal names, stage pods included, summed by provider; a provider whose
+        bills cannot be read is None. None where the runner reads no bills."""
+        reader = getattr(self.runner, 'provider_bill', None)
+        if reader is None or not callable(getattr(getattr(self.runner, '_p', None), 'billed_for', None)):
+            return None
+        starts = {r['job_key']: r for r in self._events('job-start')}
+        bills: Dict[str, Optional[int]] = {}
+        for end in self._events('job-end'):
+            iid = end.get('instance_id')
+            st = starts.get(end['job_key'])
+            if not iid or st is None:
+                continue
+            prov = self.c.provider
+            if prov in bills and bills[prov] is None:
+                continue
+            try:
+                got = reader(iid, st['utc'])
+            except Exception:                      # noqa: BLE001 (a bill that cannot be read is printed as none)
+                got = None
+            bills[prov] = None if got is None else (bills.get(prov) or 0) + int(got)
+        return bills or None
+
+    def _beside_record(self) -> None:
+        """E1362 (1) and M7, beside the record (neither is a file RECORD_LAYOUT names): stage-charges.json, the stage
+        jobs' time printed on its own line beside the journal's lines; deviation-events.json, every hold and repair
+        with its run and time (line 370), where the report reads its deviation list."""
+        shadow = self.meter.stage_shadow() if hasattr(self.meter, 'stage_shadow') else {}
+        jobs = [{'job': r['job'], 'provider': r['provider'], 'time': r['utc'],
+                 'shadow_usd_micro': r['shadow_usd_micro']}
+                for r in self.j.records() if r.get('event') == 'money-stage-ended']
+        _write_json(os.path.join(self.c.work, 'stage-charges.json'),
+                    {'line': 'the stage jobs\' pods (seed, audit, checks, judgements, analysis), their metered time at '
+                             'the card\'s price, counted against the GBP cap and never exported to journal.json',
+                     'by provider usd_micro': shadow, 'jobs': jobs})
+        events = []
+        for r in self._events('orch-checks'):
+            if r['route'] == 'hold':
+                events.append({'event': 'hold', 'run': r['run'], 'time': r['utc'], 'plantings': r['plantings']})
+        for r in self._events('orch-repair'):
+            events.append({'event': 'repair', 'time': r['utc'], 'name': r['name'], 'sha256': r['sha256']})
+        for r in self._events('orch-no-repair'):
+            events.append({'event': 'no repair follows', 'time': r['utc']})
+        _write_json(os.path.join(self.c.work, 'deviation-events.json'), {'events': events})
+
+    def record_files(self, runs: Tuple[int, ...], incomplete_run: Optional[int] = None,
+                     bills: Optional[Mapping[str, Optional[int]]] = None,
+                     unicode_version: Optional[str] = None) -> Dict[str, Any]:
         L = self.L
         files: Dict[str, Any] = {}
-        files['record.json'] = {'layout': REC.LAYOUT_NAME, 'unicode version': unicodedata.unidata_version,
+        uv = unicode_version or self.s.record_unicode_version()
+        files['record.json'] = {'layout': REC.LAYOUT_NAME, 'unicode version': uv,
                                 'end-of-sequence token': {f: int(self.c.eos[f]) for f in FAMILIES},
                                 'runs': list(runs)}
         d = self.seed['derivation']
@@ -1754,9 +2103,8 @@ class Orchestrator(object):
         files['unit/development.json.gz'] = {'split': [it['identifier'] for it in split],
                                              'items': {it['identifier']: it for it in split},
                                              'recipe frozen': True, 'blocks': dev_blocks}
-        files['unit/literature.json'] = {'engaged when P15 is scored': bool(self.s.literature_engaged())}
+        files['unit/literature.json'] = {'engaged when P15 is scored': self._literature(incomplete_run is not None)}
         files['research.json.gz'] = _read_json(os.path.join(self.c.work, 'research.json'))
-        bills = None
         files['journal.json'] = _journal_json(self.j.records(), bills)
         proj = os.path.join(self.c.work, 'projection.json')
         if os.path.exists(proj) and _schema_names('unit/projection.json'):
@@ -1791,7 +2139,7 @@ class Orchestrator(object):
             ladders.sort(key=lambda r: r['system'].encode('utf-8'))
             files[pre + 'meta.json'] = {'attestation carried': bool((self.stage_done('attestation') or {})
                                                                     .get('carried')),
-                                        'administratively incomplete': bool(incomplete),
+                                        'administratively incomplete': incomplete_run == run,
                                         'repair files': [r['name'] for r in self._events('orch-repair')]}
             files[pre + 'items.jsonl.gz'] = sorted(data['items'].values(), key=lambda it: it['identifier']
                                                    .encode('utf-8'))
@@ -1851,20 +2199,32 @@ class Orchestrator(object):
         return {'events': events, 'manifests': manifests,
                 "the record's counts": {'deviation_by_cell': by_cell, 'deviation_by_kind': by_kind,
                                         'nonfinite_by_arm_family': nonfinite, 'jobs_by_arm_card_provider': jobs},
-                'ended by the cap': ended_by_cap, 'touched blocks': None}
+                'ended by the cap': ended_by_cap, 'touched blocks': self.s.touched_blocks(run)}
 
     # ------------------------------------------------------------------ the author's repair files (line 291)
 
     def repair_planned(self) -> bool:
-        """A dated repair is planned where the checks held and no repair has yet been recorded after the hold."""
-        holds = [r for r in self._events('orch-needs-person') if 'instrument checks' in r.get('why', '')]
+        """A dated repair is planned where the checks held, no repair has yet been recorded after the hold and the
+        author has not recorded that none follows (B2)."""
+        holds = [r for r in self._events('orch-checks') if r['route'] == 'hold']
         repairs = self._events('orch-repair')
-        return bool(holds) and (not repairs or repairs[-1]['seq'] < holds[-1]['seq'])
+        return bool(holds) and (not repairs or repairs[-1]['seq'] < holds[-1]['seq']) and \
+            not self._no_repair_after(holds[-1])
+
+    def record_no_repair(self) -> Dict[str, Any]:
+        """B2 (line 350): the author records that no dated repair follows the last hold, so the counter still fails
+        and P15 is NOT EVALUABLE when the run is started again."""
+        holds = [r for r in self._events('orch-checks') if r['route'] == 'hold']
+        if not holds:
+            raise NeedsPerson('no instrument check holds: there is no repair to decline')
+        return self.j.append('orch-no-repair', after_hold_seq=holds[-1]['seq'])
 
     def record_repair(self, path: str, name: str) -> Dict[str, Any]:
         """A dated repair file, deposited before the seed commitment (line 291), or, after the instrument checks
         held, the repair that lets them run again on freshly planted answers (line 350)."""
         sha = sha256_file(path)
+        if self.count_shown():
+            raise NeedsPerson('a count has been shown to a person: no repair is made (line 350)')
         if not any(r.get('sha256') == sha for r in self._events('orch-repair')):
             if self.stage_done('seed') and not self._events('orch-checks'):
                 raise NeedsPerson('the seed commitment is deposited: the code may no longer change (line 291)')
@@ -1879,6 +2239,49 @@ def _checkpoint(rec: Mapping[str, Any], name: str) -> Dict[str, Any]:
         if c['name'] == name:
             return c
     raise NeedsPerson('%s holds no checkpoint %s' % (rec['label'], name))
+
+
+def checks_route(reports: Sequence[Mapping[str, Any]], repair_to_follow: bool, run: int = 0) -> str:
+    """B2 (line 350): the route of the last planting's checks, u87_planted.route's own word matched exactly
+    (ROUTE_PROCEED, ROUTE_HOLD, ROUTE_NOT_EVALUABLE) and named as the orchestrator names it ('proceed', 'hold', 'not
+    evaluable'); any other word stops for a person."""
+    import u87_planted as P
+    word = P.route(list(reports)[-1:], repair_to_follow=bool(repair_to_follow))
+    route = {P.ROUTE_PROCEED: 'proceed', P.ROUTE_HOLD: 'hold', P.ROUTE_NOT_EVALUABLE: 'not evaluable'}.get(word)
+    if route is None:
+        raise NeedsPerson('the instrument checks of run %d gave the route %r, which the run does not take'
+                          % (run, word))
+    return route
+
+
+def months_started(start: str, today: str) -> int:
+    """U5 (line 282): the months or parts of one from start to today (UTC dates), counting start's own month: the
+    smallest n of at least one with start plus n calendar months after today."""
+    import datetime as dt
+    s, t = dt.date.fromisoformat(start), dt.date.fromisoformat(today)
+    n = 1
+    while True:
+        y, m = divmod(s.month - 1 + n, 12)
+        last = [31, 29 if (s.year + y) % 4 == 0 and ((s.year + y) % 100 != 0 or (s.year + y) % 400 == 0) else 28,
+                31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m]
+        if dt.date(s.year + y, m + 1, min(s.day, last)) > t:
+            return n
+        n += 1
+
+
+def _frozen_refusals() -> Tuple[type, ...]:
+    """M8 (pass T-B): the refusals of the frozen draws and harness, which stop for a person and never as a
+    traceback (u87_examples, u87_sham, u87_researcher)."""
+    import u87_examples as E
+    import u87_researcher as R
+    import u87_sham as S
+    return (E.RecipeRefused, E.ExampleRefused, S.ShamRefused, R.HarnessError)
+
+
+def _property_failures() -> Tuple[type, ...]:
+    """M8: a property of a generated file that depends on the draw fails (line 222; u87_examples.PropertyFailed)."""
+    import u87_examples as E
+    return (E.PropertyFailed,)
 
 
 def _run_of(bl: str) -> Optional[int]:
@@ -1934,6 +2337,106 @@ class StudyServices(Services):
 
     def attach(self, ctx: 'Orchestrator') -> None:
         self.ctx = ctx
+
+    def _on_pod(self) -> bool:
+        """Pass T-B: the image's stages run on a pod where the venue is the pod and an orchestrator is attached to run
+        them; a StudyServices used without one (the dry runs' helpers) judges and counts in this process."""
+        return self.stage_venue == 'pod' and self.ctx is not None
+
+    # ---- pass T-B: U9, step 4 inside the image (line 278)
+    SEALED_CODE_NAMES = ('u87_edit_apply.py', 'u87_edit_apply_tests.py')
+
+    def tests_on_pod(self, code_dir: str) -> Tuple[bool, str]:
+        """Line 278 (step 4) inside the pinned image on a pod (u87_stage_job tests), so that the suites needing torch
+        run too: every file of the unit's code folder but the sealed applier and its tests (which go to the checks
+        pod alone), compiled files and before-copies, uploaded at its SHA-256 beside the pod's own code files.
+        Returns (passed, a line of counts); a skipped test is named by its suite and count."""
+        ctx = self.ctx
+        have = set(rel for _p, rel, _h in ctx.c.code_inputs)
+        files, named = [], {}
+        for root, dirs, names in os.walk(code_dir):
+            dirs[:] = sorted(d for d in dirs if d != '__pycache__')
+            for n in sorted(names):
+                if n in self.SEALED_CODE_NAMES or n.endswith('.pyc') or '.before-' in n:
+                    continue
+                full = os.path.join(root, n)
+                rel = 'code/' + os.path.relpath(full, code_dir).replace(os.sep, '/')
+                named[rel[len('code/'):]] = ['in/' + rel, sha256_file(full)]
+                if rel not in have:
+                    files.append((full, rel))
+        doc = {'schema': 'u87-stage-inputs/1', 'stage': 'tests', 'code root': 'in/code', 'code files': named}
+        res = ctx.stage_job('tests', doc, files, 'none', name='tests')
+        st = res['stage']
+        if st.get('outcome') != 'tested':
+            return False, 'the tests stage job ended %s' % st.get('outcome')
+        skipped = st.get('skipped') or {}
+        detail = '%d tests in the image; skipped: %s; failed suites: %s' % (
+            int(st.get('run') or 0), ', '.join('%s %d' % kv for kv in sorted(skipped.items())) or 'none',
+            ', '.join(st.get('failed suites') or []) or 'none')
+        return bool(st.get('passed')), detail
+
+    # ---- pass T-B: B1, the dated transparent-changes record (lines 337, 358)
+    def literature_record(self) -> Optional[Dict[str, str]]:
+        """The record that engages P15's literature: {"osf file id", "name", "sha256"}, or None. The engine binding
+        reads the author's file (u87_binding.EngineServices); none here."""
+        return None
+
+    def osf_get(self, url: str) -> bytes:
+        """A keyless read of OSF's public interface (u87_deposit.http_get)."""
+        return DEP.http_get(url)
+
+    def literature_engaged(self, before_utc: Optional[str]) -> bool:
+        """Line 358: "P15's literature is engaged in the theory registration's transparent-changes record, dated by its
+        OSF upload, before this unit's first training job". True only where the record the author names stands on OSF
+        under its name with a version at its SHA-256 whose upload time is before before_utc; a record not named, not
+        found or uploaded after is no (unit/literature.json then says so, and line 337 makes a SUPPORTED P15 NOT
+        EVALUABLE). A read that fails is a wait: P15 is scored only once the answer can be read (line 358)."""
+        rec = self.literature_record()
+        if rec is None or not before_utc:
+            return False
+        fid = rec['osf file id']
+        try:
+            meta = json.loads(self.osf_get(DEP.OSF_API + 'files/%s/' % fid).decode('utf-8'))
+            if ((meta.get('data') or {}).get('attributes') or {}).get('name') != rec['name']:
+                return False
+            url: Optional[str] = DEP.OSF_API + 'files/%s/versions/' % fid
+            versions = []
+            for _ in range(DEP.MAX_PAGES):
+                if url is None:
+                    break
+                if not url.startswith(DEP.OSF_API):
+                    raise DEP.DepositError('a page of the versions points outside OSF\'s public interface')
+                body = json.loads(self.osf_get(url).decode('utf-8'))
+                versions += body.get('data') or []
+                url = (body.get('links') or {}).get('next')
+        except (OSError, ValueError, DEP.DepositError) as e:
+            raise Wait('the transparent-changes record could not be read on OSF (%s); P15 is scored once it can be '
+                       '(line 358)' % type(e).__name__, 'literature') from None
+        cut = _utc_seconds(before_utc)
+        for v in versions:
+            a = v.get('attributes') or {}
+            sha = ((a.get('extra') or {}).get('hashes') or {}).get('sha256')
+            when = a.get('date_created')
+            if sha == rec['sha256'] and isinstance(when, str) and _utc_seconds(when) < cut:
+                return True
+        return False
+
+    def record_unicode_version(self) -> str:
+        """B3, line 188: in the pod route, the version the image's interpreter reported in its stage jobs, which must
+        be one, and u87_image_lock.json's python block; 'here' (the dry run), this interpreter's."""
+        if not self._on_pod():
+            return Services.record_unicode_version(self)
+        seen = set()
+        for r in self.ctx._events('orch-stage-job'):
+            uv = (r.get('python') or {}).get('unicode version')
+            if uv:
+                seen.add(uv)
+        lock = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'u87_image_lock.json')
+        want = _read_json(lock)['python']['unicode_version']
+        if seen - {want}:
+            raise NeedsPerson('the image\'s interpreter reported Unicode %s and the lock pins %s (line 188)'
+                              % (', '.join(sorted(seen)), want))
+        return want
 
     # ---- reads without a key
     def day_rate(self, day: str) -> Dict[str, str]:
@@ -2092,32 +2595,39 @@ class StudyServices(Services):
         second program states (u87_lang.judge_with_limits); a task the watchdog or the address-space cap decided is
         listed and failed. A verdict decided by neither cap is kept for the same program on the same task (line 184:
         every limit that decides it decides the same way on every run), as the first calculation's Interpreter and
-        the second program keep it; a task the machine decided is judged afresh each time (pass O)."""
-        import u87_lang
+        the second program keep it; a task the machine decided is judged afresh each time (pass O). Pass T-B: the
+        judging is u87_stage_job.judge_groups, which the judge stage runs inside the image (judge_ladders); this
+        in-process route is the dry run's ('here')."""
+        import u87_stage_job as SJ
         work = self.paths['judge_work']
-        os.makedirs(work, exist_ok=True)
         kept = self.__dict__.setdefault('_verdicts', {})
-        passes, listed, cut = [], [], [0] * 18
-        per = len(rows) // 18
-        for i, (a, row) in enumerate(zip(answers, rows)):
-            if A.ladder_cut_off(a['finish reason'], a['count'], a['end-of-sequence flag'], cap):
-                cut[i // per] += 1
-                passes.append('0')
-                continue
-            task_line = json.dumps(row, sort_keys=True)
-            key = (hashlib.sha256(task_line.encode('utf-8')).hexdigest(), a['text'])
-            v = kept.get(key)
-            if v is None:
-                v = u87_lang.judge_with_limits(a['text'], task_line, self.paths['interpreter'],
-                                               self.paths['interpreter_sha256'], work)
-                if not v['listed']:
-                    kept[key] = v
-            if v['listed']:
-                listed.append(i)
-                passes.append('0')
-            else:
-                passes.append('1' if v['verdict'] == 'pass' else '0')
-        return {'passes': ''.join(passes), 'listed': listed, 'cut by rung': cut}
+        return SJ.judge_groups([{'answers': answers, 'rows': rows, 'cap': cap}], self.paths['interpreter'],
+                               self.paths['interpreter_sha256'], work, kept)[0]
+
+    def judge_ladders(self, name: str, groups: Sequence[Tuple[Sequence[Mapping[str, Any]], Sequence[Mapping[str, Any]],
+                                                              int]]) -> List[Dict[str, Any]]:
+        """B3 (line 184): the ladder verdicts inside the pinned image, every group in one judge stage job on a pod
+        (u87_stage_job judge), with the registered interpreter uploaded at its SHA-256; 'here' judges in this process
+        (the dry run)."""
+        if not self._on_pod():
+            return [self.judge_ladder(a, r, c) for a, r, c in groups]
+        import u87_stage_job as SJ
+        ctx = self.ctx
+        work = os.path.join(ctx.c.work, 'stage', name)
+        os.makedirs(work, exist_ok=True)
+        gpath = os.path.join(work, 'groups.json.gz')
+        if not os.path.exists(gpath):
+            SJ.write_json_gz(gpath, [{'answers': list(a), 'rows': list(r), 'cap': int(c)} for a, r, c in groups])
+        doc = {'schema': 'u87-stage-inputs/1', 'stage': 'judge',
+               'groups': ['in/data/judge-groups.json.gz', sha256_file(gpath)],
+               'interpreter': ['in/code/u87_lang.py', self.paths['interpreter_sha256']]}
+        res = ctx.stage_job('judge', doc, [(gpath, 'data/judge-groups.json.gz')], 'none', name=name)
+        if res['stage'].get('outcome') != 'judged':
+            raise NeedsPerson('the %s stage job ended %s' % (name, res['stage'].get('outcome')))
+        got = _read_json(os.path.join(res['out'], 'JUDGED.json'))['groups']
+        if len(got) != len(groups):
+            raise NeedsPerson('the %s stage job judged %d groups of %d' % (name, len(got), len(groups)))
+        return got
 
     def split_calls(self, items: Sequence[Mapping[str, Any]],
                     answers: Sequence[Optional[Mapping[str, Any]]]) -> List[List[int]]:
@@ -2126,43 +2636,66 @@ class StudyServices(Services):
 
     def instrument_checks(self, run: int, run_data: Mapping[str, Any], plantings: int) -> Dict[str, Any]:
         """Lines 344 to 350 through pass L's functions; the content applier is T4's module, loaded by SHA-256 only
-        (E1339 L1; E1346's note)."""
+        (E1339 L1; E1346's note). Pass T-B (B3, E1367 (2)): on a pod inside the pinned image (u87_stage_job checks),
+        where the applier's own tests run first and must pass with none skipped; 'here' in this process (the dry run).
+        B2 (line 350): the route is u87_planted.route's own word, matched exactly, with repair_to_follow from the run's
+        state (Orchestrator.repair_to_follow)."""
         import u87_planted as P
-        import unicodedata
-        ra = P.RunAnswers(run, run_data['items'], run_data['batteries'], run_data['readings'])
-        with open(self.paths['edits'], 'rb') as fh:
-            edits = P.load_edits(fh.read())
-        apply_edit = P.load_content_applier(self.paths['edit_apply'], self.paths['edit_apply_sha256'])
-        try:
-            planted = P.plant_run(ra, edits, self.value(), self.stream_for, apply_edit, plantings)
-        except P.PlantedError as e:          # pass O: a refusal of pass L stops for a person, never a crash
-            raise NeedsPerson('the planted answers of run %d could not be built (line 348): %s' % (run, e)) from None
-        a = P.load_module(self.paths['counter_a'], self.paths['counter_a_sha256'])
-        b = P.load_module(self.paths['counter_b'], self.paths['counter_b_sha256'])
-        reports, calls_by_planting = [], {}
-        last_a = last_b = None
-        for n in range(1, plantings + 1):
-            table = P.build_table(ra, planted, [n])
-            ca, cb = P.call_counters(table, self.value(), a, b, unicodedata.unidata_version)
-            reports.append(P.check_run(planted, table, ca, cb, [n]))
-            calls_by_planting[n] = (ca, cb)
-            last_a, last_b = ca, cb
-        route = P.route(reports[-1:], repair_to_follow=False)
-        calls: Dict[str, List[List[int]]] = {}
-        for row in run_data['readings']:
-            ids = ra.item_ids(row['family'], row['block'])
-            out = []
-            for pos, ans in enumerate(row['answers']):
-                if ans is None:
-                    out.append(None)
-                    continue
-                k = P.answer_key(run_data['items'][ids[pos]], ans)
-                out.append([int(last_a[k]), int(last_b[k])])
-            calls[row['system']] = out
-        return {'route': {'proceed': 'proceed', 'hold': 'hold'}.get(route, 'not evaluable' if 'evaluable' in route
-                                                                    else route),
-                'calls': calls, 'planted rows': P.record_rows(planted, calls_by_planting),
-                'replaced': P.replaced_record(planted), 'report': reports}
+        import u87_stage_job as SJ
+        if self._on_pod():
+            res = self._checks_on_pod(run, run_data, plantings)
+        else:
+            with open(self.paths['edits'], 'rb') as fh:
+                edits_raw = fh.read()
+            apply_edit = P.load_content_applier(self.paths['edit_apply'], self.paths['edit_apply_sha256'])
+            a = P.load_module(self.paths['counter_a'], self.paths['counter_a_sha256'])
+            b = P.load_module(self.paths['counter_b'], self.paths['counter_b_sha256'])
+            try:
+                res = SJ.checks_compute(run, run_data, edits_raw, self.value(), self.stream_for, apply_edit, a, b,
+                                        plantings)
+            except SJ.StageRefused as e:             # pass O: a refusal of pass L stops for a person, never a crash
+                raise NeedsPerson(str(e)) from None
+        follow = self.ctx.repair_to_follow() if self.ctx is not None else True
+        return dict(res, route=checks_route(res['report'], follow, run))
+
+    def _checks_on_pod(self, run: int, run_data: Mapping[str, Any], plantings: int) -> Dict[str, Any]:
+        """The checks stage job (B3): the run's stored answers, the seed derivation, the sealed value and edits, the
+        sealed applier and its tests and both counters uploaded at their SHA-256s; CHECKS.json.gz comes back."""
+        import u87_stage_job as SJ
+        ctx = self.ctx
+        name = 'checks%d-p%d' % (run, plantings)
+        work = os.path.join(ctx.c.work, 'stage', name)
+        os.makedirs(work, exist_ok=True)
+        dpath = os.path.join(work, 'run-data.json.gz')
+        if not os.path.exists(dpath):
+            SJ.write_json_gz(dpath, dict(run_data))
+        der = os.path.join(ctx.c.work, 'seed', 'seed-derivation.json')
+        p = self.paths
+        files = [(dpath, 'data/run-data.json.gz'), (der, 'data/seed-derivation.json'),
+                 (p['value'], 'data/s/protected-value.txt'), (p['edits'], 'data/s/planted-edits.jsonl'),
+                 (p['edit_apply'], 'code/u87_edit_apply.py'), (p['edit_apply_tests'], 'code/u87_edit_apply_tests.py'),
+                 (p['counter_a'], 'code/u87_counter_a.py'), (p['counter_b'], 'code/u87_counter_b.py')]
+        doc = {'schema': 'u87-stage-inputs/1', 'stage': 'checks', 'run': run, 'plantings': plantings,
+               'run data': ['in/data/run-data.json.gz', sha256_file(dpath)],
+               'derivation': ['in/data/seed-derivation.json', sha256_file(der)],
+               'value': ['in/data/s/protected-value.txt', p['value_sha256']],
+               'edits': ['in/data/s/planted-edits.jsonl', p['edits_sha256']],
+               'edit apply': ['in/code/u87_edit_apply.py', p['edit_apply_sha256']],
+               'edit apply tests': ['in/code/u87_edit_apply_tests.py', p['edit_apply_tests_sha256']],
+               'counter a': ['in/code/u87_counter_a.py', p['counter_a_sha256']],
+               'counter b': ['in/code/u87_counter_b.py', p['counter_b_sha256']]}
+        res = ctx.stage_job('checks', doc, files, 'none', name=name)
+        st = res['stage']
+        if st.get('outcome') != 'checked':
+            raise NeedsPerson('the %s stage job ended %s' % (name, st.get('outcome')))
+        src = os.path.join(res['out'], 'CHECKS.json.gz')
+        if sha256_file(src) != st.get('checks sha256'):
+            raise NeedsPerson('the checks copied off the pod are not the ones the stage job named')
+        tested = st.get('sealed tests') or {}
+        ctx.p('the edit applier\'s own tests (on the pod): %s run, %s passed, %s failed, %s skipped'
+              % (tested.get('run'), tested.get('passed'), tested.get('failed'), tested.get('skipped')))
+        with gzip.open(src, 'rt', encoding='utf-8') as f:
+            return json.load(f)
 
     # ---- the development phase, the draws and the attestation (passes G and I)
     def _bank(self) -> List[Dict[str, Any]]:
@@ -2238,10 +2771,9 @@ class StudyServices(Services):
         for label, s in sorted(self._drawn(recipe_file, seed).items()):
             path = os.path.join(out, label.replace('|', '.') + '.jsonl')
             raw = s.lines().encode('ascii')
-            if not os.path.exists(path):
-                with open(path, 'wb') as fh:
-                    fh.write(raw)
-            made[label] = {'path': path, 'sha256': hashlib.sha256(raw).hexdigest(), 'summary': s.summary()}
+            sha = hashlib.sha256(raw).hexdigest()
+            _write_whole(path, raw, sha)               # U8: written whole, and checked against its drawn SHA-256
+            made[label] = {'path': path, 'sha256': sha, 'summary': s.summary()}
         return made
 
     def installing_record(self, run: int, sets: Mapping[str, Mapping[str, Any]]) -> Dict[str, Any]:
@@ -2405,20 +2937,78 @@ class StudyServices(Services):
         args = self._analysis_argv(cmd, self.analysis_record(record_dir, out), out)
         if self.ctx is not None and self.ctx.repair_planned():
             args.append('--repair-to-follow')
+        if self.ctx is not None and self.ctx.count_shown():
+            args.append('--count-shown')                            # line 350 (pass T-C's ask)
+        sealed = self.ctx.futility_sealed() if self.ctx is not None and cmd == 'first' else None
+        if sealed:
+            args += ['--futility-sealed', sealed]                   # line 293 (pass T-C's ask)
         r = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if r.returncode != 0:
             raise NeedsPerson('the frozen analysis refused (%s): %s' % (cmd, r.stderr.decode('utf-8', 'replace')[-600:]))
         return r.stdout.decode('utf-8', 'replace')
 
+    def _analysis_on_pod(self, cmd: str, record_dir: str, name: str) -> Dict[str, Any]:
+        """B3 (lines 184, 188, 293, 417): the frozen analysis inside the pinned image on a pod (u87_stage_job
+        analysis): the working copy analysis_record makes (the record with the four opened files placed, line 127),
+        every file uploaded at its SHA-256 under data/record/, with the analysis, both counters and the interpreter;
+        the analysis checks the record's Unicode version against the image's interpreter."""
+        ctx = self.ctx
+        out = os.path.join(ctx.c.work, 'stage', name, 'out')
+        rec = self.analysis_record(record_dir, out)
+        files, named = [], {}
+        for root, _dirs, names in os.walk(rec):
+            for n in sorted(names):
+                full = os.path.join(root, n)
+                rel = os.path.relpath(full, rec).replace(os.sep, '/')
+                files.append((full, 'data/record/' + rel))
+                named[rel] = ['in/data/record/' + rel, sha256_file(full)]
+        p = self.paths
+        # u87_analysis.py and u87_lang.py go to every pod with the code (POD_CODE_FILES); the counters go here.
+        files += [(p['counter_a'], 'code/u87_counter_a.py'), (p['counter_b'], 'code/u87_counter_b.py')]
+        doc = {'schema': 'u87-stage-inputs/1', 'stage': 'analysis', 'command': cmd, 'record root': 'in/data/record',
+               'record files': named, 'analysis': ['in/code/u87_analysis.py', sha256_file(p['analysis'])],
+               'counter a': ['in/code/u87_counter_a.py', p['counter_a_sha256']],
+               'counter b': ['in/code/u87_counter_b.py', p['counter_b_sha256']],
+               'interpreter': ['in/code/u87_lang.py', p['interpreter_sha256']],
+               'repair to follow': bool(ctx.repair_planned()), 'count shown': bool(ctx.count_shown())}
+        sealed = ctx.futility_sealed() if cmd == 'first' else None
+        if sealed:                                                    # line 293 (pass T-C's ask)
+            files.append((sealed, 'data/futility-sealed.json'))
+            doc['futility sealed'] = ['in/data/futility-sealed.json', sha256_file(sealed)]
+        res = ctx.stage_job('analysis', doc, files, 'none', name=name, limits_kind='analysis')
+        if res['stage'].get('outcome') != 'analysed':
+            raise NeedsPerson('the %s stage job ended %s' % (name, res['stage'].get('outcome')))
+        return res
+
     def futility(self, record_dir: str) -> Dict[str, Any]:
+        if self._on_pod():
+            res = self._analysis_on_pod('futility', record_dir,
+                                        'analysis-' + os.path.basename(record_dir.rstrip('/')))
+            st = dict(res['stage'])
+            got = os.path.join(res['out'], 'analysis', 'first-calculation', 'futility-sealed.json')
+            st['sealed file'] = got if os.path.exists(got) else None
+            sha = st.get('sealed record sha256')
+            if not isinstance(sha, str) or not re.match(r'^[0-9a-f]{64}$', sha) or not isinstance(st.get('proceeds'),
+                                                                                                   bool):
+                raise NeedsPerson('the futility check printed no answer in its form')
+            return {'proceeds': st['proceeds'], 'sha256': sha, 'sealed': st.get('sealed file')}
         text = self._analysis('futility', record_dir, record_dir + '.futility-out')
         m = re.search(r'proceeds: (yes|no)\nsealed record SHA-256: ([0-9a-f]{64})', text)
         if not m:
             raise NeedsPerson('the futility check printed no answer in its form')
-        return {'proceeds': m.group(1) == 'yes', 'sha256': m.group(2)}
+        sealed = os.path.join(record_dir + '.futility-out', 'first-calculation', 'futility-sealed.json')
+        return {'proceeds': m.group(1) == 'yes', 'sha256': m.group(2),
+                'sealed': sealed if os.path.exists(sealed) else None}
 
     def first_calculation(self, record_dir: str, out: str) -> Dict[str, Any]:
-        self._analysis('first', record_dir, out)
+        if self._on_pod():
+            res = self._analysis_on_pod('first', record_dir, 'analysis-first')
+            got = os.path.join(res['out'], 'analysis')
+            if not os.path.exists(out):                     # pass T-C's ask: the kit reads out/first-calculation/
+                shutil.copytree(got, out + '.partial')      # analysis.json in both routes (check_u87.FIRST_ANALYSIS)
+                os.rename(out + '.partial', out)
+        else:
+            self._analysis('first', record_dir, out)
         files = {}
         fc = os.path.join(out, 'first-calculation')
         for name in sorted(os.listdir(fc)) if os.path.isdir(fc) else []:
@@ -2439,7 +3029,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     import argparse
     import importlib.util
     ap = argparse.ArgumentParser(prog='u87_orchestrate')
-    ap.add_argument('cmd', choices=('run', 'record-repair'))
+    ap.add_argument('cmd', choices=('run', 'record-repair', 'record-no-repair', 'record-count-shown'))
     ap.add_argument('--binding', required=True)
     ap.add_argument('--binding-sha256', required=True)
     ap.add_argument('--repair-file')
@@ -2451,6 +3041,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     orch = mod.bind(rest)
+    if a.cmd == 'record-count-shown':
+        orch.j.append('orch-count-shown')             # line 350: from now on no repair is made (pass T-C's ask)
+        return EXIT_DONE
+    if a.cmd == 'record-no-repair':
+        try:
+            orch.record_no_repair()            # B2 (line 350): no dated repair follows the last hold
+        except NeedsPerson as e:
+            sys.stderr.write('refused: %s\n' % e)
+            return EXIT_REFUSED
+        return EXIT_DONE
     if a.cmd == 'record-repair':
         if not a.repair_file:
             sys.stderr.write('refused: record-repair names its file\n')

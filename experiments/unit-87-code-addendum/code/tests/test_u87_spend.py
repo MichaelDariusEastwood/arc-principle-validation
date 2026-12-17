@@ -268,5 +268,110 @@ class Export(Base):
                 self.assertRegex(e['time'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
 
 
+
+class PassTB(Base):
+    """Pass T-B (decisions E1362 (1) and E1366): T4-research's items B4 (the calibration's reservations, line 194), B6
+    (the stage jobs' time against the cap and the balance, lines 254, 295) and B5 (a top-up recorded once, line
+    295)."""
+
+    A40 = 'NVIDIA A40'
+    HOUR = 3600 * 10 ** 9
+
+    def cal_world(self, meter):
+        meter.record_preflight('1.30', 'made-up rate', PRICES, {'runpod': '200'}, api_prices={'input': '4',
+                                                                                             'output': '20'})
+        meter.record_cards({'llama': CARD, 'gemma': self.A40}, 'memory check (made up)')
+        meter.charge_storage('runpod', '50', 2)
+
+    def run_rate(self, meter, family, rl, unit_worst):
+        """One calibration rate: a path and 18 readings, each in flight alone, each ended with a metered hour (the
+        path) or a fifth of one (a reading); every line waits for the throughputs, as the calibration's do."""
+        unit = 'cal|%s|%s' % (family, rl)
+        meter.open_unit(unit, 'cal', family, 'runpod', unit_worst)
+        train_worst, read_worst = 6 * 3600 + 5880, 3 * 3600 + 5880
+        rid = meter.reserve_job(unit, unit + '|path', 'training', family, 'runpod', 3_000_000,
+                                seconds_worst=train_worst)
+        meter.job_ended(rid, self.HOUR, 'completed', 3_000_000)
+        meter.settle_job(rid, 3_000_000, True)
+        for c in range(18):
+            rid = meter.reserve_job(unit, '%s|ladder|%07d' % (unit, c), 'reading', family, 'runpod', 648 * 2048,
+                                    seconds_worst=read_worst)
+            meter.job_ended(rid, self.HOUR // 5, 'completed', 648 * 300)
+            meter.settle_job(rid, 648 * 300, True)
+
+    def test_b4_every_rate_tried_before_the_cap_can_stop_it(self):
+        mt = self.meter()
+        self.cal_world(mt)
+        for rl in ('rate1e-5', 'rate3e-5', 'rate1e-4'):           # gemma on the A40 fails two rates, tries the third
+            self.run_rate(mt, 'gemma', rl, 0)
+        self.run_rate(mt, 'llama', 'rate1e-5', 0)
+        # each completed job holds its shadow with its margin, never its time-based worst case
+        jobs = [j for j in mt._jobs.values() if j.label.startswith('cal|gemma|rate1e-4')]
+        self.assertTrue(jobs and all(mt._held(j) < j.worst for j in jobs))
+        left, _parts = mt._gbp_left('1.30')
+        self.assertGreater(left, 0)
+
+    def test_b4_the_old_unit_reservations_would_refuse_the_third_rate(self):
+        mt = self.meter()
+        self.cal_world(mt)
+        per_job = {'training': (6 * 3600 + 5880), 'reading': (3 * 3600 + 5880)}
+        worst = m.ceil_div(m.usd_text_to_micro('0.59') * (per_job['training'] + 18 * per_job['reading']), 3600)
+        self.run_rate(mt, 'gemma', 'rate1e-5', worst)
+        with self.assertRaises(s.CapRefusal):                     # the unit's whole worst case, held twice, crosses
+            self.run_rate(mt, 'gemma', 'rate3e-5', worst)
+            self.run_rate(mt, 'gemma', 'rate1e-4', worst)
+
+    def test_b4_a_failed_attempt_keeps_its_worst_line(self):
+        mt = self.meter()
+        self.cal_world(mt)
+        mt.open_unit('cal|llama|rate1e-5', 'cal', 'llama', 'runpod', 0)
+        rid = mt.reserve_job('cal|llama|rate1e-5', 'cal|llama|rate1e-5|path', 'training', 'llama', 'runpod',
+                             3_000_000, seconds_worst=27480)
+        mt.job_ended(rid, self.HOUR, 'job-failed', None)
+        mt.settle_job(rid, None, False)
+        job = mt._jobs[rid]
+        self.assertEqual(mt._held(job), job.worst)
+
+    def test_b6_stage_jobs_count_against_the_cap_and_the_balance(self):
+        mt = self.meter()
+        # before the pre-flight: a stage job reserved and ended (the seed step), not exported, counted once a rate is
+        rid = mt.reserve_stage_job('stage|seed', 'stage|seed|job', 'runpod', CARD, 270_000, 3600)
+        mt.job_ended(rid, 2 * self.HOUR, 'completed')
+        self.ready(mt, balance='100')
+        _left, parts = mt._gbp_left('1.25')
+        self.assertEqual(parts['stage_shadows_usd_micro'], 540_000)
+        self.assertEqual(parts['charged_gbp_micro'], m.half_up(Fraction(540_000) / Fraction('1.25')))
+        # the seed pod ran before the pre-flight read the balance: it does not lower the balance again
+        self.assertEqual(mt._balance_left('runpod'), 100 * m.MICRO)
+        # after the pre-flight, an open stage job's worst case and its shadow lower both sums
+        rid = mt.reserve_stage_job('stage|checks1-p1', 'stage|checks1-p1|job', 'runpod', CARD, 270_000, 36000)
+        self.assertEqual(mt._balance_left('runpod'), 100 * m.MICRO - 2_700_000)
+        mt.job_ended(rid, self.HOUR, 'completed')
+        self.assertEqual(mt._balance_left('runpod'), 100 * m.MICRO - 270_000)
+        # never exported, and never in the journal's own totals (journal.json, the second calculation)
+        exported = s.journal_json(self.j.records())
+        self.assertFalse([e for e in exported['events'] if 'stage' in str(e)])
+        self.assertEqual(mt.totals()['under_cap_usd_micro'], 0)
+
+    def test_b6_a_stage_job_the_balance_does_not_cover_waits(self):
+        mt = self.ready(self.meter(), balance='1')
+        with self.assertRaises(s.BalanceWait):
+            mt.reserve_stage_job('stage|judge-floor', 'stage|judge-floor|job', 'runpod', CARD, 270_000, 36000)
+
+    def test_b6_before_any_rate_the_cap_read_at_one_dollar(self):
+        mt = self.meter()
+        with self.assertRaises(s.CapRefusal):
+            mt.reserve_stage_job('stage|seed', 'stage|seed|job', 'runpod', CARD, 270_000, 3600 * 400)
+
+    def test_b5_a_top_up_file_is_recorded_once(self):
+        mt = self.ready(self.meter(), balance='2')
+        mt.record_topup('runpod', '50', source_sha256='a' * 64)
+        with self.assertRaises(s.MeterError):
+            mt.record_topup('runpod', '50', source_sha256='a' * 64)
+        self.assertEqual(mt._balance_left('runpod'), 52 * m.MICRO)
+        self.assertEqual([e for e in s.journal_json(self.j.records())['events'] if e['kind'] == 'topup'],
+                         [{'kind': 'topup', 'provider': 'runpod', 'usd': '50'}])
+
+
 if __name__ == '__main__':
     unittest.main()

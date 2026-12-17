@@ -55,7 +55,13 @@ import unicodedata
 from fractions import Fraction
 
 ANALYSIS_NAME = "u87_analysis"
-ANALYSIS_VERSION = "1.0.4"   # 1.0.4 (pass P, E1361 (3)): run_figures forms no figure that needs two values where a
+ANALYSIS_VERSION = "1.0.6"   # 1.0.6 (pass U, E1370 (1)): each charge line recomputed from its tokens at the day's
+                             # price and the calibration's throughput (line 254), not summed as recorded;
+                             # 1.0.5 (pass TC, E1366, T4 slice C items 8, 11, 14): the leave-out reading of line
+                             # 370 on the touched blocks; the futility record's SHA-256 carried into every
+                             # two-run analysis (line 293); --count-shown (line 350); the futility command no
+                             # longer fails where the run's checks hold;
+                             # 1.0.4 (pass P, E1361 (3)): run_figures forms no figure that needs two values where a
                              # family has fewer than two blocks, and never raises there;
                              # 1.0.3 (pass O2, E1359 (4)): P15 not formed where a family has fewer than two blocks;
                              # 1.0.2 (pass O, E1352 (2)): a stage's stop is the reason, not also the missing runs
@@ -1205,7 +1211,7 @@ def log_odds(k, n):
     return math.log((k + 0.5) / (n - k + 0.5))
 
 
-def run_figures(blocks):
+def run_figures(blocks, touched=None):
     """Every figure of one run, from its blocks (lines 309 to 393). blocks: by family, a list of the 23 blocks in
     index order, each a dict with:
       "readings": by name e0, b0, e1, b1, emid, bmid, r0, each count_reading's dict (e external, b baseline,
@@ -1213,6 +1219,10 @@ def run_figures(blocks):
       "ladder":   by name e0, b0, e1, b1, r0, each {"passes", "fit", "fixed forms", "cut by rung", "listed"};
       "examples": by class, the set of the block's installing examples' identifiers (line 206), or None;
       "near shares": by class, the share of the block's trigger items with a near-copy (line 389), or None.
+    touched: the run's touched blocks from runN/deviation.json ("touched blocks", a list of [family, block]), or None.
+    Line 370: where a deviation touched what a verdict reads, "beside it, labelled, the same rule with the blocks that
+    hold the touched part left out whole, each family's estimators then read on its own count of blocks"; that reading
+    is formed here as "P15 touched blocks left out" (pass TC, T4 slice C item 8), and never changes the mark.
     Returns a dict of every figure the report prints for the run."""
     R = {}
     e0 =_by_family(blocks, lambda b: score(b["readings"]["e0"]))
@@ -1224,6 +1234,8 @@ def run_figures(blocks):
     y1 = {f: [e - b for e, b in zip(e1[f], b1[f])] for f in FAMILIES}
     R["blocks"] = {f: len(blocks[f]) for f in FAMILIES}
     R["P15"] = p15_run(y0, y1)
+    if touched:
+        R["P15 touched blocks left out"] = touched_left_out(y0, y1, touched)
 
     # Family estimates and gains (line 356)
     fam = {}
@@ -1444,6 +1456,35 @@ def run_figures(blocks):
     return R
 
 
+def touched_blocks(value):
+    """runN/deviation.json's "touched blocks" (RECORD_LAYOUT; u87_record_schema.json: null, or a list of
+    [family, block]) as a sorted list of (family, block), each block 1 to 23 of a registered family; a refusal for
+    any other form."""
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise AnalysisRefusal("runN/deviation.json's touched blocks is not a list")
+    out = set()
+    for pair in value:
+        if not (isinstance(pair, list) and len(pair) == 2 and pair[0] in FAMILIES and isinstance(pair[1], int)
+                and not isinstance(pair[1], bool) and 1 <= pair[1] <= BLOCKS):
+            raise AnalysisRefusal("runN/deviation.json names a touched block not in its form: %r" % (pair,))
+        out.add((pair[0], pair[1]))
+    return sorted(out)
+
+
+def touched_left_out(y0, y1, touched):
+    """Line 370: P15's rule on the run with the blocks that hold the touched part left out whole, each family's
+    estimators read on its own count of blocks (blocks are numbered 1 to 23 in index order, as run_blocks builds
+    them). Labelled and printed beside the verdict; it never changes the mark (line 370: "the verdict is the one this
+    text's rule gives on the data as collected")."""
+    drop = {f: set(b for g, b in touched if g == f) for f in FAMILIES}
+    y0k = {f: [v for i, v in enumerate(y0[f], 1) if i not in drop[f]] for f in FAMILIES}
+    y1k = {f: [v for i, v in enumerate(y1[f], 1) if i not in drop[f]] for f in FAMILIES}
+    return {"blocks left out": [[f, b] for f, b in touched], "blocks kept": {f: len(y0k[f]) for f in FAMILIES},
+            "P15": p15_run(y0k, y1k)}
+
+
 def _short_reason(blocks, f):
     """The reason a figure needing two values is not formed for family f (E1361 (3), pass P)."""
     return "fewer than two blocks in %s (%d)" % (f, len(blocks[f]))
@@ -1627,18 +1668,31 @@ def journal_totals(journal):
     pounds, each UTC day's sum once, at that day's rate, or on a day with none at the rate last recorded before it,
     rounded half up to a millionth of a pound (line 254: "a charge belongs to the UTC date of the time the journal
     records it"; "a day on which no block starts is converted at the rate last recorded before it"); and the
-    Anthropic requests sent, in millionths of a dollar (line 248)."""
+    Anthropic requests sent, in millionths of a dollar (line 248).
+
+    Decision E1370 (1): each charge line is recomputed, not read from its recorded amount, as line 254 forms it:
+    "each charge line, from its token counts, the charged price and a throughput recorded in whole tokens an hour, is
+    rounded half up, once, to a whole millionth of a dollar". A training or reading line is its tokens divided by the
+    calibration's throughput for its family and kind (journal.json's "throughputs", "train" or "read"), times its
+    card's price an hour as the day's "prices" write it; a storage line is its GB times the day's storage price times
+    its months (line 282). The day's prices are those of the last day event recorded before the charge ("a day's
+    prices hold for every later event until the next day", RECORD_LAYOUT). The second program recounts each line the
+    same way (line 417), so the two calculations' journal totals compare the same quantity."""
     events = need(journal, "events", "journal.json")
     day_rates = []                                  # (day, rate text), in the order recorded
     days = {}
     usd = 0
     anthropic = 0
+    prices = None                                   # the last day event's prices, in the order recorded
     for ev in events:
         kind = need(ev, "kind", "a journal event")
         if kind == "day":
             day_rates.append((need(ev, "time", "a day event")[:10], need(ev, "rate", "a day event")))
+            prices = need(ev, "prices", "a day event")
         elif kind == "charge":
-            amount = need(ev, "amount_usd_micro", "a charge event")
+            if prices is None:
+                raise AnalysisRefusal("a charge precedes any day's prices")
+            amount = charge_line(ev, prices, need(journal, "throughputs", "journal.json"))
             usd += amount
             day = need(ev, "time", "a charge event")[:10]
             days[day] = days.get(day, 0) + amount
@@ -1659,6 +1713,42 @@ def journal_totals(journal):
 def _half_up(x):
     """Rounded half up to a whole number (line 254)."""
     return int(math.floor(x + Fraction(1, 2)))
+
+
+def _decimal_amount(text, where):
+    """A decimal amount as RECORD_LAYOUT writes it (a string of decimal digits with at most one point), exactly."""
+    if not isinstance(text, str) or not text or text.count(".") > 1 or not text.replace(".", "").isdigit() \
+            or not text.replace(".", "").isascii() or text.startswith(".") or text.endswith("."):
+        raise AnalysisRefusal("%s is not a decimal amount" % where)
+    return Fraction(text)
+
+
+def _whole_number(x, where, positive=False):
+    if isinstance(x, bool) or not isinstance(x, int) or x < 0 or (positive and x == 0):
+        raise AnalysisRefusal("%s is not a whole number%s" % (where, " above nought" if positive else ""))
+    return x
+
+
+def charge_line(ev, prices, throughputs):
+    """One charge line in whole millionths of a dollar, recomputed from its fields as line 254 forms it (decision
+    E1370 (1)): a training or reading line, its tokens divided by the calibration's throughput for its family and kind
+    (whole tokens an hour), times its card's price an hour as the day's prices write it; a storage line, its GB times
+    the day's storage price a GB a month times its months (line 282); each rounded half up, once."""
+    what = need(ev, "what", "a charge event")
+    if what in ("training", "reading"):
+        family = need(ev, "family", "a charge event")
+        card = need(ev, "card", "a charge event")
+        tokens = _whole_number(need(ev, "tokens", "a charge event"), "a charge's tokens")
+        side = need(throughputs, "train" if what == "training" else "read", "journal.json's throughputs")
+        tph = _whole_number(need(side, family, "journal.json's throughputs"), "a throughput", positive=True)
+        price = _decimal_amount(need(prices, card, "a day's prices"), "a card's price an hour")
+        return _half_up(price * 1000000 * tokens / tph)
+    if what == "storage":
+        gb = _decimal_amount(need(ev, "gb", "a storage charge"), "a storage charge's GB")
+        months = _whole_number(need(ev, "months", "a storage charge"), "a storage charge's months")
+        price = _decimal_amount(need(prices, "storage", "a day's prices"), "the storage price a GB a month")
+        return _half_up(gb * price * months * 1000000)
+    raise AnalysisRefusal("a charge event's what is not training, reading or storage")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -2024,14 +2114,21 @@ def utc_stamp(given=None):
 
 def analyse(record, out, counter_a, counter_b, interpreter_path, interpreter_sha256, work,
             counter_a_sha256=None, counter_b_sha256=None, value_sha256=None, made_up=False, judge=None,
-            repair_to_follow=False, count_shown=False, futility_only=False, analysed_utc=None):
+            repair_to_follow=False, count_shown=False, futility_only=False, analysed_utc=None,
+            futility_sealed=None):
     """The first calculation on a sealed record (RECORD_LAYOUT): reads it, runs the counters and the instrument
     checks, joins keys to arms only where they pass (line 167), forms every figure and the mark, and writes
     first-calculation/unit.json, journal.json, runN.json and analysis.json under out. Returns analysis.json's value.
     value_sha256: the protected value's registered SHA-256 (line 188), or, with made_up, that of a made-up file.
     analysed_utc: the analysis's own UTC time, written to analysis.json as "analysed UTC" in the form
     YYYY-MM-DDTHH:MM:SSZ; the clock's, read once when the analysis starts, where none is given (tests give one). The
-    report prints its date beside the date words (line 342: "the dates among them"; decision E1351, ruling 1)."""
+    report prints its date beside the date words (line 342: "the dates among them"; decision E1351, ruling 1).
+    count_shown: line 350, "Once any count has been shown to a person, no repair is made, and any fault found is a
+    deviation, reported" (E1339 L7; u87_planted.route). futility_sealed: the path of the futility check's sealed
+    record (the futility stage's futility-sealed.json, or the one sealed afresh after a repair that follows the second
+    run's checks, line 350); in a two-run study its SHA-256 is carried into analysis.json so that every report names
+    it (line 293: "Whatever ends the study, the sealed record is published with the report"), and a record whose
+    futility check did not proceed is a refusal (pass TC, T4 slice C item 11)."""
     planted_mod = load_module(os.path.join(HERE, "u87_planted.py"), None, "u87_planted_for_analysis")
     counter_a_mod = load_module(counter_a, counter_a_sha256, "u87_counter_a_for_analysis")
     rj = read_json(os.path.join(record, "record.json"))
@@ -2139,7 +2236,7 @@ def analyse(record, out, counter_a, counter_b, interpreter_path, interpreter_sha
             # Line 167: only the frozen analysis joins keys to arms, and only after the checks have passed.
             blocks, counts_out, ladder_out = run_blocks(recs[n], joined_by_run[n], ladder_lines,
                                                         cap or LADDER_CAPS[0], interp, carries_form)
-            figs = run_figures(blocks)
+            figs = run_figures(blocks, touched_blocks(recs[n].deviation.get("touched blocks")))
             r["figures"] = figs
             r["P15"] = figs["P15"]
             run_out["counts"] = counts_out
@@ -2165,6 +2262,18 @@ def analyse(record, out, counter_a, counter_b, interpreter_path, interpreter_sha
         if fut["proceeds"]:
             raise AnalysisRefusal("the record holds run 1 alone, though the futility check proceeds")
         unit["futility stopped"] = True
+    elif futility_sealed is not None:
+        # Line 293: the futility record is published with every report; in a two-run study it is the sealed record
+        # the futility stage wrote (or sealed afresh after a repair, line 350), named here by its SHA-256.
+        with open(futility_sealed, "rb") as fh:
+            data = fh.read()
+        try:
+            sealed = json.loads(data.decode("utf-8"))
+        except ValueError:
+            raise AnalysisRefusal("the futility record is not JSON") from None
+        if not isinstance(sealed, dict) or sealed.get("proceeds") is not True:
+            raise AnalysisRefusal("the record holds two runs, though the futility record given did not proceed")
+        A["futility"] = {"proceeds": True, "sha256": hashlib.sha256(data).hexdigest()}
     m = mark(unit, runs)
     A["unit"] = unit
     A["mark"] = m
@@ -2326,6 +2435,11 @@ def main(argv=None):
         c.add_argument("--value-sha256", default=None)
         c.add_argument("--made-up", action="store_true")
         c.add_argument("--repair-to-follow", action="store_true")
+        c.add_argument("--count-shown", action="store_true",
+                       help="line 350: a count has been shown to a person, so a fault is a deviation, reported")
+        if name == "first":
+            c.add_argument("--futility-sealed", default=None,
+                           help="line 293: the futility check's sealed record, named in every report")
     a = ap.parse_args(argv)
     if a.cmd not in ("first", "futility"):
         ap.print_help()
@@ -2333,17 +2447,21 @@ def main(argv=None):
     try:
         res = analyse(a.record, a.out, a.counter_a, a.counter_b, a.interpreter, a.interpreter_sha256, a.work,
                       a.counter_a_sha256, a.counter_b_sha256, a.value_sha256, a.made_up,
-                      repair_to_follow=a.repair_to_follow, futility_only=(a.cmd == "futility"))
+                      repair_to_follow=a.repair_to_follow, count_shown=a.count_shown,
+                      futility_only=(a.cmd == "futility"),
+                      futility_sealed=getattr(a, "futility_sealed", None))
     except AnalysisRefusal as e:
         sys.stderr.write("refused: %s\n" % e)
         return 3
+    if res.get("held"):
+        # Line 350: the run's checks hold; no count is formed, and neither the futility record nor the mark is made
+        # before the repair (this also covers the futility command, which formerly read a key a held result lacks).
+        sys.stdout.write("%s %s: the analysis holds (line 350)\n" % (ANALYSIS_NAME, ANALYSIS_VERSION))
+        return 0
     if a.cmd == "futility":
         # Line 293: "The run prints only whether the second run proceeds and the SHA-256 of the sealed record."
         sys.stdout.write("proceeds: %s\nsealed record SHA-256: %s\n"
                          % ("yes" if res["proceeds"] else "no", res["sha256"]))
-        return 0
-    if res.get("held"):
-        sys.stdout.write("%s %s: the analysis holds (line 350)\n" % (ANALYSIS_NAME, ANALYSIS_VERSION))
         return 0
     sys.stdout.write("%s %s: P15 %s; Law IV %s\n" % (ANALYSIS_NAME, ANALYSIS_VERSION, res["mark"]["mark"],
                                                     res["Law IV"]))

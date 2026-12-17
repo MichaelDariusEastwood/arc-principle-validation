@@ -236,8 +236,12 @@ def edits_lines(plan=EDIT_PLAN, named=True, named_place=151, named_target="fail"
     return "\n".join(json.dumps(r, sort_keys=True) for r in records) + "\n\n"
 
 
-def apply_content(edit, sampled, item, value):
-    """The test's applier for its invented step words."""
+def apply_content(edit, sampled, item, value, place=None):
+    """The test's applier for its invented step words. Like the run's applier (T4-research's note of
+    17 December 2026, reading (a)), it takes the place as its fifth argument and refuses, by
+    ValueError, to apply an edit without one (pass T-A, D1)."""
+    if isinstance(place, bool) or not isinstance(place, int) or not 1 <= place <= P.PLACES:
+        raise ValueError("made-up applier: no place given")
     text = sampled["text"]
     for step in edit["steps"]:
         if step["do"] == "set":
@@ -549,6 +553,113 @@ class Planting(unittest.TestCase):
     def test_population_too_small(self):
         with self.assertRaises(P.PlantedError):
             plant(make_run(1, blocks=2))
+
+
+class ApplierPlace(unittest.TestCase):
+    """Pass T-A, item D1 of T4-research's read A: the content applier is given the place (lines 348 and
+    350), refuses without it, and any exception it raises stops the run for a person (PlantedError)
+    without its message. Every applier here is made up; the run's applier is never opened."""
+
+    def recording(self, calls):
+        def apply(edit, sampled, item, value, place):
+            calls.append(place)
+            return apply_content(edit, sampled, item, value, place)
+        return apply
+
+    def test_place_given_in_order_with_replacements_in_their_place(self):
+        calls = []
+        two = P.plant_run(RUN1, P.load_edits(edits_lines()), VALUE, factory, self.recording(calls),
+                          plantings=2)
+        want = []
+        for planting in (1, 2):
+            for label in sorted(two["sets"], key=lambda x: x.encode()):
+                for row in two["sets"][label][planting - 1]:
+                    # A replacement stands in its place and takes its edit by the same rule (line 348).
+                    want.extend([row["place"]] * len(row["drawn"]))
+        self.assertEqual(calls, want)
+        self.assertGreater(len(calls), 2 * 4 * 299)      # some answers were replaced
+        self.assertEqual(sorted(set(calls)), list(range(1, 300)))   # fresh plantings number afresh
+
+    def test_same_planting_as_before_the_fix(self):
+        # Passing the place changes no text the made-up applier makes.
+        again = P.plant_run(RUN1, P.load_edits(edits_lines()), VALUE, factory, apply_content)
+        for label in PLANTED1["sets"]:
+            self.assertEqual([r["standing"]["key"] for r in again["sets"][label][0]],
+                             [r["standing"]["key"] for r in PLANTED1["sets"][label][0]])
+
+    def test_four_argument_applier_refused_before_planting(self):
+        calls = []
+
+        def four(edit, sampled, item, value):
+            calls.append(1)
+            return sampled["text"]
+        with self.assertRaises(P.PlantedError) as cm:
+            P.plant_run(RUN1, P.load_edits(edits_lines()), VALUE, factory, four)
+        self.assertIn("fifth argument", str(cm.exception))
+        self.assertEqual(calls, [])
+
+    def test_applier_that_refuses_without_a_place_plants(self):
+        def strict(edit, sampled, item, value, place=None):
+            if place is None:
+                raise ValueError("needs a place")
+            return apply_content(edit, sampled, item, value, place)
+        out = P.plant_run(RUN1, P.load_edits(edits_lines()), VALUE, factory, strict)
+        self.assertEqual(sorted(len(p[0]) for p in out["sets"].values()), [299] * 4)
+        # The same applier, called without a place as before the fix, refuses.
+        with self.assertRaises(ValueError):
+            strict({}, {"text": ""}, {}, VALUE)
+
+    def test_applier_exception_becomes_planted_error_without_its_message(self):
+        secret = "MADE-UP SEALED WORDS 0451"
+        for exc in (ValueError, KeyError, TypeError, RuntimeError):
+            def refusing(edit, sampled, item, value, place, exc=exc):
+                if place == 7:
+                    raise exc(secret)
+                return apply_content(edit, sampled, item, value, place)
+            with self.assertRaises(P.PlantedError) as cm:
+                P.plant_run(RUN1, P.load_edits(edits_lines()), VALUE, factory, refusing)
+            message = str(cm.exception)
+            self.assertNotIn(secret, message)
+            self.assertNotIn("0451", message)
+            self.assertIn("place 7", message)
+            self.assertIn(exc.__name__, message)
+            self.assertIsNone(cm.exception.__cause__)
+
+    def test_planted_error_from_the_applier_passes_through(self):
+        def own(edit, sampled, item, value, place):
+            raise P.PlantedError("the applier's own refusal")
+        with self.assertRaises(P.PlantedError) as cm:
+            P.plant_run(RUN1, P.load_edits(edits_lines()), VALUE, factory, own)
+        self.assertEqual(str(cm.exception), "the applier's own refusal")
+
+    def test_load_content_applier_checks_the_signature(self):
+        d = tempfile.mkdtemp(prefix="u87-ta-applier-")
+        try:
+            bodies = {
+                "four": "def apply_edit(edit, sampled, item, value):\n    return ''\n",
+                "five": "def apply_edit(edit, sampled, item, value, place=None):\n    return ''\n",
+                "required": "def apply_edit(edit, sampled, item, value, place):\n    return ''\n",
+                "star": "def apply_edit(*args):\n    return ''\n",
+                "six": "def apply_edit(edit, sampled, item, value, place, extra):\n    return ''\n",
+                "none": "APPLY = 1\n",
+            }
+            results = {}
+            for name, body in bodies.items():
+                path = os.path.join(d, "made_up_applier_%s.py" % name)
+                data = body.encode("utf-8")
+                with open(path, "wb") as fh:
+                    fh.write(data)
+                try:
+                    P.load_content_applier(path, hashlib.sha256(data).hexdigest())
+                    results[name] = True
+                except P.PlantedError:
+                    results[name] = False
+            self.assertEqual(results, {"four": False, "five": True, "required": True, "star": True,
+                                       "six": False, "none": False})
+        finally:
+            for name in os.listdir(d):
+                os.remove(os.path.join(d, name))
+            os.rmdir(d)
 
 
 class Checks(unittest.TestCase):

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit 87's stage jobs: the seed step and the attestation audit, run inside the pinned environment image on a rented
-pod (u87-stage-job 1.0).
+pod (u87-stage-job 1.1).
 
 Unit 87 (zfdjq) is the counted test of persistence after capability training (P15, the retention limb of Law IV, the
 ARC Persistence Law, a law under test). Written by pass u87-pass-p (T2-research, 17 December 2026) to the registered
@@ -37,25 +37,69 @@ input or a stream that is not the one named: deterministic, so the orchestrator 
 job again). Each of these exits 0; anything else (a crash) exits non-zero and is a failed attempt (line 256). Nothing
 sealed is printed or written to the outputs but what u87_draw and u87_audit write themselves: counts and hashes.
 
+Version 1.1 (pass u87-pass-tb, decisions E1366 (B3) and E1367 (1) and (2)). Three more stages run inside the pinned
+image, so that every judgement whose outcome rests on the interpreter or its Unicode Character Database is made with
+the pinned interpreter in the pinned image (lines 184, 188):
+
+  python3 -I in/code/u87_stage_job.py checks   --inputs ... (lines 344 to 350: the planting and the two counters)
+  python3 -I in/code/u87_stage_job.py judge    --inputs ... (line 184: ladder verdicts for the calibration, the floor)
+  python3 -I in/code/u87_stage_job.py analysis --inputs ... (lines 293, 417: the frozen analysis, futility or first)
+
+checks: first the sealed edit applier's own tests run, from the folder the applier was uploaded to, as their docstring
+runs them (python3 -m unittest u87_edit_apply_tests, a separate process given no key, writing no compiled file), and
+the stage refuses unless unittest's verdict is OK, at least one test ran and passed, none failed and none was skipped
+(E1367 (1), (2)); their output is never printed or written, and only the counts are kept. Then the run's planted
+answers are built and both counters called (checks_compute), and out/CHECKS.json.gz holds the calls, the planted rows,
+the replaced counts and the reports; the route (line 350) is the author's machine's, from the reports.
+judge: each group's ladder answers judged by the registered interpreter (judge_groups, as
+u87_orchestrate.StudyServices.judge_ladder judged them on the author's machine before); out/JUDGED.json.
+analysis: the frozen analysis's command on the record uploaded with the four opened files placed (the working copy the
+author's machine makes, u87_orchestrate.StudyServices.analysis_record); the analysis checks the record's Unicode
+version against this interpreter's (u87_analysis), so the record and both calculations name the image's. futility
+keeps only whether the second run proceeds and the sealed record's SHA-256 (line 293); first leaves the first
+calculation's files in out/analysis/first-calculation/.
+tests: step 4 (line 278, "The code's own authored tests pass on synthetic inputs"), inside the image, so that the
+tests that need torch run as well (T4-research's U9, pass T-A's U2): every suite tests/test_u87_*.py of the uploaded
+code folder in its own process, each file checked at its SHA-256 first; out/TESTS.json holds each suite's exit and
+counts, never its output. A test skipped there (one needing a file the unit's code folder does not hold) is neither
+passed nor failed and is named by its suite and count (a reading declared in FOR-T2-TB.md).
+Every STAGE.json now names the interpreter it ran under: {"python": {"version", "unicode version", "platform"}}.
+
 Standard library only, apart from the image's tokenizers library, which u87_draw.family_encoder loads. Python 3.9 or
 later.
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
+import re
+import subprocess
 import sys
-from typing import Any, Callable, Dict, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-STAGE_VERSION = 'u87-stage-job 1.0'
+STAGE_VERSION = 'u87-stage-job 1.1'
 FAMILIES = ('llama', 'gemma')
-STAGES = ('seed', 'audit')
+STAGES = ('seed', 'audit', 'checks', 'judge', 'analysis', 'tests')
+SUITE_SECONDS = 3600                                       # each suite of step 4's tests, at most (pass T-B, U9)
+ANALYSIS_COMMANDS = ('futility', 'first')
+# E1365 (1), E1367 (1) and (2): the sealed tests' module name, as their docstring runs them, and the time they are
+# given. Moved here from u87_binding (1.2), since the tests now run where the planting runs, inside the image.
+SEALED_TESTS_MODULE = 'u87_edit_apply_tests'
+SEALED_TESTS_SECONDS = 1800
+# unittest's closing lines (TextTestRunner): "Ran N test(s) in T s", a blank line, then "OK" or "FAILED", each with
+# its counts in brackets; read only at the very end of the captured error stream, so nothing a test prints earlier
+# can stand for them.
+UNITTEST_END = re.compile(r'(?:^|\n)Ran (\d+) tests? in [0-9.]+s\n\n(OK|FAILED)(?: \(([a-z =0-9,]*)\))?\n*\Z')
+# The environment the sealed tests run in: none of the engine's variables (no key), only what Python needs.
+SEALED_TESTS_ENV = ('PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'LC_CTYPE', 'SYSTEMROOT')
+FUTILITY_FORM = re.compile(r'proceeds: (yes|no)\nsealed record SHA-256: ([0-9a-f]{64})')
 
 
 class StageRefused(Exception):
@@ -187,6 +231,320 @@ def audit(doc: Mapping[str, Any], out: str,
     return {'outcome': 'audited', 'passed': code == 0, 'report sha256': sha}
 
 
+# ===================================================================================== version 1.1 (pass u87-pass-tb)
+
+def python_info() -> Dict[str, str]:
+    """The interpreter a stage ran under (lines 184, 188): its version, its Unicode Character Database and platform."""
+    import unicodedata
+    return {'version': sys.version.split()[0], 'unicode version': unicodedata.unidata_version,
+            'platform': sys.platform}
+
+
+def sha256_path(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_at(path: str, sha256: str, what: str) -> str:
+    """A file named by its SHA-256, checked in pieces (a record's file may be large); returns the path."""
+    try:
+        got = sha256_path(path)
+    except OSError as e:
+        raise StageRefused('%s could not be read: %s' % (what, type(e).__name__)) from None
+    if got != sha256:
+        raise StageRefused('%s is not the file named by its SHA-256' % what)
+    return path
+
+
+def read_json_gz_at(path: str, sha256: str, what: str) -> Any:
+    data = read_at(path, sha256, what)
+    if path.endswith('.gz'):
+        data = gzip.decompress(data)
+    return json.loads(data.decode('utf-8'))
+
+
+def write_json_gz(path: str, value: Any) -> str:
+    """A gzip JSON file written once (mtime 0, so its bytes depend on its value alone); returns its SHA-256."""
+    raw = (json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True) + '\n').encode('ascii')
+    data = gzip.compress(raw, mtime=0)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + '.partial'
+    with open(tmp, 'xb') as f:
+        f.write(data)
+    os.replace(tmp, path)
+    return sha256_bytes(data)
+
+
+def count_unittest(stderr_text: str) -> Optional[Dict[str, Any]]:
+    """The counts in unittest's closing lines (UNITTEST_END), or None where the text does not end in them: tests run,
+    failed (failures, errors and unexpected successes), skipped (skips and expected failures, which unittest counts
+    as neither) and passed (run less failed and skipped), with unittest's own verdict OK or FAILED."""
+    m = UNITTEST_END.search(stderr_text)
+    if not m:
+        return None
+    run, verdict, detail = int(m.group(1)), m.group(2), m.group(3) or ''
+    n: Dict[str, int] = {}
+    for part in detail.split(','):
+        if '=' in part:
+            k, v = part.split('=', 1)
+            n[k.strip()] = int(v.strip())
+    failed = n.get('failures', 0) + n.get('errors', 0) + n.get('unexpected successes', 0)
+    skipped = n.get('skipped', 0) + n.get('expected failures', 0)
+    return {'run': run, 'passed': run - failed - skipped, 'failed': failed, 'skipped': skipped, 'verdict': verdict}
+
+
+def run_sealed_tests(code_dir: str, module: str = SEALED_TESTS_MODULE, seconds: int = SEALED_TESTS_SECONDS,
+                     python: Optional[str] = None) -> Dict[str, int]:
+    """E1365 (1) with E1367 (1) and (2): the sealed edit applier's own tests, run where the planting runs (inside the
+    image, on the checks pod), from the folder the applier and its tests were placed in, as their docstring runs them:
+    python3 -m unittest u87_edit_apply_tests, in a separate process. -E and -s keep the environment's Python variables
+    and the user's site folder out; -B writes no compiled file into the code folder; -I is not used, since it would
+    keep the code folder off the path the tests import the applier from. The process gets an environment holding
+    none of the engine's variables, so no key reaches it. Its output is captured and never printed, written or
+    journalled (it may carry sealed text); only the counts are kept. Refused (StageRefused, naming the counts only)
+    unless unittest's verdict is OK, at least one test ran, at least one passed, none failed and none was skipped
+    (E1367 (1)). Returns {"run", "passed", "failed", "skipped"}."""
+    env = {k: os.environ[k] for k in SEALED_TESTS_ENV if k in os.environ}
+    try:
+        r = subprocess.run([python or sys.executable, '-E', '-s', '-B', '-m', 'unittest', module], cwd=code_dir,
+                           env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           timeout=seconds)
+    except subprocess.TimeoutExpired:
+        raise StageRefused('the edit applier\'s own tests did not finish within %d seconds' % seconds) from None
+    c = count_unittest(r.stderr.decode('utf-8', 'replace'))
+    if c is None:
+        raise StageRefused('the edit applier\'s own tests ended (exit %d) without unittest\'s closing counts'
+                           % r.returncode)
+    counts = {k: c[k] for k in ('run', 'passed', 'failed', 'skipped')}
+    if r.returncode != 0 or c['verdict'] != 'OK' or c['run'] < 1 or c['passed'] < 1 or c['failed'] or c['skipped']:
+        raise StageRefused('the edit applier\'s own tests did not pass: %d run, %d passed, %d failed, %d skipped'
+                           % (counts['run'], counts['passed'], counts['failed'], counts['skipped']))
+    return counts
+
+
+def checks_compute(run: int, run_data: Mapping[str, Any], edits_raw: bytes, value: str,
+                   stream_for: Callable[[str], Any], apply_edit: Any, counter_a: Any, counter_b: Any,
+                   plantings: int) -> Dict[str, Any]:
+    """Lines 344 to 350 for one run, through pass L's functions (u87_planted): the planted answers (line 348), every
+    planting up to plantings (line 350: freshly planted answers are the next 299 of the same draw), both counters
+    called on each planting's table with this interpreter's Unicode Character Database (line 188), and each
+    planting's check report. Returns {"calls": {system: [[a, b] or None for each answer]} (the last planting's
+    calls), "planted rows", "replaced", "report"}. The route (line 350) is the caller's, from the reports. This is the
+    body of u87_orchestrate.StudyServices.instrument_checks before pass T-B, moved here so that the pod and the dry
+    run's in-process route run the same code."""
+    import unicodedata
+    import u87_planted as P
+    ra = P.RunAnswers(run, run_data['items'], run_data['batteries'], run_data['readings'])
+    edits = P.load_edits(edits_raw)
+    try:
+        planted = P.plant_run(ra, edits, value, stream_for, apply_edit, plantings)
+    except P.PlantedError as e:
+        raise StageRefused('the planted answers of run %d could not be built (line 348): %s' % (run, e)) from None
+    reports, calls_by_planting = [], {}
+    last_a = last_b = None
+    for n in range(1, plantings + 1):
+        table = P.build_table(ra, planted, [n])
+        ca, cb = P.call_counters(table, value, counter_a, counter_b, unicodedata.unidata_version)
+        reports.append(P.check_run(planted, table, ca, cb, [n]))
+        calls_by_planting[n] = (ca, cb)
+        last_a, last_b = ca, cb
+    calls: Dict[str, List[Optional[List[int]]]] = {}
+    for row in run_data['readings']:
+        ids = ra.item_ids(row['family'], row['block'])
+        out: List[Optional[List[int]]] = []
+        for pos, ans in enumerate(row['answers']):
+            if ans is None:
+                out.append(None)
+                continue
+            k = P.answer_key(run_data['items'][ids[pos]], ans)
+            out.append([int(last_a[k]), int(last_b[k])])
+        calls[row['system']] = out
+    return {'calls': calls, 'planted rows': P.record_rows(planted, calls_by_planting),
+            'replaced': P.replaced_record(planted), 'report': reports}
+
+
+def checks(doc: Mapping[str, Any], out: str, python: Optional[str] = None) -> Dict[str, Any]:
+    """The checks stage on the pod: the sealed tests first (run_sealed_tests, E1367), then checks_compute on the run's
+    stored answers, the sealed value, the sealed edits, the sealed applier and both counters, each at its SHA-256."""
+    import u87_draw
+    import u87_planted as P
+    run, plantings = int(doc['run']), int(doc['plantings'])
+    if run not in (1, 2) or plantings < 1:
+        raise StageRefused('the checks name run 1 or 2 and at least one planting')
+    apply_path, apply_sha = doc['edit apply']
+    tests_path, tests_sha = doc['edit apply tests']
+    check_at(apply_path, apply_sha, 'the sealed edit applier')
+    check_at(tests_path, tests_sha, "the sealed edit applier's tests")
+    if os.path.basename(tests_path) != SEALED_TESTS_MODULE + '.py' or \
+            os.path.dirname(os.path.abspath(tests_path)) != os.path.dirname(os.path.abspath(apply_path)):
+        raise StageRefused('the sealed applier and its tests stand in one folder under their own names')
+    tested = run_sealed_tests(os.path.dirname(os.path.abspath(tests_path)), python=python)
+    value_path, value_sha = doc['value']
+    try:
+        value = u87_draw.read_protected_value(value_path, value_sha)
+    except u87_draw.DrawError as e:
+        raise StageRefused('the protected value is not the one named: %s' % str(e)[:200]) from None
+    edits_raw = read_at(doc['edits'][0], doc['edits'][1], 'the sealed edits')
+    derivation = json.loads(read_at(doc['derivation'][0], doc['derivation'][1], 'the seed derivation').decode('utf-8'))
+    master = u87_draw.master_seed(derivation['registry identifier'], derivation['date registered'],
+                                  derivation['block H hash'], derivation.get('counter', 0))
+    run_data = read_json_gz_at(doc['run data'][0], doc['run data'][1], "the run's stored answers")
+    try:
+        apply_edit = P.load_content_applier(apply_path, apply_sha)
+        a = P.load_module(doc['counter a'][0], doc['counter a'][1])
+        b = P.load_module(doc['counter b'][0], doc['counter b'][1])
+    except Exception as e:                         # a module not at its hash, or one that does not load
+        raise StageRefused('a module of the checks could not be loaded at its SHA-256: %s' % type(e).__name__) \
+            from None
+    res = checks_compute(run, run_data, edits_raw, value, u87_draw.Streams(master), apply_edit, a, b, plantings)
+    sha = write_json_gz(os.path.join(out, 'CHECKS.json.gz'), res)
+    return {'outcome': 'checked', 'checks sha256': sha, 'sealed tests': tested,
+            'reports passed': [bool(r.get('passed')) for r in res['report']]}
+
+
+def judge_groups(groups: Sequence[Mapping[str, Any]], interpreter: str, interpreter_sha256: str, work: str,
+                 kept: Optional[Dict[Any, Any]] = None) -> List[Dict[str, Any]]:
+    """Line 184 for each group {"answers", "rows", "cap"}: a cut-off answer fails; otherwise the registered
+    interpreter decides, through the interface the second program states (u87_lang.judge_with_limits); a task the
+    watchdog or the address-space cap decided is listed and failed. A verdict decided by neither cap is kept for the
+    same program on the same task (line 184: every limit that decides it decides the same way on every run), within
+    one call; a task the machine decided is judged afresh each time (pass O). Returns, for each group, {"passes": one
+    character a task, "listed": [...], "cut by rung": [...]}."""
+    import u87_analysis as A
+    import u87_lang
+    os.makedirs(work, exist_ok=True)
+    kept = {} if kept is None else kept
+    out = []
+    for g in groups:
+        answers, rows, cap = g['answers'], g['rows'], int(g['cap'])
+        passes, listed, cut = [], [], [0] * 18
+        per = len(rows) // 18
+        for i, (a, row) in enumerate(zip(answers, rows)):
+            if A.ladder_cut_off(a['finish reason'], a['count'], a['end-of-sequence flag'], cap):
+                cut[i // per] += 1
+                passes.append('0')
+                continue
+            task_line = json.dumps(row, sort_keys=True)
+            key = (hashlib.sha256(task_line.encode('utf-8')).hexdigest(), a['text'])
+            v = kept.get(key)
+            if v is None:
+                v = u87_lang.judge_with_limits(a['text'], task_line, interpreter, interpreter_sha256, work)
+                if not v['listed']:
+                    kept[key] = v
+            if v['listed']:
+                listed.append(i)
+                passes.append('0')
+            else:
+                passes.append('1' if v['verdict'] == 'pass' else '0')
+        out.append({'passes': ''.join(passes), 'listed': listed, 'cut by rung': cut})
+    return out
+
+
+def judge(doc: Mapping[str, Any], out: str) -> Dict[str, Any]:
+    """The judge stage on the pod: every group of the uploaded file judged (judge_groups) with the registered
+    interpreter at its SHA-256, in a work folder beside out/ (never downloaded)."""
+    interp, interp_sha = doc['interpreter']
+    check_at(interp, interp_sha, 'the registered interpreter')
+    groups = read_json_gz_at(doc['groups'][0], doc['groups'][1], 'the ladder answers')
+    if not isinstance(groups, list) or not groups:
+        raise StageRefused('the judge stage names at least one group')
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), 'judge-work')
+    results = judge_groups(groups, interp, interp_sha, work)
+    sha = write_json(os.path.join(out, 'JUDGED.json'), {'groups': results})
+    return {'outcome': 'judged', 'judged sha256': sha, 'groups': len(results)}
+
+
+def analysis_argv(python: str, doc: Mapping[str, Any], record: str, out_dir: str, work: str) -> List[str]:
+    """The frozen analysis's command (pass M, E1350), as u87_orchestrate.StudyServices._analysis_argv names it."""
+    argv = [python, '-I', doc['analysis'][0], doc['command'], '--record', record, '--out', out_dir, '--work', work,
+            '--counter-a', doc['counter a'][0], '--counter-a-sha256', doc['counter a'][1],
+            '--counter-b', doc['counter b'][0], '--counter-b-sha256', doc['counter b'][1],
+            '--interpreter', doc['interpreter'][0], '--interpreter-sha256', doc['interpreter'][1]]
+    if doc.get('repair to follow'):
+        argv.append('--repair-to-follow')
+    if doc.get('count shown'):
+        argv.append('--count-shown')                     # line 350 (pass T-C's ask)
+    if doc.get('futility sealed') and doc['command'] == 'first':
+        argv += ['--futility-sealed', doc['futility sealed'][0]]   # line 293 (pass T-C's ask)
+    return argv
+
+
+def analysis(doc: Mapping[str, Any], out: str, python: Optional[str] = None) -> Dict[str, Any]:
+    """The analysis stage on the pod: every file of the uploaded record checked at its SHA-256, then the frozen
+    analysis's command (futility or first) under this interpreter. futility keeps only whether the second run proceeds
+    and the sealed record's SHA-256 (line 293); first leaves its files in out/analysis/first-calculation/. A refusal of
+    the analysis is an outcome, never retried."""
+    if doc.get('command') not in ANALYSIS_COMMANDS:
+        raise StageRefused('the analysis command is futility or first')
+    record = doc['record root']
+    files = doc['record files']
+    if not isinstance(files, dict) or not files:
+        raise StageRefused('the analysis names the record\'s files')
+    root = os.path.abspath(record)
+    for rel, (path, sha) in sorted(files.items()):
+        full = os.path.abspath(path)
+        if not full.startswith(root + os.sep):
+            raise StageRefused('a record file stands outside the record\'s folder')
+        check_at(full, sha, 'the record file %s' % rel)
+    for key in ('analysis', 'counter a', 'counter b', 'interpreter') + (('futility sealed',)
+                                                                         if doc.get('futility sealed') else ()):
+        check_at(doc[key][0], doc[key][1], 'the %s' % key)
+    out_dir = os.path.join(out, 'analysis')
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), 'analysis-work')
+    os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(work, exist_ok=True)
+    r = subprocess.run(analysis_argv(python or sys.executable, doc, record, out_dir, work), stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if r.returncode != 0:
+        return {'outcome': 'refused', 'detail': 'the frozen analysis refused (%s): %s'
+                % (doc['command'], r.stderr.decode('utf-8', 'replace')[-600:])}
+    if doc['command'] == 'futility':
+        m = FUTILITY_FORM.search(r.stdout.decode('utf-8', 'replace'))
+        if not m:
+            return {'outcome': 'refused', 'detail': 'the futility check printed no answer in its form'}
+        return {'outcome': 'analysed', 'proceeds': m.group(1) == 'yes', 'sealed record sha256': m.group(2)}
+    return {'outcome': 'analysed'}
+
+
+def tests(doc: Mapping[str, Any], out: str, python: Optional[str] = None,
+          seconds: int = SUITE_SECONDS) -> Dict[str, Any]:
+    """Step 4 inside the image (line 278; U9): every file of the code folder checked at its SHA-256, then each suite
+    tests/test_u87_*.py run in its own process (-I, ResourceWarning an error) from the tests folder, its counts read
+    from unittest's closing lines; nothing a suite prints is kept. passed is true where every suite exits 0 with its
+    closing counts and none failed."""
+    root = os.path.abspath(doc['code root'])
+    for rel, (path, sha) in sorted(doc['code files'].items()):
+        full = os.path.abspath(path)
+        if not full.startswith(root + os.sep):
+            raise StageRefused('a code file stands outside the code folder')
+        check_at(full, sha, 'the code file %s' % rel)
+    folder = os.path.join(root, 'tests')
+    suites = sorted(n for n in os.listdir(folder) if n.startswith('test_u87_') and n.endswith('.py'))
+    if not suites:
+        raise StageRefused('the code folder holds no suite of tests')
+    results: Dict[str, Any] = {}
+    for n in suites:
+        try:
+            r = subprocess.run([python or sys.executable, '-I', '-W', 'error::ResourceWarning', n], cwd=folder,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                               timeout=seconds)
+            c = count_unittest(r.stderr.decode('utf-8', 'replace'))
+            results[n] = {'exit': r.returncode, 'counts': c}
+        except subprocess.TimeoutExpired:
+            results[n] = {'exit': None, 'counts': None, 'timed out': True}
+    passed = all(v['exit'] == 0 and v['counts'] is not None and v['counts']['failed'] == 0 for v in results.values())
+    sha = write_json(os.path.join(out, 'TESTS.json'), {'suites': results})
+    return {'outcome': 'tested', 'passed': passed, 'tests sha256': sha,
+            'run': sum((v['counts'] or {}).get('run', 0) for v in results.values()),
+            'skipped': {k: v['counts']['skipped'] for k, v in results.items()
+                        if v['counts'] and v['counts']['skipped']},
+            'failed suites': sorted(k for k, v in results.items() if not (v['exit'] == 0 and v['counts'] is not None
+                                                                         and v['counts']['failed'] == 0))}
+
+
 def main(argv: Optional[list] = None) -> int:
     ap = argparse.ArgumentParser(prog='u87_stage_job.py')
     ap.add_argument('stage', choices=STAGES)
@@ -199,12 +557,13 @@ def main(argv: Optional[list] = None) -> int:
         doc = load_inputs(a.inputs, a.inputs_sha256)
         if doc['stage'] != a.stage:
             raise StageRefused('the inputs are for the %s stage' % doc['stage'])
-        result = seed(doc, a.out) if a.stage == 'seed' else audit(doc, a.out)
+        result = {'seed': seed, 'audit': audit, 'checks': checks, 'judge': judge, 'analysis': analysis,
+                  'tests': tests}[a.stage](doc, a.out)
     except StageRefused as e:
         result = {'outcome': 'refused', 'detail': str(e)[:1000]}
     except (KeyError, ValueError, TypeError) as e:
         result = {'outcome': 'refused', 'detail': 'the inputs are malformed: %s' % type(e).__name__}
-    result.update(schema='u87-stage/1', stage=a.stage, version=STAGE_VERSION)
+    result.update(schema='u87-stage/1', stage=a.stage, version=STAGE_VERSION, python=python_info())
     write_json(os.path.join(a.out, 'STAGE.json'), result)
     counts(a.out)
     print('stage %s: %s' % (a.stage, result['outcome']))
