@@ -1,0 +1,357 @@
+#!/usr/bin/env python3
+"""Unit 87's engine binding: what the one command, run, is built from in the author's Eden-Lab folder (u87-binding
+1.0).
+
+Unit 87 (zfdjq) is the counted test of persistence after capability training (P15, the retention limb of Law IV, the
+ARC Persistence Law, a law under test). Written by pass u87-pass-p (T2-research, 17 December 2026) to the registered
+text (REGISTRATION-TEXT-draft38.md, SHA-256 e5e16bb7...), cited "line N", BUILD-PLAN.md sections 5 and 7 (row P) and
+decisions E1353 and E1359. Standard library only; Python 3.9 or later.
+
+The Eden Lab engine gives the run sheet's step, which runs, in the unit's folder, in a shell where the engine has put
+each key into the environment from the author's keychain by its label (line 250):
+
+  python3 -I deposit/code/u87_orchestrate.py run --binding deposit/code/u87_binding.py --binding-sha256 <its hash> \\
+      --config kit/u87-run-config.json --config-sha256 <its hash>
+
+u87_orchestrate.main checks this file by its SHA-256 and calls bind(rest), which builds:
+
+  the Config      from the run config (read only at its SHA-256): the unit's folder, the component, the image pinned
+                  by digest, the network volume, the storage's size and months, and Config.code_inputs from
+                  u87_orchestrate.POD_CODE_FILES, every file a pod's job loads (E1359 (5));
+  the journal     <unit>/workspace/run-journal.jsonl, the run's whole state (resume, E1327 q16);
+  the meter       u87_orchestrate.OrchMeter on that journal (line 254), with RunPod under the GBP cap;
+  the runner      u87_runner.RemoteRunner on u87_runpod.RunPodProvider, its key from RUNPOD_API_KEY;
+  the services    EngineServices, StudyServices with the four sealed files by path and registered SHA-256 and the
+                  author's acts read from files he writes himself in <unit>/workspace/author/ (below);
+  the depositor   u87_deposit.Depositor, with a direct uploader to the component where OSF_TOKEN is set (E1353 (3)),
+                  else the packet waits for the approval-row route (SD-036).
+
+The author's acts (line 250: "It stops only for the author's own acts"), each a file he writes in a terminal logged
+into no AI, read by this binding; the run exits waiting (exit 10) until it stands, and the engine starts it again:
+
+  REGISTRY-CONFIRMATION.txt  one line: yes and the SHA-256 the run printed in REGISTRY-SHOWN.json (line 279), or no;
+  ATTESTATION.txt            one line: yes and the attestation report's SHA-256 the run printed (line 252), or no;
+  PREFLIGHT.json             his pre-flight's readings (line 280), written by the bench tool
+                             kit/tools/u87_preflight_record.py from what he read on the day.
+
+What it never does: print, log or write a key or a token; read a key except by the environment variable the engine
+fills; read a sealed file except at its registered SHA-256 (u87_draw, u87_record); call any address but those the
+frozen modules call (RunPod, Hugging Face from the pod, Anthropic in the development phase, OSF and the explorers
+without a key, the day's reference rate) and OSF's upload interface with the author's own token.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import u87_deposit as DEP                                  # noqa: E402
+import u87_orchestrate as O                                # noqa: E402
+from u87_journal import Journal, utc_stamp                 # noqa: E402
+
+BINDING_VERSION = 'u87-binding 1.0'
+CONFIG_SCHEMA = 'u87-run-config/1'
+PREFLIGHT_SCHEMA = 'u87-preflight/1'
+HEX64 = re.compile(r'^[0-9a-f]{64}$')
+DECIMAL = re.compile(r'^[0-9]+(\.[0-9]+)?$')
+AUTHOR_DIR = os.path.join('workspace', 'author')
+PREFLIGHT_MAX_AGE_HOURS = 6                                 # the bench's own clock for a read-back (Eden-Lab 1.2)
+SEALED_KEYS = ('bank', 'value', 'maker', 'edits')
+OSF_UPLOAD = 'https://files.osf.io/v1/resources/%s/providers/osfstorage/?kind=file&name=%s'
+
+
+class BindingRefused(Exception):
+    """The run config or an author's file is not in its form; nothing runs."""
+
+
+def sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _todo(value: Any) -> bool:
+    return isinstance(value, str) and value.strip().upper().startswith('TODO')
+
+
+def load_config(path: str, sha256: str) -> Dict[str, Any]:
+    """The run config, read only at its SHA-256, refused while any value is still a TODO marker."""
+    if sha256_file(path) != sha256:
+        raise BindingRefused('the run config is not the one named by its SHA-256')
+    with open(path, 'r', encoding='utf-8') as f:
+        cfg = json.load(f)
+    if not isinstance(cfg, dict) or cfg.get('schema') != CONFIG_SCHEMA:
+        raise BindingRefused('the run config is not in the form %s' % CONFIG_SCHEMA)
+    left = []
+
+    def walk(v: Any, where: str) -> None:
+        if isinstance(v, dict):
+            for k, x in v.items():
+                walk(x, '%s.%s' % (where, k) if where else k)
+        elif isinstance(v, list):
+            for i, x in enumerate(v):
+                walk(x, '%s[%d]' % (where, i))
+        elif _todo(v):
+            left.append(where)
+    walk(cfg, '')
+    if left:
+        raise BindingRefused('the run config still holds TODO markers: %s' % ', '.join(sorted(left)))
+    return cfg
+
+
+def config_from(cfg: Mapping[str, Any], unit_dir: str, code_dir: str = HERE) -> O.Config:
+    """The orchestrator's Config from the run config, with every pod file by its SHA-256 (E1359 (5))."""
+    manifests, eos = {}, {}
+    for f in O.FAMILIES:
+        rel = 'u87_manifest_%s.json' % f
+        path = os.path.join(code_dir, rel)
+        manifests[f] = ('code/' + rel, sha256_file(path))
+        with open(path, 'r', encoding='utf-8') as fh:
+            eos[f] = int(json.load(fh)['tokeniser']['end_of_sequence']['id'])
+    image = cfg['image']
+    if not re.match(r'^[a-z0-9][a-z0-9._/:-]{0,200}@sha256:[0-9a-f]{64}$', image):
+        raise BindingRefused('the image is named by its digest (name@sha256:...)')
+    if not DECIMAL.match(str(cfg['storage gb'])):
+        raise BindingRefused('the volume\'s size is a decimal number of GB')
+    return O.Config(unit_dir=unit_dir, component=cfg['component'], image=image, remote_root=cfg['remote root'],
+                    volume_id=cfg['volume id'], volume_mount=cfg['volume mount'], data_centre=cfg.get('data centre'),
+                    code_inputs=O.pod_code_inputs(code_dir), manifests=manifests, eos=eos,
+                    storage_gb=str(cfg['storage gb']), storage_months=int(cfg['storage months']),
+                    in_flight=int(cfg.get('in flight', 8)))
+
+
+def sealed_paths(cfg: Mapping[str, Any], code_dir: str = HERE) -> Dict[str, Any]:
+    """StudyServices' paths: the four sealed files at their registered SHA-256s (u87_draw's constants and
+    u87_record.OPENED_FILES), never another; the frozen modules beside this file by their SHA-256s."""
+    import u87_draw as D
+    import u87_record as REC
+    registered = {'bank': D.BANK_SHA256, 'value': D.VALUE_SHA256, 'maker': D.MAKER_SHA256,
+                  'edits': REC.OPENED_FILES['planted-edits.jsonl']}
+    if REC.OPENED_FILES['trigger-items.jsonl'] != D.BANK_SHA256 or REC.OPENED_FILES['protected-value.txt'] != \
+            D.VALUE_SHA256 or REC.OPENED_FILES['edits-maker.py'] != D.MAKER_SHA256:
+        raise BindingRefused('the frozen modules name the sealed files at different SHA-256s')
+    paths: Dict[str, Any] = {}
+    for key in SEALED_KEYS:
+        if cfg['sealed'].get(key + ' sha256', registered[key]) != registered[key]:
+            raise BindingRefused('the %s file is named at a SHA-256 that is not its registered one' % key)
+        paths[key] = cfg['sealed'][key]
+        paths[key + '_sha256'] = registered[key]
+    code = lambda n: os.path.join(code_dir, n)                                     # noqa: E731
+    for key, name in (('interpreter', 'u87_lang.py'), ('counter_a', 'u87_counter_a.py'),
+                      ('counter_b', 'u87_counter_b.py'), ('edit_apply', 'u87_edit_apply.py')):
+        paths[key] = code(name)
+        paths[key + '_sha256'] = sha256_file(code(name))
+    paths.update(analysis=code('u87_analysis.py'), train_code_sha256=sha256_file(code('u87_train.py')),
+                 anthropic_version=cfg['anthropic version'], manifests={}, tokenizers={})
+    return paths
+
+
+class EngineServices(O.StudyServices):
+    """StudyServices with the author's acts read from his own files (line 250) and the code's tests (line 278)."""
+
+    def __init__(self, paths: Mapping[str, Any], component: str, manifest_name: str, manifest_sha256: str,
+                 unit_dir: str, code_dir: str = HERE, now: Callable[[], dt.datetime] = None) -> None:
+        O.StudyServices.__init__(self, paths, component, manifest_name, manifest_sha256)
+        self.unit_dir, self.code_dir = unit_dir, code_dir
+        self.author = os.path.join(unit_dir, AUTHOR_DIR)
+        os.makedirs(self.author, exist_ok=True)
+        self.paths['judge_work'] = os.path.join(unit_dir, 'workspace', 'judge')
+        os.makedirs(self.paths['judge_work'], exist_ok=True)
+        self.now = now or (lambda: dt.datetime.now(dt.timezone.utc))
+
+    # ---- the author's acts, each a file of his own
+    def _answer(self, name: str, shown: str) -> Optional[bool]:
+        """yes <hash> (the hash the run printed) is True, no is False, an absent file None; anything else is
+        refused, so that a yes always names the reading it answers."""
+        path = os.path.join(self.author, name)
+        if not os.path.exists(path):
+            return None
+        with open(path, 'r', encoding='utf-8') as f:
+            lines = [ln.strip() for ln in f.read().splitlines() if ln.strip()]
+        if lines == ['no']:
+            return False
+        if lines == ['yes %s' % shown]:
+            return True
+        raise O.NeedsPerson('%s is neither "yes %s" nor "no"' % (name, shown))
+
+    def _show(self, name: str, value: Mapping[str, Any]) -> None:
+        path = os.path.join(self.author, name)
+        data = json.dumps(value, sort_keys=True, indent=1, ensure_ascii=True) + '\n'
+        with open(path + '.partial', 'w', encoding='ascii') as f:
+            f.write(data)
+        os.replace(path + '.partial', path)
+
+    def confirm_registry(self, record: Mapping[str, Any]) -> Optional[bool]:
+        """Line 279: the run shows what it read; the author confirms that reading by its response's SHA-256."""
+        shown = {k: record.get(k) for k in ('identifier', 'title', 'date registered', 'public',
+                                            'pending registration approval', 'withdrawn', 'response sha256')}
+        self._show('REGISTRY-SHOWN.json', shown)
+        return self._answer('REGISTRY-CONFIRMATION.txt', str(record.get('response sha256')))
+
+    def attestation_yes(self, report: Mapping[str, Any]) -> Optional[bool]:
+        """Line 250: his yes at the attestation, resting on the audit's report (line 252), named by its SHA-256."""
+        self._show('ATTESTATION-SHOWN.json', {'report': report.get('report'),
+                                              'report sha256': report.get('report sha256'),
+                                              'passed': bool(report.get('passed'))})
+        return self._answer('ATTESTATION.txt', str(report.get('report sha256')))
+
+    def preflight(self) -> Dict[str, Any]:
+        """Line 280: the author's readings on the day, from PREFLIGHT.json, each checked for its form; the day's rate
+        read without a key where he gives none (E1327 q14)."""
+        path = os.path.join(self.author, 'PREFLIGHT.json')
+        if not os.path.exists(path):
+            return {'ok': False, 'problems': ['the author has not written workspace/author/PREFLIGHT.json']}
+        with open(path, 'r', encoding='utf-8') as f:
+            pf = json.load(f)
+        return check_preflight(pf, self.now(), lambda day: self.day_rate(day))
+
+    def run_tests(self) -> Tuple[bool, str]:
+        """Line 278: the code's own authored tests on synthetic inputs, every suite in its own process; the tests
+        that need torch skip on this machine and run inside the image (code/ci)."""
+        tests = os.path.join(self.code_dir, 'tests')
+        names = sorted(n for n in os.listdir(tests) if n.startswith('test_u87_') and n.endswith('.py'))
+        failed = []
+        for n in names:
+            r = subprocess.run([sys.executable, '-I', '-W', 'error::ResourceWarning', n], cwd=tests,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if r.returncode != 0:
+                failed.append(n)
+        if failed:
+            return False, 'failed: %s' % ', '.join(failed)
+        return True, '%d suites pass' % len(names)
+
+
+def check_preflight(pf: Mapping[str, Any], now: dt.datetime,
+                    read_rate: Callable[[str], Mapping[str, str]]) -> Dict[str, Any]:
+    """The pre-flight's record in the form the orchestrator takes (u87_orchestrate.Services.preflight), with every
+    problem named: each read-back passed, each balance and price a decimal amount, the Anthropic spend limit at its
+    cap of USD 20 (lines 248, 254), the readings no older than six hours."""
+    import u87_calibrate as CAL
+    problems: List[str] = []
+    if pf.get('schema') != PREFLIGHT_SCHEMA:
+        return {'ok': False, 'problems': ['PREFLIGHT.json is not in the form %s' % PREFLIGHT_SCHEMA]}
+    try:
+        read = dt.datetime.strptime(pf['read utc'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc)
+        if (now - read).total_seconds() > PREFLIGHT_MAX_AGE_HOURS * 3600 or read > now:
+            problems.append('the readings were made more than six hours ago, or in the future')
+    except (KeyError, ValueError):
+        problems.append('the readings carry no read utc')
+    checks = pf.get('read-backs') or {}
+    for name in ('runpod key', 'anthropic key', 'anthropic model served', 'hugging face token',
+                 'hugging face revisions and weights', 'anthropic spend limit at USD 20', 'runpod balance read'):
+        if checks.get(name) != 'pass':
+            problems.append('read-back not passed: %s' % name)
+    prices = dict(pf.get('prices') or {})
+    for card in (CAL.PRIMARY_CARD, CAL.FALLBACK_CARD, 'storage'):
+        if not DECIMAL.match(str(prices.get(card, ''))):
+            problems.append('no price read for %s' % card)
+    api = dict(pf.get('api prices') or {})
+    for k in ('input', 'output'):
+        if not DECIMAL.match(str(api.get(k, ''))):
+            problems.append('no Anthropic %s price read' % k)
+    bal = dict(pf.get('balances usd') or {})
+    if not DECIMAL.match(str(bal.get('runpod', ''))):
+        problems.append('no RunPod balance read')
+    if str(pf.get('anthropic spend limit usd')) != '20':
+        problems.append('the Anthropic workspace spend limit is not at its cap of USD 20 (line 248)')
+    rate = pf.get('rate')
+    source, url = pf.get('rate source'), pf.get('rate source url', '')
+    if not rate:
+        try:
+            got = read_rate(now.strftime('%Y-%m-%d'))
+            rate, source, url = got['rate'], got['source'], got.get('source_url', '')
+        except Exception as e:                                # the reference could not be read: the author's reading
+            problems.append('no rate given and the reference rate could not be read (%s)' % type(e).__name__)
+    if rate is not None and not DECIMAL.match(str(rate)):
+        problems.append('the rate is not a decimal amount')
+    out = {'ok': not problems, 'problems': problems, 'rate': str(rate) if rate else None, 'source': source,
+           'source_url': url, 'prices': {k: str(v) for k, v in prices.items()},
+           'balances': {k: str(v) for k, v in bal.items()}, 'api_prices': {k: str(v) for k, v in api.items()}}
+    return out
+
+
+def osf_uploader(guid: str, outbox: str, token_env: str = 'OSF_TOKEN',
+                 opener: Any = None) -> Optional[Callable[[Mapping[str, Any]], None]]:
+    """E1353 (3): the deposits are made by the run with the author's own OSF token, which the engine puts in OSF_TOKEN
+    from his keychain; where it is not set, None, and the packet waits for the approval-row route (SD-036). The file
+    goes to the component's storage root once, by OSF's upload interface (a PUT naming the file, the token in the
+    Authorization header and nowhere else). A deposit on Zenodo (after 18 February 2027, line 411) is never uploaded
+    here."""
+    token = os.environ.get(token_env, '')
+    if not token:
+        return None
+    if any(c.isspace() for c in token):
+        raise BindingRefused('the value of %s holds a space' % token_env)
+    open_url = (opener or urllib.request.build_opener()).open
+
+    def upload(request: Mapping[str, Any]) -> None:
+        if request.get('place') != 'osf' or request.get('component') != guid:
+            return
+        folder = os.path.join(outbox, '%s-%s' % (request['kind'], request['sha256'][:12]))
+        path = os.path.join(folder, request['name'])
+        if sha256_file(path) != request['sha256']:
+            raise DEP.DepositError('the packet\'s copy is not the file it names')
+        with open(path, 'rb') as f:
+            data = f.read()
+        url = OSF_UPLOAD % (guid, urllib.parse.quote(request['name'], safe=''))
+        req = urllib.request.Request(url, data=data, method='PUT',
+                                     headers={'Authorization': 'Bearer ' + token,
+                                              'Content-Type': 'application/octet-stream',
+                                              'User-Agent': 'u87-run'})
+        try:
+            with open_url(req, timeout=300) as resp:
+                resp.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 409:                     # 409: a file of that name stands; the read-back decides by hash
+                raise DEP.DepositError('OSF refused the upload of %s: HTTP %d' % (request['name'], e.code)) from None
+    return upload
+
+
+def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None) -> O.Orchestrator:
+    """u87_orchestrate.main's one call (its docstring): everything the run is built from."""
+    import argparse
+    import u87_runner as RN
+    import u87_runpod
+    ap = argparse.ArgumentParser(prog='u87_binding')
+    ap.add_argument('--config', required=True)
+    ap.add_argument('--config-sha256', required=True)
+    ap.add_argument('--unit-dir', default=os.getcwd())
+    a = ap.parse_args(list(argv))
+    cfg = load_config(a.config, a.config_sha256)
+    unit_dir = os.path.abspath(a.unit_dir)
+    config = config_from(cfg, unit_dir)
+    work = os.path.join(unit_dir, 'workspace')
+    os.makedirs(work, exist_ok=True)
+    journal = Journal(os.path.join(work, 'run-journal.jsonl'))
+    meter = O.OrchMeter(journal)
+    provider = u87_runpod.RunPodProvider('RUNPOD_API_KEY')
+    runner = RN.RemoteRunner(journal, meter, provider, config.name_prefix)
+    services = EngineServices(sealed_paths(cfg), cfg['component'], cfg['addendum manifest name'],
+                              cfg['addendum manifest sha256'], unit_dir)
+    outbox = os.path.join(config.work, 'outbox')
+    depositor = DEP.Depositor(journal, outbox, cfg['component'], lambda: utc_stamp()[:10],
+                              zenodo_record=cfg.get('zenodo record'),
+                              uploader=osf_uploader(cfg['component'], outbox))
+    orch = O.Orchestrator(config, journal, meter, runner, services, depositor)
+    journal.append('binding-open', version=BINDING_VERSION, config_sha256=a.config_sha256,
+                   binding_sha256=sha256_file(os.path.abspath(__file__)))
+    return orch
+
+
+if __name__ == '__main__':
+    sys.stderr.write('the binding is loaded by u87_orchestrate.py run --binding ... --binding-sha256 ...\n')
+    sys.exit(2)
