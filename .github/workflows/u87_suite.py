@@ -1,29 +1,27 @@
 #!/usr/bin/env python3
 """Unit 87 (zfdjq): the code addendum's whole test suite (code/tests/test_u87_*.py), run as published here, with the
-eleven tests that need a file this repository does not hold named, with the file, and not run.
+six tests that need a file this repository does not hold named, with the file, and not run.
 
-The public archive (u87-code-addendum-2026-12-17.tar, SHA-256 740796e3...) is the code addendum's code without two
-files and without the registered text beside it:
+The public archive (u87-code-addendum-2026-12-17.tar) is the code addendum's code without two files and without the
+registered text beside it:
   - code/u87_edit_apply.py and its tests (SHA-256 bf692366... and 4babea0d...) are written from the sealed maker's rule
-    and stay sealed until after the run (decision E1363 (2)); u87_binding.sealed_paths hashes the first, so the five
-    binding tests that build the services stop at it;
+    and stay sealed until after the run (decision E1363 (2)); the run's binding places them in the unit's code folder
+    from the author's sealed materials by those SHA-256s before step 4 (u87-binding 1.1, decision E1364 (1)). The
+    binding's tests work in a made-up code folder with made-up stand-ins, so all of them run here (pass u87-pass-s; pass
+    R's list named five of them as stopping at the absent file);
   - the six report-template tests read the registered text, REGISTRATION-TEXT-draft38.md (SHA-256 e5e16bb7...), at its
     place beside the addendum's folder in the programme's own tree; the text is the registration on zfdjq.
 Each named test must exist in the suite (a name that no longer matches is a failure, so the list cannot go stale), and
 every other test must pass: a failure, an error or a test that is neither run nor named fails the job.
 
-Written on 17 December 2026 by pass u87-pass-r of T2-research. Made-up data only (SD-012).
+Written on 17 December 2026 by pass u87-pass-r of T2-research; the binding's five tests returned to the run by pass
+u87-pass-s. Made-up data only (SD-012).
 Usage (from the folder that holds code/): python -I -W error::ResourceWarning u87_suite.py code/tests
 """
 import sys
 import unittest
 
 NOT_HERE = {
-    'test_u87_binding.TAuthorActs.test_attestation_yes_names_the_report': 'code/u87_edit_apply.py (sealed until after the run)',
-    'test_u87_binding.TAuthorActs.test_preflight': 'code/u87_edit_apply.py (sealed until after the run)',
-    'test_u87_binding.TAuthorActs.test_registry_confirmation_names_the_reading': 'code/u87_edit_apply.py (sealed until after the run)',
-    'test_u87_binding.TBind.test_bind_builds_the_orchestrator': 'code/u87_edit_apply.py (sealed until after the run)',
-    'test_u87_binding.TConfig.test_sealed_files_only_at_their_registered_hashes': 'code/u87_edit_apply.py (sealed until after the run)',
     'test_u87_report.TRender.test_pass_m_worlds_render_final': 'the registered text beside the addendum\'s folder',
     'test_u87_report.TTemplate.test_altered_signed_string_is_a_fault': 'the registered text beside the addendum\'s folder',
     'test_u87_report.TTemplate.test_altered_string_is_a_fault': 'the registered text beside the addendum\'s folder',

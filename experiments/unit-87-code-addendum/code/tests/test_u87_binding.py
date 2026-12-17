@@ -2,6 +2,10 @@
 """Tests of the engine binding (pass P): the run config read at its SHA-256 and refused with a TODO left, the Config
 with every pod file, the sealed files only at their registered SHA-256s, the author's acts read from his own files,
 the pre-flight's record checked, the direct OSF uploader, and bind() building an Orchestrator on the fake RunPod.
+Pass S (E1364 (1)): the sealed edit applier and its tests placed in the code folder from the paths the run config
+names, each only at its SHA-256 (place_sealed_code). These tests never touch code/u87_edit_apply.py or its tests: each
+works in a made-up code folder (links to every other file of code/) with two made-up files at made-up SHA-256s, so
+the suite runs where the sealed files are absent (the public mirror) as where they stand.
 
 Made-up files only; no sealed file, no network, no key. Run: python3 -I -W error::ResourceWarning test_u87_binding.py"""
 import datetime as dt
@@ -37,7 +41,8 @@ def config_doc(**over):
            'anthropic version': '2023-06-01', 'addendum manifest name': 'UNIT-87-CODE-ADDENDUM-MANIFEST.json',
            'addendum manifest sha256': 'a' * 64, 'zenodo record': None,
            'sealed': {'bank': '/made/up/bank', 'value': '/made/up/value', 'maker': '/made/up/maker',
-                      'edits': '/made/up/edits'}}
+                      'edits': '/made/up/edits', 'edit apply': '/made/up/edit-apply',
+                      'edit apply tests': '/made/up/edit-apply-tests'}}
     doc.update(over)
     return doc
 
@@ -54,10 +59,47 @@ def preflight_doc(**over):
     return doc
 
 
+SEALED_NAMES = tuple(name for _key, name, _sha in BD.SEALED_CODE)
+
+
+def made_up_code(root):
+    """A made-up code folder: a link to every file and folder of code/ but the two sealed files (never opened here),
+    and, outside it, two made-up sources for them. Returns (code folder, run config "sealed" paths, made-up
+    SEALED_CODE)."""
+    code = os.path.join(root, 'code')
+    os.makedirs(code)
+    for n in sorted(os.listdir(CODE)):
+        if n in SEALED_NAMES or n == '__pycache__' or '.before-' in n:
+            continue
+        os.symlink(os.path.join(CODE, n), os.path.join(code, n))
+    src = os.path.join(root, 'sealed-materials')
+    os.makedirs(src)
+    paths, made = {}, []
+    for key, name, _sha in BD.SEALED_CODE:
+        data = ('# made-up stand-in for %s (pass S test); not the sealed file\n' % name).encode('ascii')
+        p = os.path.join(src, 'made-up-' + name)
+        with open(p, 'wb') as f:
+            f.write(data)
+        paths[key] = p
+        made.append((key, name, hashlib.sha256(data).hexdigest()))
+    return code, paths, tuple(made)
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         os.makedirs(SCRATCH, exist_ok=True)
         self.d = tempfile.mkdtemp(prefix='binding-', dir=SCRATCH)
+        self.code, self.sources, self.sealed_code = made_up_code(self.d)
+
+    def cfg(self, **over):
+        doc = config_doc(**over)
+        doc['sealed'] = dict(doc['sealed'], **self.sources)
+        return doc
+
+    def placed_paths(self, doc=None):
+        doc = doc or self.cfg()
+        BD.place_sealed_code(doc, self.code, self.sealed_code)
+        return BD.sealed_paths(doc, self.code)
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -92,21 +134,23 @@ class TConfig(Base):
             BD.config_from(config_doc(image='ghcr.io/example/u87:latest'), self.d)
 
     def test_sealed_files_only_at_their_registered_hashes(self):
-        p = BD.sealed_paths(config_doc())
+        p = self.placed_paths()
+        self.assertEqual(p['edit_apply'], os.path.join(self.code, 'u87_edit_apply.py'))
+        self.assertEqual(p['edit_apply_sha256'], self.sealed_code[0][2])
         self.assertEqual(p['bank_sha256'], D.BANK_SHA256)
         self.assertEqual(p['value_sha256'], D.VALUE_SHA256)
         self.assertEqual(p['maker_sha256'], D.MAKER_SHA256)
         self.assertEqual(p['edits_sha256'], REC.OPENED_FILES['planted-edits.jsonl'])
-        bad = config_doc()
+        bad = self.cfg()
         bad['sealed'] = dict(bad['sealed'], **{'bank sha256': 'f' * 64})
         with self.assertRaises(BD.BindingRefused):
-            BD.sealed_paths(bad)
+            BD.sealed_paths(bad, self.code)
 
 
 class TAuthorActs(Base):
     def services(self):
-        return BD.EngineServices(BD.sealed_paths(config_doc()), 'zfdjq', 'm.json', 'a' * 64,
-                                 os.path.join(self.d, 'unit'), now=lambda: NOW)
+        return BD.EngineServices(self.placed_paths(), 'zfdjq', 'm.json', 'a' * 64,
+                                 os.path.join(self.d, 'unit'), self.code, now=lambda: NOW)
 
     def test_registry_confirmation_names_the_reading(self):
         s = self.services()
@@ -214,13 +258,14 @@ class TBind(Base):
         import u87_runpod
         from u87_fake_clock import FakeClock
         from u87_mock_runpod import FakeRunPod
-        path, h = self.write('c.json', config_doc())
+        path, h = self.write('c.json', self.cfg())
         real = u87_runpod.RunPodProvider
         u87_runpod.RunPodProvider = lambda key_env: FakeRunPod(FakeClock('2027-01-05T12:00:00Z'))
         os.environ.pop('OSF_TOKEN', None)
         unit = os.path.join(self.d, 'unit')
         try:
-            orch = BD.bind(['--config', path, '--config-sha256', h, '--unit-dir', unit])
+            orch = BD.bind(['--config', path, '--config-sha256', h, '--unit-dir', unit], code_dir=self.code,
+                           sealed_code=self.sealed_code)
         finally:
             u87_runpod.RunPodProvider = real
         try:
@@ -231,9 +276,88 @@ class TBind(Base):
             self.assertIsNone(orch.dep.uploader)                        # no token: the approval-row route
             events = [r['event'] for r in orch.j.records()]
             self.assertIn('binding-open', events)
+            opened = [r for r in orch.j.records() if r['event'] == 'binding-open'][-1]
+            self.assertEqual(opened['version'], 'u87-binding 1.1')
+            self.assertEqual(opened['sealed_code_placed'], {n: h for _k, n, h in self.sealed_code})
+            self.assertEqual(orch.s.paths['edit_apply'], os.path.join(self.code, 'u87_edit_apply.py'))
             self.assertTrue(os.path.exists(os.path.join(unit, 'workspace', 'run-journal.jsonl')))
         finally:
             orch.j.close()
+
+
+class TPlaceSealedCode(Base):
+    """E1364 (1): the step before step 4 places the two sealed files by their SHA-256s, and nothing else."""
+
+    def test_registered_hashes_are_t4s(self):
+        self.assertEqual(BD.SEALED_CODE, (
+            ('edit apply', 'u87_edit_apply.py', 'bf692366e4e6049fe07814574f648071217b0f70b41aa6af03c61240d8175dd5'),
+            ('edit apply tests', 'u87_edit_apply_tests.py',
+             '4babea0d1b3f573361e07c5713eb2e563674695b0d81200ef41cab4f5d739120')))
+
+    def test_placed_read_only_at_their_hashes_and_standing_on_a_restart(self):
+        placed = BD.place_sealed_code(self.cfg(), self.code, self.sealed_code)
+        self.assertEqual(placed, {n: h for _k, n, h in self.sealed_code})
+        for _k, name, h in self.sealed_code:
+            p = os.path.join(self.code, name)
+            self.assertFalse(os.path.islink(p))
+            self.assertEqual(BD.sha256_file(p), h)
+            self.assertEqual(os.stat(p).st_mode & 0o777, 0o444)
+            self.assertFalse(os.path.exists(p + '.partial'))
+        moved = self.cfg()
+        moved['sealed'] = dict(moved['sealed'], **{'edit apply': '/made/up/gone', 'edit apply tests': '/made/up/gone'})
+        self.assertEqual(BD.place_sealed_code(moved, self.code, self.sealed_code), placed)   # in place: stands
+
+    def test_a_source_at_another_hash_is_refused_and_nothing_written(self):
+        made = list(self.sealed_code)
+        made[0] = (made[0][0], made[0][1], '0' * 64)
+        with self.assertRaises(BD.BindingRefused) as e:
+            BD.place_sealed_code(self.cfg(), self.code, tuple(made))
+        self.assertIn('not the registered', str(e.exception))
+        self.assertFalse(os.path.lexists(os.path.join(self.code, 'u87_edit_apply.py')))
+        self.assertFalse(os.path.lexists(os.path.join(self.code, 'u87_edit_apply.py.partial')))
+
+    def test_a_file_in_place_at_another_hash_is_never_replaced(self):
+        p = os.path.join(self.code, 'u87_edit_apply.py')
+        with open(p, 'wb') as f:
+            f.write(b'# another file\n')
+        with self.assertRaises(BD.BindingRefused) as e:
+            BD.place_sealed_code(self.cfg(), self.code, self.sealed_code)
+        self.assertIn('never replaced', str(e.exception))
+        with open(p, 'rb') as f:
+            self.assertEqual(f.read(), b'# another file\n')
+
+    def test_the_config_must_name_each_path(self):
+        doc = self.cfg()
+        del doc['sealed']['edit apply tests']
+        with self.assertRaises(BD.BindingRefused) as e:
+            BD.place_sealed_code(doc, self.code, self.sealed_code)
+        self.assertIn('"edit apply tests"', str(e.exception))
+        path, h = self.write('todo.json', config_doc(sealed=dict(config_doc()['sealed'], **{
+            'edit apply': 'TODO: the path T4-research names in the sealed materials for Unit 87'})))
+        with self.assertRaises(BD.BindingRefused) as e:
+            BD.load_config(path, h)
+        self.assertIn('sealed.edit apply', str(e.exception))
+
+    def test_a_link_or_a_missing_source_is_refused(self):
+        doc = self.cfg()
+        link = os.path.join(self.d, 'link-to-source')
+        os.symlink(doc['sealed']['edit apply'], link)
+        doc['sealed']['edit apply'] = link
+        with self.assertRaises(BD.BindingRefused):
+            BD.place_sealed_code(doc, self.code, self.sealed_code)
+        doc['sealed']['edit apply'] = os.path.join(self.d, 'absent')
+        with self.assertRaises(BD.BindingRefused):
+            BD.place_sealed_code(doc, self.code, self.sealed_code)
+
+    def test_bind_refuses_before_building_anything(self):
+        doc = self.cfg()
+        made = ((self.sealed_code[0][0], self.sealed_code[0][1], 'f' * 64),) + self.sealed_code[1:]
+        path, h = self.write('c.json', doc)
+        unit = os.path.join(self.d, 'unit')
+        with self.assertRaises(BD.BindingRefused):
+            BD.bind(['--config', path, '--config-sha256', h, '--unit-dir', unit], code_dir=self.code,
+                    sealed_code=made)
+        self.assertFalse(os.path.exists(os.path.join(unit, 'workspace')))
 
 
 class TNoDashes(unittest.TestCase):

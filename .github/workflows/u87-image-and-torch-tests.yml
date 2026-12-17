@@ -9,16 +9,17 @@
 # pushing; a push to main (the merge) also pushes the image and prints its digest; and a job plants faults F09, F10,
 # F12 and F14 (lines 428, 429, 431 and 433) on made-up pod files that the study's own code writes inside the image
 # (u87_pod_faults.py, beside this file), so that all 17 registered faults are shown refused before the first training
-# job (line 438). The whole suite runs through u87_suite.py (beside this file), which names the eleven tests that need a
-# file this repository does not hold (the sealed edit applier, code/u87_edit_apply.py, and the registered text) and
-# fails on any other test that does not pass. Registration draft 38 (e5e16bb7): line 184 (one environment image, pinned by the code addendum, in
+# job (line 438). The whole suite runs through u87_suite.py (beside this file), which names the six tests that need a
+# file this repository does not hold (the registered text) and fails on any other test that does not pass; the sealed
+# edit applier, code/u87_edit_apply.py, is placed by the run's binding from the sealed materials (decision E1364 (1),
+# pass u87-pass-s), and the binding's tests use made-up stand-ins, so they run here. Registration draft 38 (e5e16bb7): line 184 (one environment image, pinned by the code addendum, in
 # which both calculations judge ladder answers), line 188 (the Unicode Character Database is the pinned interpreter's),
 # line 192 (the 8-bit optimiser state by a library and version fixed in the code addendum), line 210 (the software
 # frozen by hash with the version of every library it loads). The registration is public, so the code's own tests may
 # run (SD-109, SD-134): every test here runs on made-up data and tiny randomly initialised models built from
 # configurations, with no weights downloaded, no key, no paid call and no network inside the container.
 #
-# The addendum's code (the members of u87-code-addendum-2026-12-17.tar, SHA-256 740796e3...) is at
+# The addendum's code (the members of u87-code-addendum-2026-12-17.tar, as DEPOSIT-MANIFEST.json lists them) is at
 # experiments/unit-87-code-addendum/code; the tests write their temporary folders in scratch/ beside it, which the
 # jobs create.
 #
@@ -216,7 +217,7 @@ jobs:
             "$RUNNER_TEMP/torch.log" | tee "$RUNNER_TEMP/torch-ok.txt"
           test "$(wc -l < "$RUNNER_TEMP/torch-ok.txt")" -eq 10
 
-      - name: The whole suite inside the image (Python 3.12.16; eleven tests named as needing files not held here)
+      - name: The whole suite inside the image (Python 3.12.16; six tests named as needing a file not held here)
         shell: bash
         run: |
           set -o pipefail

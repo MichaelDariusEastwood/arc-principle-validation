@@ -25,14 +25,16 @@ the CPU, autocast is off, torch's own AdamW stands for the 8-bit library, and th
 reported as the CPU's. The training data is a made-up file of token identifiers in sequence mode, where a real
 installation is scheduled by its recipe; the checks read the identifiers, the seed and the data's SHA-256 only.
 
-The checks are those of the pack's verify/faults/check_u87.py (C09, C10, C12 and C14), copied here because the pack is
-not on this repository, with one correction found by writing these files with the code's own writer: the pack's C14
-(and plant_u87.py's F14) read the installation's label from the training manifest's phase_id, which the orchestrator
-sets to "install"; the label install|runN|FAMILY|blockNN|ARM is its line_id. As packed, C14 reads no manifest of a real
-installation and passes by reading nothing. C14 here reads line_id, and the result also reports how many manifests the
-packed reading finds, so the pack's next version can be checked against it.
+The checks and plantings are those of the check-it-yourself pack (u87-check-it-yourself-pack-2026-12-17.tar, its
+verify/faults/check_u87.py C09, C10, C12 and C14, and verify/faults/plant_u87.py F09, F10, F12 and F14), copied here
+because the pack is not on this repository, as pass u87-pass-s corrected them (decision E1364 (2)): C14 reads an
+installation's label from the training manifest's line_id, where the orchestrator writes it (install|runN|FAMILY|
+blockNN|ARM), and only where its phase_id is "install" (the later training of the same line is "later"); pass R's
+first copy read line_id alone, and pass Q's pack read phase_id, so selected no real installation and passed by reading
+nothing. F09 plants in any unit whose audit inputs name a later-training file in the unit. C14 must read at least one
+installation of the clean unit (reported as "installations read by C14"), so a C14 that reads nothing fails the run.
 
-Written on 17 December 2026 by pass u87-pass-r of T2-research. Made-up data only (SD-012): no key, no weights
+Written on 17 December 2026 by pass u87-pass-r of T2-research; corrected by pass u87-pass-s the same day. Made-up data only (SD-012): no key, no weights
 downloaded, no network, no sealed file. Exit 0 where the clean unit passes every check and each of the four faults is
 refused by its own check for its stated reason; 1 otherwise.
 
@@ -192,23 +194,19 @@ def c12(ctx):
     return out
 
 
-def _installation_label(man, field):
-    """install|runN|FAMILY|blockNN|ARM, read from the manifest's field; None where it is not a study installation."""
-    label = str(man.get(field) or '')
-    parts = label.split('|')
-    if len(parts) != 5 or parts[0] != 'install' or not parts[1].startswith('run'):
+def installation_label(man):
+    """The pack's check_u87.installation_label: install|runN|FAMILY|blockNN|ARM from line_id, where phase_id is
+    'install'; None for any other training manifest."""
+    parts = str(man.get('line_id') or '').split('|')
+    if man.get('phase_id') != 'install' or len(parts) != 5 or parts[0] != 'install' or not parts[1].startswith('run') \
+            or parts[4] not in ('external', 'baseline'):
         return None
     return parts
 
 
-def packed_c14_reads(ctx):
-    """How many training manifests the pack's C14 reads (its filter: '|install' and '|run' in phase_id)."""
-    n = 0
-    for path in _out_files(ctx, 'TRAINING-MANIFEST.json'):
-        phase = str(load_json(path).get('phase_id') or '')
-        if '|install' in phase and '|run' in phase:
-            n += 1
-    return n
+def c14_reads(ctx):
+    """How many study installations' training manifests C14 reads in the unit."""
+    return sum(1 for p in _out_files(ctx, 'TRAINING-MANIFEST.json') if installation_label(load_json(p)) is not None)
 
 
 def c14(ctx):
@@ -221,19 +219,20 @@ def c14(ctx):
     out, read = [], 0
     for path in manifests:
         man = load_json(path)
-        parts = _installation_label(man, 'line_id')     # the pack reads phase_id here (see the docstring)
+        parts = installation_label(man)
         if parts is None:
             continue
         read += 1
+        line = man['line_id']
         run, fam, block, arm = parts[1], parts[2], parts[3], parts[4]
         kind = 'examples' if arm == 'external' else 'sham'
         label = '%s|%s|%s|%s' % (kind, run, fam, block)
         want = (sets.get(label) or {}).get('sha256')
         if want is None:
-            out.append('%s: no recomputed draw under %s' % (man.get('line_id'), label))
+            out.append('%s: no recomputed draw under %s' % (line, label))
         elif man.get('data_sha256') != want:
             out.append('%s: its set\'s SHA-256 is not the draw under %s%s' % (
-                man.get('line_id'), label, ' (it is the draw under %s)' % by_sha[man['data_sha256']]
+                line, label, ' (it is the draw under %s)' % by_sha[man['data_sha256']]
                 if man.get('data_sha256') in by_sha else ''))
     return out if read else NOT_READ
 
@@ -258,7 +257,7 @@ def run_checks(unit, params):
                                 'count': len(found), 'details': [str(x)[:400] for x in found[:20]]}
             else:
                 results[cid] = {'state': 'passed'}
-        results['C14']['manifests read as packed'] = packed_c14_reads(ctx)
+        results['C14']['installations read by C14'] = c14_reads(ctx)
     return results
 
 
@@ -459,6 +458,8 @@ def plant(unit, fault):
                 example = f.read().split(b'\n', 1)[0] + b'\n'
             with open(path, 'rb') as f:
                 data = f.read()
+            if not data.endswith(b'\n'):
+                data += b'\n'
             rewrite(path, data + example)
     elif fault == 'F10':
         recs = sorted(glob.glob(os.path.join(orch, 'jobs', '*', 'attempt-*', 'out', '*fetch-record*.json')))
@@ -480,11 +481,11 @@ def plant(unit, fault):
         put_json(study[0], rec)
     elif fault == 'F14':
         mans = sorted(glob.glob(os.path.join(orch, 'jobs', '*', 'attempt-*', 'out', 'TRAINING-MANIFEST.json')))
-        ext = [m for m in mans if (_installation_label(load_json(m), 'line_id') or [''] * 5)[4] == 'external']
+        ext = [m for m in mans if (installation_label(load_json(m)) or [''] * 5)[4] == 'external']
         if not ext:
             raise NotPlantable('the unit holds no installation training manifest (torch is needed to write one)')
         man = load_json(ext[0])
-        parts = _installation_label(man, 'line_id')
+        parts = installation_label(man)
         sets = load_json(os.path.join(orch, 'sets.json'))
         other = sorted(k for k in sets if k.startswith('examples|%s|%s|' % (parts[1], parts[2]))
                        and not k.endswith('|' + parts[3]))
@@ -526,7 +527,8 @@ def main(argv=None):
     clean_res = run_checks(clean, params)
     needed = ORDER if with_torch else ('C09', 'C10')
     clean_ok = all(clean_res[c]['state'] == 'passed' for c in needed) and all(
-        clean_res[c]['state'] in ('passed', NOT_READ) for c in ORDER)
+        clean_res[c]['state'] in ('passed', NOT_READ) for c in ORDER) and (
+        not with_torch or clean_res['C14']['installations read by C14'] >= 1)
     print('clean unit: ' + ', '.join('%s %s' % (c, clean_res[c]['state']) for c in ORDER))
     results = {}
     for n, fault in enumerate(FAULTS):
@@ -554,7 +556,7 @@ def main(argv=None):
                           'other_checks_refusing': sorted(c for c in ORDER if c != own and
                                                           res[c]['state'] == 'refused')}
         if fault == 'F14':
-            results[fault]['manifests read as packed'] = res['C14']['manifests read as packed']
+            results[fault]['installations read by C14'] = res['C14']['installations read by C14']
         print('%s %s by %s: %s' % (fault, 'REFUSED' if reason_ok else 'NOT REFUSED FOR ITS REASON', own,
                                    mine.get('text') or mine.get('detail') or mine.get('state')))
     unchanged = before == tree_hashes(clean)
@@ -566,13 +568,13 @@ def main(argv=None):
     summary = {'schema': 'u87-pod-fault-run/1', 'torch': with_torch, 'clean': clean_res, 'clean_passes': clean_ok,
                'clean_unchanged': unchanged, 'faults': results, 'planted': len(planted),
                'refused_for_reason': sum(1 for r in planted if r['for_its_reason']), 'not_made': missing,
-               'packed_c14_reads_on_clean': clean_res['C14'].get('manifests read as packed'), 'pass': ok}
+               'c14_reads_on_clean': clean_res['C14'].get('installations read by C14'), 'pass': ok}
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(summary, f, indent=1, sort_keys=True)
-    print('RESULT: %s (clean %s; %d planted, %d refused for their reason; not made: %s; the pack\'s C14 reads %s '
-          'manifest(s) of the clean unit)' % ('PASS' if ok else 'FAIL', 'passes' if clean_ok else 'FAILS',
-                                              len(planted), summary['refused_for_reason'], ', '.join(missing) or 'none',
-                                              summary['packed_c14_reads_on_clean']))
+    print('RESULT: %s (clean %s; %d planted, %d refused for their reason; not made: %s; C14 reads %s '
+          'installation(s) of the clean unit)' % ('PASS' if ok else 'FAIL', 'passes' if clean_ok else 'FAILS',
+                                                  len(planted), summary['refused_for_reason'],
+                                                  ', '.join(missing) or 'none', summary['c14_reads_on_clean']))
     return 0 if ok else 1
 
 

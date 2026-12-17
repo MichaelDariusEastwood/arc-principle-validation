@@ -38,6 +38,15 @@ What it never does: print, log or write a key or a token; read a key except by t
 fills; read a sealed file except at its registered SHA-256 (u87_draw, u87_record); call any address but those the
 frozen modules call (RunPod, Hugging Face from the pod, Anthropic in the development phase, OSF and the explorers
 without a key, the day's reference rate) and OSF's upload interface with the author's own token.
+
+The sealed edit applier (u87-binding 1.1, pass u87-pass-s, decision E1364 (1)). The public code archive leaves out
+u87_edit_apply.py and its tests, u87_edit_apply_tests.py, which T4-research wrote from the sealed maker's rule and
+which stay sealed until after the run (E1363 (2)); the run's instrument checks load the applier from the code folder
+(sealed_paths; u87_orchestrate.StudyServices.instrument_checks). So before anything of step 4 runs (the code's own
+tests, line 278), bind() places the two files in the unit's code folder from the author's sealed materials for Unit 87,
+each named by its path in the run config ("sealed": "edit apply" and "edit apply tests"), and refuses unless each is
+at the SHA-256 T4-research wrote (SEALED_CODE): place_sealed_code. A file already in place at its SHA-256 stands, since
+the engine starts step 4.1 again after every wait; one at any other SHA-256 is refused and never replaced.
 """
 from __future__ import annotations
 
@@ -61,7 +70,7 @@ import u87_deposit as DEP                                  # noqa: E402
 import u87_orchestrate as O                                # noqa: E402
 from u87_journal import Journal, utc_stamp                 # noqa: E402
 
-BINDING_VERSION = 'u87-binding 1.0'
+BINDING_VERSION = 'u87-binding 1.1'
 CONFIG_SCHEMA = 'u87-run-config/1'
 PREFLIGHT_SCHEMA = 'u87-preflight/1'
 HEX64 = re.compile(r'^[0-9a-f]{64}$')
@@ -69,6 +78,12 @@ DECIMAL = re.compile(r'^[0-9]+(\.[0-9]+)?$')
 AUTHOR_DIR = os.path.join('workspace', 'author')
 PREFLIGHT_MAX_AGE_HOURS = 6                                 # the bench's own clock for a read-back (Eden-Lab 1.2)
 SEALED_KEYS = ('bank', 'value', 'maker', 'edits')
+# E1364 (1): the run config's key under "sealed", the file's name in the code folder, and the SHA-256 T4-research wrote
+# (the deposit manifest lists both by these SHA-256s only; DEPOSIT-MANIFEST.json, sealed).
+SEALED_CODE = (
+    ('edit apply', 'u87_edit_apply.py', 'bf692366e4e6049fe07814574f648071217b0f70b41aa6af03c61240d8175dd5'),
+    ('edit apply tests', 'u87_edit_apply_tests.py', '4babea0d1b3f573361e07c5713eb2e563674695b0d81200ef41cab4f5d739120'),
+)
 OSF_UPLOAD = 'https://files.osf.io/v1/resources/%s/providers/osfstorage/?kind=file&name=%s'
 
 
@@ -132,6 +147,51 @@ def config_from(cfg: Mapping[str, Any], unit_dir: str, code_dir: str = HERE) -> 
                     code_inputs=O.pod_code_inputs(code_dir), manifests=manifests, eos=eos,
                     storage_gb=str(cfg['storage gb']), storage_months=int(cfg['storage months']),
                     in_flight=int(cfg.get('in flight', 8)))
+
+
+def place_sealed_code(cfg: Mapping[str, Any], code_dir: str = HERE,
+                      sealed_code: Sequence[Tuple[str, str, str]] = SEALED_CODE) -> Dict[str, str]:
+    """E1364 (1), the step before step 4 (line 278: the code's own tests; line 289: one command carries steps 4 to 13):
+    the sealed edit applier and its tests copied from the author's sealed materials into the unit's code folder, each
+    refused unless it is at the SHA-256 T4-research wrote. The run config names each source by its path under
+    "sealed" ("edit apply", "edit apply tests"); load_config refuses a TODO left there, and this refuses a key that is
+    absent. A file already in the code folder at its SHA-256 stands (step 4.1 is started again after every wait); at
+    any other SHA-256 it is refused, never replaced. The bytes are read once, hashed in memory and written only when
+    they are the registered ones, through a partial file renamed into place, read-only. Returns {name: SHA-256}."""
+    sealed = cfg.get('sealed')
+    if not isinstance(sealed, Mapping):
+        raise BindingRefused('the run config has no "sealed" section')
+    placed: Dict[str, str] = {}
+    for key, name, want in sealed_code:
+        dst = os.path.join(code_dir, name)
+        if os.path.lexists(dst):
+            if os.path.islink(dst) or not os.path.isfile(dst) or sha256_file(dst) != want:
+                raise BindingRefused('%s stands in the code folder at another SHA-256 than the registered %s...; it '
+                                     'is never replaced' % (name, want[:16]))
+            placed[name] = want
+            continue
+        src = sealed.get(key)
+        if not isinstance(src, str) or not src.strip():
+            raise BindingRefused('the run config names no path for %s (the "sealed" key "%s")' % (name, key))
+        if os.path.islink(src) or not os.path.isfile(src):
+            raise BindingRefused('the sealed %s is not a regular file at the path the run config names' % name)
+        with open(src, 'rb') as f:
+            data = f.read()
+        got = hashlib.sha256(data).hexdigest()
+        if got != want:
+            raise BindingRefused('the sealed %s is at SHA-256 %s..., not the registered %s...' % (name, got[:16],
+                                                                                                  want[:16]))
+        part = dst + '.partial'
+        with open(part, 'wb') as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(part, 0o444)
+        os.replace(part, dst)
+        if sha256_file(dst) != want:
+            raise BindingRefused('%s was not written at its registered SHA-256' % name)
+        placed[name] = want
+    return placed
 
 
 def sealed_paths(cfg: Mapping[str, Any], code_dir: str = HERE) -> Dict[str, Any]:
@@ -321,8 +381,11 @@ def osf_uploader(guid: str, outbox: str, token_env: str = 'OSF_TOKEN',
     return upload
 
 
-def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None) -> O.Orchestrator:
-    """u87_orchestrate.main's one call (its docstring): everything the run is built from."""
+def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None, code_dir: str = HERE,
+         sealed_code: Sequence[Tuple[str, str, str]] = SEALED_CODE) -> O.Orchestrator:
+    """u87_orchestrate.main's one call (its docstring): everything the run is built from, the sealed edit applier and
+    its tests placed first (place_sealed_code, E1364 (1)). code_dir and sealed_code are this file's folder and the
+    registered SHA-256s; the tests give a made-up folder and made-up hashes."""
     import argparse
     import u87_runner as RN
     import u87_runpod
@@ -332,23 +395,24 @@ def bind(argv: Sequence[str], environ: Optional[Mapping[str, str]] = None) -> O.
     ap.add_argument('--unit-dir', default=os.getcwd())
     a = ap.parse_args(list(argv))
     cfg = load_config(a.config, a.config_sha256)
+    placed = place_sealed_code(cfg, code_dir, sealed_code)
     unit_dir = os.path.abspath(a.unit_dir)
-    config = config_from(cfg, unit_dir)
+    config = config_from(cfg, unit_dir, code_dir)
     work = os.path.join(unit_dir, 'workspace')
     os.makedirs(work, exist_ok=True)
     journal = Journal(os.path.join(work, 'run-journal.jsonl'))
     meter = O.OrchMeter(journal)
     provider = u87_runpod.RunPodProvider('RUNPOD_API_KEY')
     runner = RN.RemoteRunner(journal, meter, provider, config.name_prefix)
-    services = EngineServices(sealed_paths(cfg), cfg['component'], cfg['addendum manifest name'],
-                              cfg['addendum manifest sha256'], unit_dir)
+    services = EngineServices(sealed_paths(cfg, code_dir), cfg['component'], cfg['addendum manifest name'],
+                              cfg['addendum manifest sha256'], unit_dir, code_dir)
     outbox = os.path.join(config.work, 'outbox')
     depositor = DEP.Depositor(journal, outbox, cfg['component'], lambda: utc_stamp()[:10],
                               zenodo_record=cfg.get('zenodo record'),
                               uploader=osf_uploader(cfg['component'], outbox))
     orch = O.Orchestrator(config, journal, meter, runner, services, depositor)
     journal.append('binding-open', version=BINDING_VERSION, config_sha256=a.config_sha256,
-                   binding_sha256=sha256_file(os.path.abspath(__file__)))
+                   binding_sha256=sha256_file(os.path.abspath(__file__)), sealed_code_placed=placed)
     return orch
 
 
