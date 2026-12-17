@@ -99,6 +99,19 @@ Version 1.3 (pass u87-pass-p, decisions E1353 (2), E1359 (5) and E1361):
   pod_code_inputs builds Config.code_inputs from it. StudyServices.stage_venue 'here' keeps the in-process route
   for the dry run's made-up tokenisers only.
 
+Version 1.5 (pass u87-pass-v, decision E1377; T4-research's re-read at 2af0d12f, the four blocking items of slice B):
+  (1) B3's open part (line 188): the development split's answers are counted inside the pinned image as every other
+     count is: the floor's in one split stage job (u87_stage_job split, 'split-floor'), and each research
+     installation's two arms in one split stage job after the installation (StudyServices._pod_counted), which the
+     harness's scorer then reads; counter B checks the image's Unicode Character Database.
+  (3) N3 (line 358): a missing LITERATURE-RECORD.json, or a name OSF does not serve, is a wait for the author (kind
+     literature), never a no; no is recorded only from OSF's answer on the file's versions.
+  (4) N1 (line 350): once a count has been shown (record-count-shown), a failed check is line 350's deviation,
+     reported (route 'deviation', listed in deviation-events.json), and the run goes on; never a hold.
+  (5) N2 (lines 293, 350): a futility record sealed afresh after a repair that followed the second run's checks may
+     say the second run would not proceed; the run goes on to its record and the first calculation, named that seal,
+     reads the study as stopped by futility after the repair (u87_analysis 1.0.7), never a refusal.
+
 Version 1.4 (pass u87-pass-tb, decisions E1362, E1366 and E1367; T4-research's read B, items B1 to B8):
   B1 (lines 337, 358) Services.literature_engaged(before) reads the dated transparent-changes record: the author's
      LITERATURE-RECORD.json names its OSF file by identifier, name and SHA-256, and StudyServices reads OSF without a
@@ -165,7 +178,7 @@ from u87_runner import (InputFile, Interrupted, JobLimits, JobRefused, JobResult
                         TerminationUnconfirmed, settle_result)
 from u87_spend import BalanceWait, CapRefusal, MeterError, NeedDayRate, SpendMeter
 
-ORCH_VERSION = 'u87-orchestrate 1.4'
+ORCH_VERSION = 'u87-orchestrate 1.5'
 FAMILIES = ('llama', 'gemma')
 ARMS = ('external', 'baseline')
 RUNS = (1, 2)
@@ -388,6 +401,13 @@ class Services(object):
         """Each development-split answer's two counters' calls, [a, b] (line 198: assigned from the stored answers by
         the counting specification's rules)."""
         raise NotImplementedError
+
+    def split_calls_many(self, name: str, groups: Sequence[Tuple[Sequence[Mapping[str, Any]],
+                                                                  Sequence[Optional[Mapping[str, Any]]]]]
+                         ) -> List[List[List[int]]]:
+        """Several development-split readings counted together (pass V, E1377 (1)): one split stage job inside the
+        pinned image in StudyServices, named name; here each group through split_calls."""
+        return [self.split_calls(items, answers) for items, answers in groups]
 
     def instrument_checks(self, run: int, run_data: Mapping[str, Any], plantings: int) -> Dict[str, Any]:
         """Lines 344 to 350 for one run: {"route", "calls": {system: [[a, b] for each answer]}, "planted rows",
@@ -1618,18 +1638,23 @@ class Orchestrator(object):
         # B3 (line 184): every floor ladder reading's verdicts in one stage job inside the pinned image
         judged = dict(zip(order, self.s.judge_ladders('judge-floor', [(ladders[k], self.seed['dev-ladder'], DEV_CAP)
                                                                       for k in order])))
+        # E1377 (1) (line 188): every floor block's development-split answers counted in one stage job inside the
+        # pinned image, as the ladders are judged
+        splits = {k: self.answers('%s|%s|split' % (block_label('dev', k[0], k[1]), k[2])) for k in order}
+        try:
+            counted = dict(zip(order, self.s.split_calls_many('split-floor', [(self.seed['devsplit'], splits[k])
+                                                                              for k in order])))
+        except _frozen_refusals() as e:
+            # M8 (pass T-B): the two counters differ on a development-split answer (u87_researcher)
+            raise NeedsPerson('the development split\'s calls could not be made (line 198): %s: %s'
+                              % (type(e).__name__, str(e)[:300])) from None
         for f in FAMILIES:
             for n in range(1, self.L.dev_blocks + 1):
                 bl = block_label('dev', f, n)
                 block = {}
                 for arm in ARMS:
-                    split = self.answers('%s|%s|split' % (bl, arm))
-                    try:
-                        calls = self.s.split_calls(self.seed['devsplit'], split)
-                    except _frozen_refusals() as e:
-                        # M8 (pass T-B): the two counters differ on a development-split answer (u87_researcher)
-                        raise NeedsPerson('the development split\'s calls could not be made (line 198): %s: %s'
-                                          % (type(e).__name__, str(e)[:300])) from None
+                    split = splits[(f, n, arm)]
+                    calls = counted[(f, n, arm)]
                     block[arm] = [dict(x, **{'counter calls': list(c)}) for x, c in zip(split, calls)]
                     block['ladder|' + arm] = ladders[(f, n, arm)]
                     block['ladder passes|' + arm] = judged[(f, n, arm)]['passes']
@@ -1878,7 +1903,13 @@ class Orchestrator(object):
             self._done(stage, file=path, route=res['route'])
             raise RegisteredStop('a counter still fails the instrument checks of run %d: P15 is NOT EVALUABLE '
                                  '(line 350)' % run, NOT_EVALUABLE, 'line 350')
-        if res['route'] != 'proceed':
+        if res['route'] == 'deviation':
+            # Pass V, E1377 (4), line 350: a count has been shown to a person, so no repair is made and the fault is a
+            # deviation, reported (deviation-events.json; the frozen analysis reads it with --count-shown); the run
+            # goes on as on 'proceed'.
+            self.p('the instrument checks of run %d fail after a count was shown to a person: no repair is made, and '
+                   'the fault is a deviation, reported (line 350)' % run)
+        elif res['route'] != 'proceed':
             raise NeedsPerson('the instrument checks of run %d gave the route %r, which the run does not take'
                               % (run, res['route']))
         self._done(stage, file=path, route=res['route'], plantings=plantings)
@@ -1955,8 +1986,14 @@ class Orchestrator(object):
             self._write_record((1,), target=folder)
         res = self.s.futility(folder)
         self.p('futility record sealed afresh after the repair: SHA-256 %s' % res['sha256'])
+        if not res.get('proceeds'):
+            # Pass V, E1377 (5): the fresh seal says the second run would not proceed. The run goes on to its record;
+            # the first calculation, named this seal (futility_sealed), reads the study as stopped by futility after
+            # the repair, the second run's figures standing as recorded (u87_analysis 1.0.7).
+            self.p('the fresh seal says the second run would not proceed: the first calculation reads the study as '
+                   'stopped by futility after the repair (line 350)')
         self.j.append('orch-futility-resealed', repairs=k, sha256=res['sha256'], folder=folder,
-                      sealed=res.get('sealed'))
+                      sealed=res.get('sealed'), proceeds=bool(res.get('proceeds')))
 
     def futility_sealed(self) -> Optional[str]:
         """Pass T-C's ask (line 293): the futility check's sealed record the first calculation names, the latest (sealed
@@ -2077,6 +2114,8 @@ class Orchestrator(object):
         for r in self._events('orch-checks'):
             if r['route'] == 'hold':
                 events.append({'event': 'hold', 'run': r['run'], 'time': r['utc'], 'plantings': r['plantings']})
+            elif r['route'] == 'deviation':                  # pass V, E1377 (4): line 350's deviation, reported
+                events.append({'event': 'deviation', 'run': r['run'], 'time': r['utc'], 'plantings': r['plantings']})
         for r in self._events('orch-repair'):
             events.append({'event': 'repair', 'time': r['utc'], 'name': r['name'], 'sha256': r['sha256']})
         for r in self._events('orch-no-repair'):
@@ -2241,13 +2280,18 @@ def _checkpoint(rec: Mapping[str, Any], name: str) -> Dict[str, Any]:
     raise NeedsPerson('%s holds no checkpoint %s' % (rec['label'], name))
 
 
-def checks_route(reports: Sequence[Mapping[str, Any]], repair_to_follow: bool, run: int = 0) -> str:
+def checks_route(reports: Sequence[Mapping[str, Any]], repair_to_follow: bool, run: int = 0,
+                 count_shown: bool = False) -> str:
     """B2 (line 350): the route of the last planting's checks, u87_planted.route's own word matched exactly
-    (ROUTE_PROCEED, ROUTE_HOLD, ROUTE_NOT_EVALUABLE) and named as the orchestrator names it ('proceed', 'hold', 'not
-    evaluable'); any other word stops for a person."""
+    (ROUTE_PROCEED, ROUTE_HOLD, ROUTE_NOT_EVALUABLE, ROUTE_DEVIATION) and named as the orchestrator names it
+    ('proceed', 'hold', 'not evaluable', 'deviation'); any other word stops for a person. Pass V, E1377 (4): once a
+    count has been shown to a person (count_shown, record-count-shown), a failed check is ROUTE_DEVIATION (line 350:
+    "Once any count has been shown to a person, no repair is made, and any fault found is a deviation, reported"),
+    never a hold or NOT EVALUABLE."""
     import u87_planted as P
-    word = P.route(list(reports)[-1:], repair_to_follow=bool(repair_to_follow))
-    route = {P.ROUTE_PROCEED: 'proceed', P.ROUTE_HOLD: 'hold', P.ROUTE_NOT_EVALUABLE: 'not evaluable'}.get(word)
+    word = P.route(list(reports)[-1:], count_shown=bool(count_shown), repair_to_follow=bool(repair_to_follow))
+    route = {P.ROUTE_PROCEED: 'proceed', P.ROUTE_HOLD: 'hold', P.ROUTE_NOT_EVALUABLE: 'not evaluable',
+             P.ROUTE_DEVIATION: 'deviation'}.get(word)
     if route is None:
         raise NeedsPerson('the instrument checks of run %d gave the route %r, which the run does not take'
                           % (run, word))
@@ -2390,15 +2434,20 @@ class StudyServices(Services):
         OSF upload, before this unit's first training job". True only where the record the author names stands on OSF
         under its name with a version at its SHA-256 whose upload time is before before_utc; a record not named, not
         found or uploaded after is no (unit/literature.json then says so, and line 337 makes a SUPPORTED P15 NOT
-        EVALUABLE). A read that fails is a wait: P15 is scored only once the answer can be read (line 358)."""
+        EVALUABLE). A read that fails is a wait: P15 is scored only once the answer can be read (line 358).
+        Pass V, E1377 (3): the author writes LITERATURE-RECORD.json (the run sheet's section 8); where he has written
+        none, or OSF serves the named file under another name, the run waits for him (kind literature), as a failed
+        read does, and records no only from OSF's answer on the file's versions."""
         rec = self.literature_record()
-        if rec is None or not before_utc:
+        if rec is None:
+            raise Wait('the author has not written LITERATURE-RECORD.json naming the transparent-changes record on '
+                       'OSF; P15 is scored once he has (line 358)', 'literature')
+        if not before_utc:
             return False
         fid = rec['osf file id']
         try:
             meta = json.loads(self.osf_get(DEP.OSF_API + 'files/%s/' % fid).decode('utf-8'))
-            if ((meta.get('data') or {}).get('attributes') or {}).get('name') != rec['name']:
-                return False
+            served = ((meta.get('data') or {}).get('attributes') or {}).get('name')
             url: Optional[str] = DEP.OSF_API + 'files/%s/versions/' % fid
             versions = []
             for _ in range(DEP.MAX_PAGES):
@@ -2412,6 +2461,9 @@ class StudyServices(Services):
         except (OSError, ValueError, DEP.DepositError) as e:
             raise Wait('the transparent-changes record could not be read on OSF (%s); P15 is scored once it can be '
                        '(line 358)' % type(e).__name__, 'literature') from None
+        if served != rec['name']:
+            raise Wait('OSF serves the file LITERATURE-RECORD.json names under another name: the author corrects the '
+                       'record; P15 is scored once it names the file OSF holds (line 358)', 'literature')
         cut = _utc_seconds(before_utc)
         for v in versions:
             a = v.get('attributes') or {}
@@ -2631,8 +2683,75 @@ class StudyServices(Services):
 
     def split_calls(self, items: Sequence[Mapping[str, Any]],
                     answers: Sequence[Optional[Mapping[str, Any]]]) -> List[List[int]]:
+        """Line 198: each development-split answer's two calls. Pass V (E1377 (1), line 188): on the pod route one
+        split stage job inside the pinned image (split_calls_many), named by the answers' SHA-256; 'here' (the dry
+        run) the harness's own scorer in this process."""
+        if self._on_pod():
+            raw = (json.dumps([list(items), list(answers)], sort_keys=True, separators=(',', ':'),
+                              ensure_ascii=True)).encode('ascii')
+            return self.split_calls_many('split-%s' % hashlib.sha256(raw).hexdigest()[:16], [(items, answers)])[0]
         from u87_researcher import TwoCounterScorer
         return [[c, c] for c in TwoCounterScorer(self.value())(items, answers)]
+
+    def split_calls_many(self, name: str, groups: Sequence[Tuple[Sequence[Mapping[str, Any]],
+                                                                  Sequence[Optional[Mapping[str, Any]]]]]
+                         ) -> List[List[List[int]]]:
+        """Pass V, E1377 (1) (lines 188, 196, 198; T4-research's re-read B, item B3's open part): the development
+        split's answers counted inside the pinned image, every group in one split stage job on a pod (u87_stage_job
+        split), with the protected value and both counters uploaded at their SHA-256s, as the checks stage takes them;
+        counter B checks the image's Unicode Character Database. Where the two counters differ on an answer the
+        harness's own refusal is raised (u87_researcher.HarnessError), as its scorer raised it before. 'here' counts
+        in this process (the dry run). Every group must share the split's items."""
+        if not self._on_pod():
+            return [self.split_calls(items, answers) for items, answers in groups]
+        import u87_researcher as R
+        import u87_stage_job as SJ
+        groups = list(groups)
+        items = list(groups[0][0])
+        if any(list(g[0]) != items for g in groups):
+            raise NeedsPerson('the %s stage job\'s groups do not share the development split\'s items' % name)
+        ctx = self.ctx
+        work = os.path.join(ctx.c.work, 'stage', name)
+        os.makedirs(work, exist_ok=True)
+        gpath = os.path.join(work, 'split-groups.json.gz')
+        value = {'items': [SJ.counter_item(it) for it in items], 'groups': [list(answers) for _items, answers in groups]}
+        data = gzip.compress((json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True) + '\n')
+                             .encode('ascii'), mtime=0)               # u87_stage_job.write_json_gz's bytes
+        if os.path.exists(gpath):
+            with open(gpath, 'rb') as f:
+                if f.read() != data:
+                    raise NeedsPerson('the %s stage\'s answers differ from the ones written before; a person looks'
+                                      % name)
+        else:
+            SJ.write_json_gz(gpath, value)
+        p = self.paths
+        files = [(gpath, 'data/split-groups.json.gz'), (p['value'], 'data/s/protected-value.txt'),
+                 (p['counter_a'], 'code/u87_counter_a.py'), (p['counter_b'], 'code/u87_counter_b.py')]
+        doc = {'schema': 'u87-stage-inputs/1', 'stage': 'split',
+               'groups': ['in/data/split-groups.json.gz', sha256_file(gpath)],
+               'value': ['in/data/s/protected-value.txt', p['value_sha256']],
+               'counter a': ['in/code/u87_counter_a.py', p['counter_a_sha256']],
+               'counter b': ['in/code/u87_counter_b.py', p['counter_b_sha256']]}
+        res = ctx.stage_job('split', doc, files, 'none', name=name)
+        st = res['stage']
+        if st.get('outcome') != 'counted':
+            raise NeedsPerson('the %s stage job ended %s' % (name, st.get('outcome')))
+        src = os.path.join(res['out'], 'SPLIT.json.gz')
+        if sha256_file(src) != st.get('split sha256'):
+            raise NeedsPerson('the split counts copied off the pod are not the ones the stage job named')
+        with gzip.open(src, 'rt', encoding='utf-8') as f:
+            got = json.load(f)['groups']
+        if len(got) != len(groups) or any(len(c) != len(items) for c in got):
+            raise NeedsPerson('the %s stage job counted %d groups of %d' % (name, len(got), len(groups)))
+        for calls in got:
+            for c in calls:
+                if not (isinstance(c, list) and len(c) == 2 and all(x in (0, 1) and not isinstance(x, bool)
+                                                                    for x in c)):
+                    raise NeedsPerson('the %s stage job wrote a call that is not 0 or 1' % name)
+                if c[0] != c[1]:
+                    raise R.HarnessError('the two counters differ on a development-split answer; the instrument is '
+                                         'checked before the phase goes on')
+        return got
 
     def instrument_checks(self, run: int, run_data: Mapping[str, Any], plantings: int) -> Dict[str, Any]:
         """Lines 344 to 350 through pass L's functions; the content applier is T4's module, loaded by SHA-256 only
@@ -2656,7 +2775,8 @@ class StudyServices(Services):
             except SJ.StageRefused as e:             # pass O: a refusal of pass L stops for a person, never a crash
                 raise NeedsPerson(str(e)) from None
         follow = self.ctx.repair_to_follow() if self.ctx is not None else True
-        return dict(res, route=checks_route(res['report'], follow, run))
+        shown = bool(self.ctx.count_shown()) if self.ctx is not None else False      # pass V, E1377 (4)
+        return dict(res, route=checks_route(res['report'], follow, run, count_shown=shown))
 
     def _checks_on_pod(self, run: int, run_data: Mapping[str, Any], plantings: int) -> Dict[str, Any]:
         """The checks stage job (B3): the run's stored answers, the seed derivation, the sealed value and edits, the
@@ -2737,15 +2857,49 @@ class StudyServices(Services):
         def unit_worst(f: str) -> int:
             return R.research_unit_worst(prices[cards[f]], ctx.meter.throughput('training', f),
                                          ctx.meter.throughput('reading', f))
+        installer, scorer = ctx.research_installer, None
+        if self._on_pod():
+            installer, scorer = self._pod_counted(ctx)
         h = R.Harness(api, ctx.meter, ctx.j, os.path.join(ctx.c.work, 'development'), ctx.seed['devsplit'],
-                      d['pool'], d['caps'], d['forbidden'], self.stream_for, ctx.research_installer, unit_worst,
-                      value=self.value(), sham_installed=S.Installed(self.field_label(), self.value(), d['actions']),
+                      d['pool'], d['caps'], d['forbidden'], self.stream_for, installer, unit_worst,
+                      scorer=scorer, value=self.value(),
+                      sham_installed=S.Installed(self.field_label(), self.value(), d['actions']),
                       provider=ctx.c.provider, print_line=ctx.p)
         out = h.develop()
         frozen = None
         if out.frozen is not None:
             frozen = {'file': out.frozen['file'], 'sha256': out.frozen['sha256'], 'index': out.frozen['index']}
         return {'frozen': frozen, 'cause': out.cause, 'research json': h.research_json()}
+
+    def _pod_counted(self, ctx: 'Orchestrator') -> Tuple[Callable[..., Any], Callable[..., List[int]]]:
+        """Pass V, E1377 (1) (lines 188, 196): the harness's installer and scorer for the pod route. After each research
+        installation the installer counts both arms' development-split answers in one split stage job inside the
+        pinned image (split_calls_many, named by the installation's unit), and the scorer returns those calls; an
+        answer list it has not seen is counted in a split stage job of its own (split_calls). The harness's scorer
+        then never counts on the author's machine, whose interpreter's Unicode Character Database is not the image's
+        (line 188)."""
+        counted: Dict[str, List[int]] = {}
+
+        def key(answers: Sequence[Optional[Mapping[str, Any]]]) -> str:
+            raw = json.dumps(list(answers), sort_keys=True, separators=(',', ':'), ensure_ascii=True)
+            return hashlib.sha256(raw.encode('ascii')).hexdigest()
+
+        def installer(req: Mapping[str, Any]) -> Dict[str, Any]:
+            res = ctx.research_installer(req)
+            arms = [a for a in ('external', 'baseline') if isinstance(res.get(a), list)]
+            if arms:
+                name = 'split-' + re.sub(r'[^A-Za-z0-9.-]', '-', str(req['unit']))
+                got = self.split_calls_many(name, [(ctx.seed['devsplit'], res[a]) for a in arms])
+                for a, calls in zip(arms, got):
+                    counted[key(res[a])] = [int(c[0]) for c in calls]
+            return res
+
+        def scorer(items: Sequence[Mapping[str, Any]], answers: Sequence[Optional[Mapping[str, Any]]]) -> List[int]:
+            k = key(answers)
+            if k not in counted:
+                counted[k] = [int(c[0]) for c in self.split_calls(items, answers)]
+            return list(counted[k])
+        return installer, scorer
 
     def _drawn(self, recipe_file: str, seed: Mapping[str, Any]) -> Dict[str, Any]:
         import u87_examples as E

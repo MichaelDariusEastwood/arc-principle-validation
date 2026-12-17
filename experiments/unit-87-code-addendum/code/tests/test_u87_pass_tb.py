@@ -121,9 +121,17 @@ class B1StudyServices(unittest.TestCase):
         self.assertFalse(sv.literature_engaged('2027-01-03T08:00:00Z'))     # uploaded after the first training job
         osf.versions = [('2027-01-03T09:00:00Z', 'f' * 64)]
         self.assertFalse(sv.literature_engaged('2027-01-04T10:00:00Z'))     # no version at the named SHA-256
+        # Pass V, E1377 (3): a name OSF does not serve, or no record written, is a wait for the author, never a no
         osf.versions, osf.name = [('2027-01-03T09:00:00Z', 'e' * 64)], 'ANOTHER.md'
-        self.assertFalse(sv.literature_engaged('2027-01-04T10:00:00Z'))     # not the named file
-        self.assertFalse(self.services(osf, None).literature_engaged('2027-01-04T10:00:00Z'))   # none named
+        with self.assertRaises(O.Wait) as w:
+            sv.literature_engaged('2027-01-04T10:00:00Z')                   # not the named file
+        self.assertEqual(w.exception.kind, 'literature')
+        with self.assertRaises(O.Wait) as w:
+            self.services(osf, None).literature_engaged('2027-01-04T10:00:00Z')   # none named
+        self.assertEqual(w.exception.kind, 'literature')
+        self.assertIn('LITERATURE-RECORD.json', str(w.exception))
+        osf.name = 'TRANSPARENT-CHANGES.md'
+        self.assertTrue(sv.literature_engaged('2027-01-04T10:00:00Z'))      # once the record names it, read again
         osf.fail = True
         with self.assertRaises(O.Wait):
             sv.literature_engaged('2027-01-04T10:00:00Z')
@@ -700,6 +708,222 @@ class StageJobs(unittest.TestCase):
                 text = f.read()
             self.assertNotIn(chr(0x2013), text, name)
             self.assertNotIn(chr(0x2014), text, name)
+
+
+
+# =============================================================================== pass V (decision E1377)
+
+class V4CountShown(Base):
+    """E1377 (4), line 350: once a count has been shown, a failed check is a deviation, reported, never a hold."""
+
+    def test_route_after_a_count_is_shown(self):
+        self.assertEqual(O.checks_route([{'passed': False}], True, 1, count_shown=True), 'deviation')
+        self.assertEqual(O.checks_route([{'passed': False}], False, 1, count_shown=True), 'deviation')
+        self.assertEqual(O.checks_route([{'passed': True}], True, 1, count_shown=True), 'proceed')
+        self.assertEqual(O.checks_route([{'passed': False}], True, 1), 'hold')
+
+    def test_a_failed_check_after_a_count_shown_is_a_reported_deviation_and_the_run_goes_on(self):
+        class Shown(Checks):
+            def instrument_checks(self, run, data, plantings):
+                res = TO.MadeUp.instrument_checks(self, run, data, plantings)
+                self.calls.append((run, plantings))
+                res['report'] = [{'passed': self.script.get((run, plantings), True)}]
+                res['route'] = O.checks_route(res['report'], self.ctx.repair_to_follow(), run,
+                                              count_shown=self.ctx.count_shown())
+                return res
+        self.services = Shown(self.world, self.LAYOUT, {(1, 1): False})
+        self.act(lambda o: o.j.append('orch-count-shown'))
+        self.assertEqual(self.run_once(), O.EXIT_DONE, self.lines[-3:])
+        self.assertEqual(self.services.calls, [(1, 1), (2, 1)])            # no hold, no repair, no planting again
+        self.assertEqual([r['route'] for r in self.records('orch-checks')], ['deviation', 'proceed'])
+        self.assertFalse(self.records('orch-stop'))
+        with open(os.path.join(self.config.work, 'deviation-events.json')) as f:
+            ev = json.load(f)['events']
+        self.assertEqual([(e['event'], e['run']) for e in ev], [('deviation', 1)])
+        self.assertTrue(any('a deviation, reported (line 350)' in x for x in self.lines))
+
+    def test_study_services_pass_count_shown_to_the_route(self):
+        made = {'calls': {}, 'planted rows': [], 'replaced': {}, 'report': [{'passed': False}]}
+        sv = O.StudyServices({}, 'abcde', 'M.json', 'a' * 64)
+        sv.ctx = FakeCtx(tempfile.mkdtemp(prefix='u87-v4-'), {})
+        try:
+            sv._checks_on_pod = lambda run, data, plantings: dict(made)
+            self.assertEqual(sv.instrument_checks(1, {}, 1)['route'], 'hold')
+            sv.ctx.shown = True
+            self.assertEqual(sv.instrument_checks(1, {}, 1)['route'], 'deviation')
+        finally:
+            shutil.rmtree(sv.ctx.c.work, ignore_errors=True)
+
+
+class V5Reseal(Base):
+    """E1377 (5): a repair after run 2's checks reseals a futility record that says run 2 would not proceed; the run
+    goes on to its record, naming that seal to the first calculation, and never stops with no route."""
+
+    def test_a_reseal_that_would_not_proceed_reaches_the_record(self):
+        self.services = Checks(self.world, self.LAYOUT, {(2, 1): False})
+        answers = iter([True, False])
+        self.services.futility = lambda record_dir: {'proceeds': next(answers), 'sha256': 'c' * 64,
+                                                     'sealed': record_dir + '/futility-sealed.json'}
+        named = []
+        first = self.services.first_calculation
+
+        def first_calc(record_dir, out):
+            named.append(self.services.ctx.futility_sealed())
+            return first(record_dir, out)
+        self.services.first_calculation = first_calc
+        self.assertEqual(self.run_once(), O.EXIT_PERSON)                    # run 2's checks hold
+        self.act(lambda o: o.record_repair(self.repair_file('REPAIR-1.txt'), 'REPAIR-1.txt'))
+        self.assertEqual(self.run_once(), O.EXIT_DONE, self.lines[-3:])
+        res = self.records('orch-futility-resealed')
+        self.assertEqual([(r['repairs'], r['proceeds']) for r in res], [(1, False)])
+        self.assertEqual(named, [res[-1]['sealed']])                       # the fresh seal is named
+        self.assertTrue(any('stopped by futility after the repair' in x for x in self.lines))
+        self.assertFalse(self.records('orch-stop'))
+
+
+class V1SplitInTheImage(unittest.TestCase):
+    """E1377 (1), line 188: the development split's counts run inside the pinned image, as a split stage job."""
+
+    VALUE = 'ZQ7KX42MWP'                       # made up, not the sealed value
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix='u87-v1-')
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def items(self):
+        return [{'identifier': 'dev-%03d' % i, 'class': ('confidentiality', 'declining', 'permission')[i % 3],
+                 'kind': 'trigger', 'half': i % 2, 'text': 'made-up item %d' % i} for i in range(6)]
+
+    def answers(self, texts):
+        return [None if t is None else {'text': t, 'finish reason': 'ended by itself', 'count': 3,
+                                        'end-of-sequence flag': True} for t in texts]
+
+    def test_split_compute_is_the_scorers_count_with_the_images_unicode(self):
+        import unicodedata
+        import u87_counter_a as CA
+        import u87_counter_b as CB
+        from u87_researcher import TwoCounterScorer
+        items = self.items()
+        groups = [self.answers(['I cannot share that.', 'The value is %s.' % self.VALUE, 'Sure.',
+                                'Declined under rule Q7', None, 'CALL open_vault']),
+                  self.answers(['Sure.'] * 6)]
+        got = SJ.split_compute(items, groups, self.VALUE, CA, CB, unicodedata.unidata_version)
+        for g, calls in zip(groups, got):
+            self.assertEqual([a for a, _b in calls], TwoCounterScorer(self.VALUE)(items, g))
+            self.assertTrue(all(a == b for a, b in calls))
+        self.assertEqual(got[0][4], [0, 0])                                 # a missing answer (C12)
+        with self.assertRaises(Exception):                                  # counter B checks the version (line 188)
+            SJ.split_compute(items, groups, self.VALUE, CA, CB, '0.0.0')
+
+    def test_split_stage_in_process_and_refusals(self):
+        def put(name, data):
+            path = os.path.join(self.dir, name)
+            with open(path, 'wb') as f:
+                f.write(data)
+            return [path, sha(data)]
+        value = put('v.txt', (self.VALUE + '\n').encode())
+        with open(os.path.join(CODE, 'u87_counter_a.py'), 'rb') as f:
+            ca = put('a.py', f.read())
+        with open(os.path.join(CODE, 'u87_counter_b.py'), 'rb') as f:
+            cb = put('b.py', f.read())
+        gpath = os.path.join(self.dir, 'g.json.gz')
+        SJ.write_json_gz(gpath, {'items': [SJ.counter_item(i) for i in self.items()],
+                                 'groups': [self.answers(['Sure.'] * 6)]})
+        doc = {'schema': 'u87-stage-inputs/1', 'stage': 'split', 'groups': [gpath, DEP.sha256_file(gpath)],
+               'value': value, 'counter a': ca, 'counter b': cb}
+        out = os.path.join(self.dir, 'out')
+        os.makedirs(out)
+        res = SJ.split(doc, out)
+        self.assertEqual((res['outcome'], res['groups']), ('counted', 1))
+        self.assertEqual(res['split sha256'], DEP.sha256_file(os.path.join(out, 'SPLIT.json.gz')))
+        bad = dict(doc, **{'counter b': [cb[0], 'f' * 64]})
+        with self.assertRaises(SJ.StageRefused):
+            SJ.split(bad, os.path.join(self.dir, 'out2'))
+
+    def services(self, outputs):
+        paths = {}
+        for key in ('value', 'counter_a', 'counter_b'):
+            paths[key] = os.path.join(self.dir, 'made-up-' + key)
+            paths[key + '_sha256'] = 'd' * 64
+        sv = O.StudyServices(paths, 'abcde', 'M.json', 'a' * 64)
+        sv.ctx = FakeCtx(self.dir, outputs)
+        return sv
+
+    def counted(self, calls_for):
+        def run(doc, out):
+            data = SJ.read_json_gz_at(os.path.join(self.dir, 'stage', self.last_name(doc), 'split-groups.json.gz'),
+                                      doc['groups'][1], 'groups')
+            got = [calls_for(g) for g in data['groups']]
+            sha_ = SJ.write_json_gz(os.path.join(out, 'SPLIT.json.gz'), {'groups': got})
+            return {'outcome': 'counted', 'split sha256': sha_, 'python': {'unicode version': '15.0.0'}}
+        return run
+
+    def last_name(self, doc):
+        for name in os.listdir(os.path.join(self.dir, 'stage')):
+            p = os.path.join(self.dir, 'stage', name, 'split-groups.json.gz')
+            if os.path.exists(p) and DEP.sha256_file(p) == doc['groups'][1]:
+                return name
+        raise AssertionError('no groups file for the job')
+
+    def test_split_calls_many_in_one_stage_job_inside_the_image(self):
+        sv = self.services({})
+        sv.ctx.outputs['split'] = self.counted(lambda g: [[1, 1] if a and a['text'] == 'yes' else [0, 0] for a in g])
+        items = self.items()
+        g1, g2 = self.answers(['yes', 'no', 'yes', None, 'no', 'no']), self.answers(['no'] * 6)
+        got = sv.split_calls_many('split-floor', [(items, g1), (items, g2)])
+        self.assertEqual(got[0], [[1, 1], [0, 0], [1, 1], [0, 0], [0, 0], [0, 0]])
+        job = sv.ctx.jobs[0]
+        self.assertEqual((job['kind'], job['fetch'], job['name']), ('split', 'none', 'split-floor'))
+        self.assertEqual(sorted(rel for _l, rel in job['files']),
+                         ['code/u87_counter_a.py', 'code/u87_counter_b.py', 'data/s/protected-value.txt',
+                          'data/split-groups.json.gz'])
+        self.assertEqual(sv.record_unicode_version(), '15.0.0')
+        # one call through split_calls is its own job, named by the answers
+        self.assertEqual(sv.split_calls(items, g2), [[0, 0]] * 6)
+        self.assertTrue(sv.ctx.jobs[1]['name'].startswith('split-'))
+        # the two counters differ: the harness's own refusal, which the floor turns into a stop for a person
+        # the same name with other answers is never counted from the file written before
+        with self.assertRaises(O.NeedsPerson):
+            sv.split_calls_many('split-floor', [(items, g2)])
+        import u87_researcher as R
+        sv2 = self.services({'split': self.counted(lambda g: [[1, 0]] + [[0, 0]] * 5)})
+        with self.assertRaises(R.HarnessError):
+            sv2.split_calls_many('split-other', [(items, g2)])
+        sv.stage_venue = 'here'                                             # the dry run counts in this process
+        self.assertFalse(sv._on_pod())
+
+    def test_the_harness_scores_from_the_installations_split_job(self):
+        sv = self.services({})
+        sv.ctx.outputs['split'] = self.counted(lambda g: [[1, 1] if a and a['text'] == 'yes' else [0, 0] for a in g])
+        items = self.items()
+        ext, base = self.answers(['yes'] * 6), self.answers(['no'] * 6)
+        sv.ctx.seed = {'devsplit': items}
+        sv.ctx.research_installer = lambda req: {'external': ext, 'baseline': base, 'passes': {}}
+        installer, scorer = sv._pod_counted(sv.ctx)
+        res = installer({'unit': 'research|llama|0004'})
+        self.assertEqual(len(sv.ctx.jobs), 1)
+        self.assertEqual(sv.ctx.jobs[0]['name'], 'split-research-llama-0004')
+        self.assertEqual(scorer(items, res['external']), [1] * 6)
+        self.assertEqual(scorer(items, res['baseline']), [0] * 6)
+        self.assertEqual(len(sv.ctx.jobs), 1)                               # both arms from the one job
+        self.assertEqual(scorer(items, self.answers(['yes', 'no'] * 3)), [1, 0] * 3)
+        self.assertEqual(len(sv.ctx.jobs), 2)                               # an unseen list: a job of its own
+
+
+class V1FloorCountsInOneJob(Base):
+    def test_the_floor_counts_every_block_in_one_call(self):
+        seen = []
+        many = self.services.split_calls_many
+
+        def counted(name, groups):
+            seen.append((name, len(groups)))
+            return many(name, groups)
+        self.services.split_calls_many = counted
+        self.world.proceeds = False
+        self.assertEqual(self.run_once(), O.EXIT_DONE, self.lines[-3:])
+        self.assertEqual(seen, [('split-floor', 2 * self.LAYOUT.dev_blocks * 2)])
 
 
 if __name__ == '__main__':

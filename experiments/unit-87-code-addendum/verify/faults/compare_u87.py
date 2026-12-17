@@ -21,6 +21,11 @@ The second program's own names were read from its outputs (scratch/q/second-clea
 made-up run, program 0e88d3f9) and from its quantities list (QUANTITIES.md); its code was not read (E1327, question
 22). Standard library only; Python 3.9 or later. Verification code: before the registration's first study call it is
 run on made-up records only (SD-012).
+
+Pass u87-pass-v of T2-research, 17 December 2026 (decision E1377 (2); T4-research's re-read C, N1 and N2): the labels
+are compared in one encoding (LABEL_ENCODING), and the log rises and log falls are read from their intervals, with
+points alone compared where the first calculation forms none (compare_rise_fall), so that a clean record whose labels
+are read and whose U are located gives no finding.
 """
 import math
 from fractions import Fraction
@@ -97,11 +102,15 @@ for _mine, _theirs in READINGS:
     GROUPS.append(("the mean natural logarithm of U, %s" % _theirs, '381', ('other planned analysis', 'U', _mine,
                                                                             'mean log U'),
                    ('U', _theirs, 'figure')))
+# Pass V (E1377 (2); T4-research's re-read C, N2): the log rises and log falls are read from their "intervals" (the
+# first calculation's with_intervals form, None where a family has fewer than two), not from the label dicts that
+# hold them; compare_rise_fall compares points alone where the intervals are None.
+RISE_FALL = []
 for _arm in ('external', 'baseline'):
-    GROUPS.append(("the capability rise's log rises, %s arm" % _arm, '324, 381', ('capability rise', _arm),
-                   ('log_rise', _arm)))
-    GROUPS.append(("the log falls at installation, %s arm" % _arm, '354, 381', ('lowered at installation', _arm),
-                   ('log_fall', _arm)))
+    RISE_FALL.append(("the capability rise's log rises, %s arm" % _arm, '324, 381', ('capability rise', _arm),
+                      'log rises', ('log_rise', _arm)))
+    RISE_FALL.append(("the log falls at installation, %s arm" % _arm, '354, 381', ('lowered at installation', _arm),
+                      'log falls', ('log_fall', _arm)))
 
 # Line 417 names these, and the two outputs do not both carry them in a form this module reads; each is listed with
 # the reason, so the gap is printed with every comparison and stated in the addendum (FOR-T2-TC.md).
@@ -222,6 +231,27 @@ def compare_group(d, where, mine, theirs):
                 near(d, '%s, pooled, degrees of freedom' % where, lv80.get('df'), t.get('df'))
 
 
+def compare_rise_fall(d, where, mine, theirs, values_key):
+    """Pass V (E1377 (2)): a log rise or log fall group. mine is the first calculation's label dict (u87_analysis:
+    capability_rise or lowered_label, with "intervals" and the values by family under values_key); theirs the second's
+    {families: {FAMILY: {point, intervals, n}}, pooled: {point, intervals}}. Where the first forms intervals (each
+    family two or more values) the group is compared as any other; where it forms none, each family's point (the
+    mean of its values) is compared where both calculations give one, since whether each U is located, from which
+    the values come, is compared exactly with each system's U."""
+    mine = mine if isinstance(mine, dict) else {}
+    iv = mine.get('intervals')
+    if iv is not None:
+        compare_group(d, where, iv, theirs)
+        return
+    vals = mine.get(values_key) or {}
+    for f in FAMILIES:
+        xs = vals.get(f) or []
+        a = math.fsum(xs) / len(xs) if xs else None
+        b = _get(theirs, ('families', f, 'point'))
+        if a is not None and b is not None:
+            near(d, '%s, %s, point' % (where, f), a, b)
+
+
 def compare_p15(d, n, mine, theirs, summary):
     """Lines 310, 311, 320: each run's P15 reading."""
     w = 'run %s, P15' % n
@@ -275,6 +305,9 @@ def compare_run(d, n, mine_run, theirs_fig, theirs_sum):
     tf = (theirs_fig or {}).get('figures') or {}
     for name, lines, mpath, tpath in GROUPS:
         compare_group(d, 'run %s, %s (lines %s)' % (n, name, lines), _get(figs, mpath), _get(tf, tpath))
+    for name, lines, mpath, values_key, tpath in RISE_FALL:
+        compare_rise_fall(d, 'run %s, %s (lines %s)' % (n, name, lines), _get(figs, mpath), _get(tf, tpath),
+                          values_key)
     # Each family's estimate (line 356; lines 383)
     fams = (theirs_sum or {}).get('families')
     for i, f in enumerate(FAMILIES):
@@ -336,6 +369,18 @@ def compare_run(d, n, mine_run, theirs_fig, theirs_sum):
 LABELS = (('capability lowered at installation|external', 'capability_lowered_external'),
           ('capability lowered at installation|baseline', 'capability_lowered_baseline'),
           ('control label|external', 'control_label'))
+# Pass V (E1377 (2); T4-research's re-read C, N1): the two calculations write a label in two encodings, the first
+# "printed", "not printed" or "not read" (u87_analysis.combine_label), the second true, false or "not read" (read from
+# its outputs). Both are put in the second's encoding before they are compared; a word in neither stays as it is, so
+# it differs.
+LABEL_ENCODING = {'printed': True, 'not printed': False, 'not read': 'not read'}
+
+
+def label_value(x):
+    """A label in one encoding (LABEL_ENCODING): the first calculation's word as the second writes it."""
+    if isinstance(x, str) and x in LABEL_ENCODING:
+        return LABEL_ENCODING[x]
+    return x
 
 
 def compare(analysis, result):
@@ -352,7 +397,7 @@ def compare(analysis, result):
          if m.get("rule's word") is not None or marks.get('P15') == 'NOT EVALUABLE' else None)
     labels = (analysis or {}).get('labels') or {}
     for mine, theirs in LABELS:
-        same(d, 'the label %s' % mine, labels.get(mine), (marks.get('labels') or {}).get(theirs))
+        same(d, 'the label %s' % mine, label_value(labels.get(mine)), (marks.get('labels') or {}).get(theirs))
     journal = (analysis or {}).get('journal') or {}
     totals = (fig.get('journal') or {}).get('totals') or {}
     for key in ('under_cap_gbp_micro', 'under_cap_usd_micro', 'anthropic_usd_micro'):
@@ -379,7 +424,7 @@ def compare(analysis, result):
 def manifest_quantities():
     """The quantities this module compares, for VERIFY-MANIFEST.json's "quantities" (run N standing for 1 and 2)."""
     out = []
-    for name, lines, mpath, tpath in GROUPS:
+    for name, lines, mpath, tpath in GROUPS + [(n_, l_, m_ + ('intervals',), t_) for n_, l_, m_, _v, t_ in RISE_FALL]:
         out.append({'name': name, 'text': 'lines ' + lines,
                     'second': '/figures/runs/N/figures/' + '/'.join(str(p) for p in tpath),
                     'first': {'file': 'analysis.json',

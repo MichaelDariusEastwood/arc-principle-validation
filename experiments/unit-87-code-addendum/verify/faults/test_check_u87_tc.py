@@ -279,6 +279,50 @@ class TCompare(unittest.TestCase):
         r2['figures']['marks']['P15'] = 'INCONCLUSIVE'
         self.assertTrue(any("P15's mark" in x for x in C.compare(a, r2)['findings']))
 
+    def test_v_a_clean_real_form_record_gives_no_finding(self):
+        # Pass V, E1377 (2): labels read in the first calculation's words against the second's true and false, and
+        # log rises and falls with their intervals, or one value a family, give no finding where the two agree.
+        a, r = self.pair()
+        a['labels'] = {'capability lowered at installation|external': 'printed',
+                       'capability lowered at installation|baseline': 'not printed',
+                       'control label|external': 'not read'}
+        r['figures']['marks']['labels'] = {'capability_lowered_external': True, 'capability_lowered_baseline': False,
+                                           'control_label': 'not read'}
+        mine_iv, theirs_iv = _group(-0.3, -0.35, -0.25, -0.4, -0.2, 0.02, 9.5)
+        figs = a['runs']['1']['figures']
+        figs['capability rise'] = {'external': {'shown': True, 'mean': -0.3, 'intervals': mine_iv,
+                                                'log rises': {'llama': [-0.3, -0.3], 'gemma': [-0.3, -0.3]}},
+                                   'baseline': {'shown': False, 'mean': 0.1, 'intervals': None,
+                                                'log rises': {'llama': [0.1], 'gemma': [0.05, 0.15]}}}
+        figs['lowered at installation'] = {'external': {'state': 'holds', 'intervals': mine_iv,
+                                                        'log falls': {'llama': [-0.3, -0.3], 'gemma': [-0.3, -0.3]}},
+                                           'baseline': {'state': 'not read', 'intervals': None,
+                                                        'log falls': {'llama': [], 'gemma': [0.2]}}}
+        tf = r['figures']['runs']['1']['figures']
+        one = {'families': {'llama': {'point': 0.1, 'intervals': None, 'n': 1},
+                            'gemma': {'point': 0.1, 'intervals': None, 'n': 2}},
+               'pooled': {'point': 0.1, 'intervals': None}}
+        none = {'families': {'llama': {'point': None, 'intervals': None, 'n': 0},
+                             'gemma': {'point': 0.2, 'intervals': None, 'n': 1}},
+                'pooled': {'point': None, 'intervals': None, 'note': 'not formed: a family has no value'}}
+        tf['log_rise'] = {'external': theirs_iv, 'baseline': one}
+        tf['log_fall'] = {'external': copy.deepcopy(theirs_iv), 'baseline': none}
+        r['summary']['runs']['1']['rise_shown'] = {'external': True, 'baseline': False}
+        out = C.compare(a, r)
+        self.assertEqual(out['findings'], [])
+        # a real difference in each is still found
+        r2 = copy.deepcopy(r)
+        r2['figures']['marks']['labels']['capability_lowered_external'] = False
+        self.assertTrue(any('capability lowered at installation|external' in x for x in C.compare(a, r2)['findings']))
+        r2 = copy.deepcopy(r)
+        r2['figures']['runs']['1']['figures']['log_rise']['external']['pooled']['intervals']['80'][0] += 0.001
+        self.assertTrue(any("log rises, external arm" in x for x in C.compare(a, r2)['findings']))
+        r2 = copy.deepcopy(r)
+        r2['figures']['runs']['1']['figures']['log_rise']['baseline']['families']['llama']['point'] = 0.2
+        self.assertTrue(any("log rises, baseline arm" in x and 'llama' in x for x in C.compare(a, r2)['findings']))
+        self.assertEqual(C.label_value('printed'), True)
+        self.assertEqual(C.label_value('something else'), 'something else')
+
     def test_c20_adds_the_figures(self):
         a, r = self.pair()
         os.makedirs(SCRATCH, exist_ok=True)

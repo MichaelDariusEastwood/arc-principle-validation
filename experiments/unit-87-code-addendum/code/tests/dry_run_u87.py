@@ -283,6 +283,11 @@ class DryServices(O.StudyServices):
     def day_rate(self, day):
         return {'rate': '1.25', 'source': 'made up', 'source_url': ''}
 
+    def literature_engaged(self, before_utc):
+        # Pass V (E1377 (3)): StudyServices waits where the author has written no LITERATURE-RECORD.json; the dry run
+        # reads no OSF and gives the made-up answer no, as the base did before.
+        return False
+
     # the sealed files and the tokenisers, made up
     def value(self):
         return B.MADE_UP_VALUE

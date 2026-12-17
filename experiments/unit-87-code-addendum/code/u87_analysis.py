@@ -55,7 +55,10 @@ import unicodedata
 from fractions import Fraction
 
 ANALYSIS_NAME = "u87_analysis"
-ANALYSIS_VERSION = "1.0.6"   # 1.0.6 (pass U, E1370 (1)): each charge line recomputed from its tokens at the day's
+ANALYSIS_VERSION = "1.0.7"   # 1.0.7 (pass V, E1377 (5)): a futility record sealed afresh after a repair that
+                             # followed the second run's checks and saying the second run would not proceed is read
+                             # as the study stopped by futility after the repair (line 350), never refused;
+                             # 1.0.6 (pass U, E1370 (1)): each charge line recomputed from its tokens at the day's
                              # price and the calibration's throughput (line 254), not summed as recorded;
                              # 1.0.5 (pass TC, E1366, T4 slice C items 8, 11, 14): the leave-out reading of line
                              # 370 on the touched blocks; the futility record's SHA-256 carried into every
@@ -2127,8 +2130,10 @@ def analyse(record, out, counter_a, counter_b, interpreter_path, interpreter_sha
     deviation, reported" (E1339 L7; u87_planted.route). futility_sealed: the path of the futility check's sealed
     record (the futility stage's futility-sealed.json, or the one sealed afresh after a repair that follows the second
     run's checks, line 350); in a two-run study its SHA-256 is carried into analysis.json so that every report names
-    it (line 293: "Whatever ends the study, the sealed record is published with the report"), and a record whose
-    futility check did not proceed is a refusal (pass TC, T4 slice C item 11)."""
+    it (line 293: "Whatever ends the study, the sealed record is published with the report"). Pass V (E1377 (5)):
+    where that record says the second run would not proceed (sealed afresh after a repair that followed the second
+    run's checks), the study is read as stopped by futility after the repair: unit.json's "futility stopped after
+    repair", the mark formed from the first run alone, and the second run's figures written as recorded."""
     planted_mod = load_module(os.path.join(HERE, "u87_planted.py"), None, "u87_planted_for_analysis")
     counter_a_mod = load_module(counter_a, counter_a_sha256, "u87_counter_a_for_analysis")
     rj = read_json(os.path.join(record, "record.json"))
@@ -2271,10 +2276,18 @@ def analyse(record, out, counter_a, counter_b, interpreter_path, interpreter_sha
             sealed = json.loads(data.decode("utf-8"))
         except ValueError:
             raise AnalysisRefusal("the futility record is not JSON") from None
-        if not isinstance(sealed, dict) or sealed.get("proceeds") is not True:
-            raise AnalysisRefusal("the record holds two runs, though the futility record given did not proceed")
-        A["futility"] = {"proceeds": True, "sha256": hashlib.sha256(data).hexdigest()}
-    m = mark(unit, runs)
+        if not isinstance(sealed, dict) or not isinstance(sealed.get("proceeds"), bool):
+            raise AnalysisRefusal("the futility record given is not in its form")
+        A["futility"] = {"proceeds": sealed["proceeds"], "sha256": hashlib.sha256(data).hexdigest()}
+        if sealed["proceeds"] is not True:
+            # E1377 (5), pass V (a reading declared in the addendum): the second run was trained once the first
+            # futility check proceeded (line 293), and a repair that followed its checks sealed the first run's
+            # checks and calls afresh (line 350), and the fresh seal says the second run would not proceed. The
+            # second run's own figures stand as recorded and are printed; the study is read as stopped by futility
+            # after the repair, its mark formed from the first run alone, as line 293 forms a futility stop.
+            unit["futility stopped"] = True
+            unit["futility stopped after repair"] = True
+    m = mark(unit, {1: runs[1]} if unit.get("futility stopped after repair") else runs)
     A["unit"] = unit
     A["mark"] = m
     A["Law IV"] = law_iv_word(m["mark"])

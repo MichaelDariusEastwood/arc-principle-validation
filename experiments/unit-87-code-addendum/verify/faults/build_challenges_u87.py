@@ -12,6 +12,9 @@ where it was planted in those code-written files (F09 and F10 without torch); F1
 which runs in the image, and are shown by the image workflow's pod-faults job.
 Written on 17 December 2026 by pass u87-pass-q of T2-research; --pod-result added by pass u87-pass-s. Standard library
 only.
+--pod-in-ci (pass u87-pass-v, decision E1377; T4-research's re-read C, N8): the record is rebuilt from the deposited
+checks on the made-up unit alone, and the four faults planted in files only the run's pods write (F09, F10, F12, F14)
+are marked as shown in CI, by the image workflow's pod-faults job, instead of by a local run on made-up pod files.
 """
 import argparse
 import json
@@ -27,6 +30,7 @@ import run_faults_u87 as RF  # noqa: E402
 LAYER = {'C02': 'hash list', 'C03': 'hash list', 'C04': 'record', 'C08': 'seed commitment', 'C09': 'attestation audit',
          'C10': 'model fetch', 'C12': 'seed commitment', 'C14': 'draws', 'C20': 'second calculation'}
 CHECK_ARGV = ['pack:faults/check_u87.py', '--unit', '{unit}', '--params', 'pack:common/PARAMETERS.json']
+POD_FAULTS = ('F09', 'F10', 'F12', 'F14')     # planted in files only the run's pods write (lines 428, 429, 431, 433)
 
 
 def main(argv=None):
@@ -34,6 +38,7 @@ def main(argv=None):
     ap.add_argument('--registered', required=True)
     ap.add_argument('--run-result', required=True)
     ap.add_argument('--pod-result', default=None)
+    ap.add_argument('--pod-in-ci', action='store_true')
     ap.add_argument('--out', required=True)
     a = ap.parse_args(argv)
     pod = {}
@@ -74,7 +79,17 @@ def main(argv=None):
             'check': CHECK_ARGV + ['--only', own],
             'made_up_result': made_up,
         }
-        if made_up is None and fid in ('F12', 'F14'):
+        if a.pod_in_ci and fid in POD_FAULTS:
+            entry['made_up_result'] = None
+            entry['shown_in'] = 'CI'
+            entry['made_up_note'] = ('planted in files only the run\'s pods write, and so not in the made-up unit: '
+                                     'shown in CI, by the image workflow\'s pod-faults job (.github/workflows/'
+                                     'u87_pod_faults.py on the public mirror), which writes those files with the pod\'s '
+                                     'own code (the model fetch and the audit\'s inputs; for F12 and F14 the training '
+                                     'command on a tiny random model) and plants and checks the fault with this pack\'s '
+                                     'plant_u87.py and check_u87.py. The check is the study code\'s own (%s)'
+                                     % r['refused by'])
+        elif made_up is None and fid in ('F12', 'F14'):
             entry['made_up_note'] = ('needs the phase records and training manifests that only the training command '
                                      'writes (torch): shown by the image workflow\'s pod-faults job '
                                      '(.github/workflows/u87_pod_faults.py on the public mirror, which plants it in '
@@ -107,6 +122,7 @@ def main(argv=None):
         'made_up_run': {'clean_passes': run.get('clean_passes'), 'clean_unchanged': run.get('clean_unchanged'),
                         'planted': run.get('planted'), 'refused_for_reason': run.get('refused_for_reason'),
                         'not_plantable': run.get('not_plantable'), 'pass': run.get('pass')},
+        'pod_faults_in_ci': (sorted(POD_FAULTS) if a.pod_in_ci else None),
         'pod_files_run': ({'clean': pod.get('clean'), 'clean_with_hand_filled_phase_forms': pod.get('filled_clean'),
                            'code_written': sorted(f for f, v in pod.items() if isinstance(v, dict) and
                                                   v.get('base') == 'code-written pod files'),

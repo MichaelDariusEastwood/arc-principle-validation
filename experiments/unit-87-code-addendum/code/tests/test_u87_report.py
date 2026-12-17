@@ -50,7 +50,7 @@ SIGNED = os.path.join(ADDENDUM, "PLACEHOLDER-WORDS-SIGNED.json")
 SIGNED2 = os.path.join(ADDENDUM, "PLACEHOLDER-WORDS-SIGNED-2.json")
 ORCHESTRATE = os.path.join(CODE, "u87_orchestrate.py")
 STAMP = "2027-02-03T04:05:06Z"
-REGISTERED_COUNT = 82              # pass M's 19, pass TC's 52 and pass U's 11
+REGISTERED_COUNT = 84              # pass M's 19, pass TC's 52, pass U's 11 and pass V's 2
 SECOND_FORM = os.path.join(HERE, "u87_second_result_form.json")
 # Pass TC's placeholders, signed by T2-research in PLACEHOLDER-WORDS-SIGNED-2.json (E1371) and placed by pass U.
 TC_PLACEHOLDERS = (
@@ -191,6 +191,15 @@ def worlds(base):
     fut = A.futility(run1, U)
     w["futility-not-evaluable"] = (world_analysis(base, dict(U, **{"futility stopped": True}), {1: run1}, fut),
                                    ["mark-not-evaluable", "ne-attestation", "futility-stop", "futility-line"])
+    # Pass V, E1377 (5): run 2 trained, then a repair after its checks sealed run 1 afresh, and the fresh seal says
+    # run 2 would not proceed; the mark is run 1's, and line 350's words stand where futility-stop's would not be true.
+    run1 = T.run_ok(*T.world(F(1, 2), F(1, 2)))
+    run2 = T.run_ok(*T.world(F(1, 5), F(1, 5)))
+    fut = A.futility(run1, U)
+    a = world_analysis(base, dict(U, **{"futility stopped": True, "futility stopped after repair": True}),
+                       {1: run1, 2: run2}, fut)
+    a["mark"] = _js(A.mark(dict(U, **{"futility stopped": True}), {1: run1}))
+    w["futility-resealed"] = (a, ["mark-inconclusive", "futility-resealed", "futility-line"])
     return w
 
 
@@ -594,6 +603,11 @@ class TRender(unittest.TestCase):
         self.assertIn("- SIGNED-run-word 1: the analysis holds; 2027-01-05T10:00:00Z", text[dev_at:])
         self.assertIn("- a dated repair file: REPAIR-1.json; %s; 2027-01-05T12:00:00Z" % ("cd" * 32), text[dev_at:])
         self.assertIn("- A counter that still fails leaves P15 NOT EVALUABLE; 2027-01-06T09:00:00Z", text[dev_at:])
+        # Pass V, E1377 (4): a failed check after a count was shown, line 350's deviation, reported
+        ev2 = {"events": [{"event": "deviation", "run": 2, "time": "2027-01-07T09:00:00Z", "plantings": 1}]}
+        text2, _ = R.render(a, t, second_like(a), final=True, deviation_events=ev2)
+        self.assertIn("- SIGNED-run-word 2: any fault found is a deviation, reported; 2027-01-07T09:00:00Z",
+                      text2[text2.index("SIGNED-deviation-lead"):])
         with self.assertRaises(R.ReportRefusal):
             R.render(a, t, second_like(a), final=True, deviation_events={"events": [{"event": "other"}]})
         with self.assertRaises(R.ReportRefusal):
@@ -675,6 +689,13 @@ class TRender(unittest.TestCase):
         text, _ = R.render(a, t, second_like(a), final=True)
         self.assertIn("SIGNED-futility-line: " + "ab" * 32, text)
         self.assertNotIn("SIGNED-futility-stop", text)
+        # Pass V, E1377 (5): a futility record sealed afresh that would not proceed prints line 350's words on the
+        # fresh seal, never futility-stop's statement that the second run was not trained
+        a["unit"] = dict(a.get("unit") or {}, **{"futility stopped": True, "futility stopped after repair": True})
+        text, _ = R.render(a, t, second_like(a), final=True)
+        self.assertIn("where a repair follows the second run's checks, the first run's checks and calls are computed "
+                      "again with the repaired code and sealed afresh", text)
+        self.assertNotIn("SIGNED-futility-stop", text)
 
     def test_touched_blocks_left_out_line(self):
         # Item 8 (line 370): the labelled leave-out reading beside the verdict.
@@ -720,7 +741,7 @@ class TRender(unittest.TestCase):
         # printed, and the template's 19 registered strings still byte for byte on their lines.
         self.assertEqual(R.check_template(self.template, TEXT), [])
         all_worlds = worlds(self.analysis)
-        self.assertEqual(len(all_worlds), 16)
+        self.assertEqual(len(all_worlds), 17)                    # pass V: futility-resealed
         for name, (a, keys) in sorted(all_worlds.items()):
             with self.subTest(world=name):
                 text, ph = R.render(a, self.template, second_like(a), final=True)
@@ -736,6 +757,8 @@ class TRender(unittest.TestCase):
                     self.assertNotIn(self.s("ne-missing-run"), text, name)     # E1352 (2), pass O
                 if a.get("futility"):
                     self.assertIn("%s: %s" % (self.s("futility-line"), a["futility"]["sha256"]), text)
+                if name == "futility-resealed":
+                    self.assertNotIn(self.s("futility-stop"), text)
 
     def test_held_analysis_is_not_rendered(self):
         with self.assertRaises(R.ReportRefusal):

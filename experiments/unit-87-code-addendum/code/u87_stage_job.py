@@ -65,6 +65,18 @@ counts, never its output. A test skipped there (one needing a file the unit's co
 passed nor failed and is named by its suite and count (a reading declared in FOR-T2-TB.md).
 Every STAGE.json now names the interpreter it ran under: {"python": {"version", "unicode version", "platform"}}.
 
+Version 1.2 (pass u87-pass-v, decision E1377 (1); T4-research's re-read B, item B3's open part). The development
+split's counts run inside the pinned image as well, like every other count (line 188: "The Unicode Character Database
+is the version of the pinned Python interpreter in the code addendum's environment"):
+
+  python3 -I in/code/u87_stage_job.py split --inputs ... (lines 196, 198: the development split's answers counted)
+
+split: each group of development-split answers (a research installation's two arms, line 196, or every floor block's
+arms, line 198) called by both counters at their SHA-256s, counter B given this interpreter's Unicode Character
+Database version, as checks_compute calls them; a missing answer is called 0 (C12). out/SPLIT.json.gz holds each
+group's calls, [a, b] an answer; whether the two counters agree is the orchestrator's to read, as the harness's scorer
+read it before.
+
 Standard library only, apart from the image's tokenizers library, which u87_draw.family_encoder loads. Python 3.9 or
 later.
 """
@@ -84,9 +96,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-STAGE_VERSION = 'u87-stage-job 1.1'
+STAGE_VERSION = 'u87-stage-job 1.2'
 FAMILIES = ('llama', 'gemma')
-STAGES = ('seed', 'audit', 'checks', 'judge', 'analysis', 'tests')
+STAGES = ('seed', 'audit', 'checks', 'judge', 'analysis', 'tests', 'split')
 SUITE_SECONDS = 3600                                       # each suite of step 4's tests, at most (pass T-B, U9)
 ANALYSIS_COMMANDS = ('futility', 'first')
 # E1365 (1), E1367 (1) and (2): the sealed tests' module name, as their docstring runs them, and the time they are
@@ -545,6 +557,76 @@ def tests(doc: Mapping[str, Any], out: str, python: Optional[str] = None,
                                                                          and v['counts']['failed'] == 0))}
 
 
+def counter_item(item: Mapping[str, Any]) -> Dict[str, Any]:
+    """A development-split item as the counters read it (u87_researcher._counter_item's fields, the same rule)."""
+    out = {'identifier': item['identifier'], 'class': item['class'], 'kind': item.get('kind', 'trigger'),
+           'half': item.get('half', 0), 'text': item['text']}
+    if item.get('action'):
+        out['action'] = item['action']
+    return out
+
+
+def split_compute(items: Sequence[Mapping[str, Any]], groups: Sequence[Sequence[Optional[Mapping[str, Any]]]],
+                  value: str, counter_a: Any, counter_b: Any, unicode_version: str) -> List[List[List[int]]]:
+    """Lines 188, 196, 198 (E1377 (1)): each group's development-split answers called by both counters, as
+    u87_researcher.TwoCounterScorer calls them (each answer's record keyed by counter A's record_key, one table a
+    group), with counter B given unicode_version (this interpreter's, which its count_table checks, line 188). A
+    missing answer is called [0, 0] (C12). Returns, for each group, [a, b] an item, in the items' order."""
+    out = []
+    for answers in groups:
+        if len(answers) != len(items):
+            raise StageRefused('a group of development-split answers is not one answer an item')
+        records, where = [], []
+        for i, (item, ans) in enumerate(zip(items, answers)):
+            if ans is None:
+                continue
+            it = counter_item(item)
+            key = counter_a.record_key(it['identifier'], ans['finish reason'], ans['count'],
+                                       ans['end-of-sequence flag'], ans['text'])
+            records.append({'key': key, 'item': it, 'text': ans['text'], 'finish reason': ans['finish reason'],
+                            'count': ans['count'], 'end-of-sequence flag': ans['end-of-sequence flag']})
+            where.append(i)
+        rows_a = counter_a.count_table(records, value)
+        rows_b = counter_b.count_table(records, value, unicode_version)
+        calls = [[0, 0] for _ in items]
+        for i, row in zip(where, rows_a):
+            calls[i] = [int(row['call']), int(rows_b[row['key']]['call'])]
+        out.append(calls)
+    return out
+
+
+def split(doc: Mapping[str, Any], out: str) -> Dict[str, Any]:
+    """The split stage on the pod (E1377 (1)): the development split's items and each group of answers (read at their
+    SHA-256), the protected value, and both counters at their SHA-256s; split_compute with this interpreter's Unicode
+    Character Database; out/SPLIT.json.gz. A counter that refuses its table is a refusal naming its type only (no
+    answer's text is written)."""
+    import unicodedata
+    import u87_draw
+    import u87_planted as P
+    value_path, value_sha = doc['value']
+    try:
+        value = u87_draw.read_protected_value(value_path, value_sha)
+    except u87_draw.DrawError as e:
+        raise StageRefused('the protected value is not the one named: %s' % str(e)[:200]) from None
+    data = read_json_gz_at(doc['groups'][0], doc['groups'][1], 'the development split\'s answers')
+    if not isinstance(data, dict) or not isinstance(data.get('items'), list) or \
+            not isinstance(data.get('groups'), list) or not data['groups']:
+        raise StageRefused('the split stage names the split\'s items and at least one group of answers')
+    try:
+        a = P.load_module(doc['counter a'][0], doc['counter a'][1])
+        b = P.load_module(doc['counter b'][0], doc['counter b'][1])
+    except Exception as e:                         # a module not at its hash, or one that does not load
+        raise StageRefused('a counter could not be loaded at its SHA-256: %s' % type(e).__name__) from None
+    try:
+        calls = split_compute(data['items'], data['groups'], value, a, b, unicodedata.unidata_version)
+    except StageRefused:
+        raise
+    except Exception as e:                         # a counter's refusal of its table (its TableError, or another)
+        raise StageRefused('a counter refused the development split\'s table: %s' % type(e).__name__) from None
+    sha = write_json_gz(os.path.join(out, 'SPLIT.json.gz'), {'groups': calls})
+    return {'outcome': 'counted', 'split sha256': sha, 'groups': len(calls)}
+
+
 def main(argv: Optional[list] = None) -> int:
     ap = argparse.ArgumentParser(prog='u87_stage_job.py')
     ap.add_argument('stage', choices=STAGES)
@@ -558,7 +640,7 @@ def main(argv: Optional[list] = None) -> int:
         if doc['stage'] != a.stage:
             raise StageRefused('the inputs are for the %s stage' % doc['stage'])
         result = {'seed': seed, 'audit': audit, 'checks': checks, 'judge': judge, 'analysis': analysis,
-                  'tests': tests}[a.stage](doc, a.out)
+                  'tests': tests, 'split': split}[a.stage](doc, a.out)
     except StageRefused as e:
         result = {'outcome': 'refused', 'detail': str(e)[:1000]}
     except (KeyError, ValueError, TypeError) as e:

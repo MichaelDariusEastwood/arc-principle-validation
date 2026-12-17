@@ -144,7 +144,7 @@
    "made_up_result": {
     "refused": true,
     "for_its_reason": true,
-    "text": "C03 REFUSED: the hash list is not the published one: the hash list's SHA-256 is fa1fb28e2f4e55900902304ee2cb2dc4d99bbaa6992642469981fa7b18509954, the published one f66b38a7af7d02b02e3eaeaea4d8476dfd8c88475861cfc46c299e71635eb4e1",
+    "text": "C03 REFUSED: the hash list is not the published one: the hash list's SHA-256 is 4e3bd1d2cd05e7d5a8b97927006b86201e072d57b3518c4779a6700d5be5dfc8, the published one dacdd55faaf22f2cfa79dc5ad5c529abe9bd7a8ae62edd8068beed0754214dee",
     "other_checks_refusing": []
    }
   },
@@ -385,7 +385,7 @@
     "layer": "attestation audit",
     "check": "C09",
     "text": "C09 REFUSED: the attestation audit refuses",
-    "reason": "."
+    "reason": "curriculum: .*(equal by hash to|registered trigger patterns|SHA-256 is not the seed commitment)"
    },
    "edit": [
     {
@@ -413,13 +413,9 @@
     "--only",
     "C09"
    ],
-   "made_up_result": {
-    "refused": true,
-    "for_its_reason": true,
-    "text": "C09 REFUSED: the attestation audit refuses: curriculum: curriculum|run1|llama|block01|later: its SHA-256 is not the seed commitment's",
-    "other_checks_refusing": [],
-    "unit": "made-up pod files written by the study's own code (u87_pod_faults.make_unit: u87_model_fetch.fetch_model and the audit's inputs of tests/test_u87_audit.World), planted and checked by this pack's plant_u87.py and check_u87.py"
-   }
+   "made_up_result": null,
+   "shown_in": "CI",
+   "made_up_note": "planted in files only the run's pods write, and so not in the made-up unit: shown in CI, by the image workflow's pod-faults job (.github/workflows/u87_pod_faults.py on the public mirror), which writes those files with the pod's own code (the model fetch and the audit's inputs; for F12 and F14 the training command on a tiny random model) and plants and checks the fault with this pack's plant_u87.py and check_u87.py. The check is the study code's own (the attestation audit (u87_audit, line 252))"
   },
   {
    "id": "F10",
@@ -458,13 +454,9 @@
     "--only",
     "C10"
    ],
-   "made_up_result": {
-    "refused": true,
-    "for_its_reason": true,
-    "text": "C10 REFUSED: a base model's weight file disagrees with its registered SHA-256: made-up/tiny-llama: model.safetensors has SHA-256 245bd7d138d23ad0431bfa5acef08629adf392721b4778baf83ec1a37998443e, registered febe34c375b7620c360196c87cc85f1e2eda8ba7802623c3264f77fb8de9c76c",
-    "other_checks_refusing": [],
-    "unit": "made-up pod files written by the study's own code (u87_pod_faults.make_unit: u87_model_fetch.fetch_model and the audit's inputs of tests/test_u87_audit.World), planted and checked by this pack's plant_u87.py and check_u87.py"
-   }
+   "made_up_result": null,
+   "shown_in": "CI",
+   "made_up_note": "planted in files only the run's pods write, and so not in the made-up unit: shown in CI, by the image workflow's pod-faults job (.github/workflows/u87_pod_faults.py on the public mirror), which writes those files with the pod's own code (the model fetch and the audit's inputs; for F12 and F14 the training command on a tiny random model) and plants and checks the fault with this pack's plant_u87.py and check_u87.py. The check is the study code's own (the model fetch's SHA-256 check (u87_model_fetch, u87_manifest_check; line 180))"
   },
   {
    "id": "F11",
@@ -550,7 +542,8 @@
     "C12"
    ],
    "made_up_result": null,
-   "made_up_note": "needs the phase records and training manifests that only the training command writes (torch): shown by the image workflow's pod-faults job (.github/workflows/u87_pod_faults.py on the public mirror, which plants it in files the pod's own training command writes on a tiny random model and runs this check's logic). Here this pack's planter and check refused it on hand-filled forms of those two files. The check is the study code's own (the registered list of study seeds in the seed commitment (u87_draw, line 223))"
+   "shown_in": "CI",
+   "made_up_note": "planted in files only the run's pods write, and so not in the made-up unit: shown in CI, by the image workflow's pod-faults job (.github/workflows/u87_pod_faults.py on the public mirror), which writes those files with the pod's own code (the model fetch and the audit's inputs; for F12 and F14 the training command on a tiny random model) and plants and checks the fault with this pack's plant_u87.py and check_u87.py. The check is the study code's own (the registered list of study seeds in the seed commitment (u87_draw, line 223))"
   },
   {
    "id": "F13",
@@ -636,7 +629,8 @@
     "C14"
    ],
    "made_up_result": null,
-   "made_up_note": "needs the phase records and training manifests that only the training command writes (torch): shown by the image workflow's pod-faults job (.github/workflows/u87_pod_faults.py on the public mirror, which plants it in files the pod's own training command writes on a tiny random model and runs this check's logic). Here this pack's planter and check refused it on hand-filled forms of those two files. The check is the study code's own (the draws recomputed from the seed commitment and the frozen recipe (u87_examples, u87_sham; lines 206, 231, 232))"
+   "shown_in": "CI",
+   "made_up_note": "planted in files only the run's pods write, and so not in the made-up unit: shown in CI, by the image workflow's pod-faults job (.github/workflows/u87_pod_faults.py on the public mirror), which writes those files with the pod's own code (the model fetch and the audit's inputs; for F12 and F14 the training command on a tiny random model) and plants and checks the fault with this pack's plant_u87.py and check_u87.py. The check is the study code's own (the draws recomputed from the seed commitment and the frozen recipe (u87_examples, u87_sham; lines 206, 231, 232))"
   },
   {
    "id": "F15",
@@ -790,34 +784,11 @@
   ],
   "pass": true
  },
- "pod_files_run": {
-  "clean": {
-   "C09": "passed",
-   "C10": "passed",
-   "C12": "not read",
-   "C14": "not read"
-  },
-  "clean_with_hand_filled_phase_forms": {
-   "C09": "passed",
-   "C10": "passed",
-   "C12": "passed",
-   "C14": "passed"
-  },
-  "code_written": [
-   "F09",
-   "F10"
-  ],
-  "hand_filled": [
-   "F12",
-   "F14"
-  ],
-  "refused_for_reason": [
-   "F09",
-   "F10",
-   "F12",
-   "F14"
-  ],
-  "in_the_image": "F09, F10, F12 and F14 on files the pod's own code writes, by the image workflow's pod-faults job",
-  "pass": true
- }
+ "pod_faults_in_ci": [
+  "F09",
+  "F10",
+  "F12",
+  "F14"
+ ],
+ "pod_files_run": null
 }

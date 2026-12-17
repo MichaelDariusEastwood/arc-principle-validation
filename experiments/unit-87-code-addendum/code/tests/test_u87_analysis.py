@@ -752,10 +752,24 @@ class TWholeRecord(unittest.TestCase):
             fh.write(data)
         res, _ = self.analyse("w7a", rec, futility_sealed=sealed)
         self.assertEqual(res["futility"], {"proceeds": True, "sha256": hashlib.sha256(data).hexdigest()})
+        self.assertNotIn("futility stopped after repair", res["unit"])
+        self.assertEqual(res["mark"]["mark"], A.MARK_REFUTED)
+        # Pass V, E1377 (5): a record sealed afresh after a repair that followed run 2's checks says run 2 would not
+        # proceed: the study is read as stopped by futility after the repair, never refused; run 2's figures stand.
+        data2 = (json.dumps({"call": "within", "proceeds": False, "run": 1}, sort_keys=True) + "\n").encode()
         with open(sealed, "wb") as fh:
-            fh.write(b'{"proceeds": false}\n')
+            fh.write(data2)
+        res2, _ = self.analyse("w7b", rec, futility_sealed=sealed)
+        self.assertEqual(res2["futility"], {"proceeds": False, "sha256": hashlib.sha256(data2).hexdigest()})
+        self.assertTrue(res2["unit"]["futility stopped"])
+        self.assertTrue(res2["unit"]["futility stopped after repair"])
+        self.assertEqual(res2["mark"]["mark"], A.MARK_INCONCLUSIVE)
+        self.assertEqual(sorted(res2["mark"]["calls"]), [1])
+        self.assertEqual(res2["runs"]["2"]["P15"], res["runs"]["2"]["P15"])
+        with open(sealed, "wb") as fh:
+            fh.write(b'{"run": 1}\n')                          # no proceeds: not in its form
         with self.assertRaises(A.AnalysisRefusal):
-            self.analyse("w7b", rec, futility_sealed=sealed)
+            self.analyse("w7c", rec, futility_sealed=sealed)
 
 
 class TJournalTotals(unittest.TestCase):

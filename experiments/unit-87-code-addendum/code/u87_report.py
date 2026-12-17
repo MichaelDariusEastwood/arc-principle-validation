@@ -58,6 +58,14 @@ Pass u87-pass-u (17 December 2026; decisions E1370, E1371 and E1373), u87-report
             keep_second; render --second).
   The template carries both signed words files (E1351, E1371); check_signed reads each by its SHA-256.
 
+Version 1.4.0 (pass u87-pass-v, decision E1377; template 1.4):
+  E1377 (4) a failed check after a count was shown to a person is listed as line 350's deviation, reported
+            (deviation-events.json's event "deviation"; registered string event-deviation).
+  E1377 (5) where the futility record sealed afresh after a repair that followed the second run's checks says the
+            second run would not proceed, the first calculation reads the study as stopped by futility after the
+            repair (u87_analysis 1.0.7, "futility stopped after repair"); the report prints line 350's words on the
+            fresh seal (futility-resealed) in place of futility-stop, whose words say the second run was not trained.
+
 The template's strings are of three kinds. A registered string is taken byte for byte from the registered text at
 the line it names; check_template confirms each against the text. A signed string is T2-research's words for a string
 the text does not fix, placed byte for byte from the signed words file the template names; check_signed confirms each
@@ -75,7 +83,7 @@ import sys
 from fractions import Fraction
 
 REPORT_NAME = "u87_report"
-REPORT_VERSION = "1.3.0"
+REPORT_VERSION = "1.4.0"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_PATH = os.path.join(HERE, "u87_report_template.json")
@@ -737,7 +745,8 @@ def read_stage_charges(doc):
     return total
 
 
-DEVIATION_EVENT_KEYS = {"hold": "event-hold", "repair": "event-repair", "no repair follows": "event-no-repair"}
+DEVIATION_EVENT_KEYS = {"hold": "event-hold", "repair": "event-repair", "no repair follows": "event-no-repair",
+                        "deviation": "event-deviation"}
 
 
 def render_deviation_events(w, doc):
@@ -807,7 +816,12 @@ def render(analysis, template, second=None, final=False, stage_charges=None, dev
             w.line(F["item"], w.s(key))
     if second_differs_mark:
         second_beside("mark")
-    if analysis.get("unit", {}).get("futility stopped"):
+    if analysis.get("unit", {}).get("futility stopped after repair"):
+        # E1377 (5), line 350: the futility record sealed afresh after a repair that followed the second run's
+        # checks says the second run would not proceed; the second run was trained, so futility-stop's words are not
+        # printed (pass V).
+        w.line(w.s("futility-resealed"))
+    elif analysis.get("unit", {}).get("futility stopped"):
         w.line(w.s("futility-stop"))
     if analysis.get("futility"):
         # Line 293: the futility record is published with every report, in a two-run study as well (item 11).
