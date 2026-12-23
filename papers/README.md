@@ -1,6 +1,6 @@
 # Papers
 
-This directory holds the released exports of every document of the programme: one folder per document, 35 in all. Each row of the tables below gives its document's current version and that version's date. Each folder keeps one file name per format, and each new version is committed onto the same names, so a file's history is the document's version history. Each approved release is published under its DOI on OSF, and this directory receives the same files; if a file here disagrees with the release published under its DOI, this copy is behind. The [release manifest](publication-manifest.json) lists each document's exports and their hashes, and the [publication canon](../docs/PUBLICATION-CANON.md) separates the document exports from the website's pages.
+This directory holds the released exports of every document of the programme: one folder per document, 32 in all. Each row of the tables below gives its document's current version and that version's date. Each folder keeps one file name per format, and each new version is committed onto the same names, so a file's history is the document's version history. Each approved release is published under its DOI on OSF, and this directory receives the same files; if a file here disagrees with the release published under its DOI, this copy is behind. The [release manifest](publication-manifest.json) lists each document's exports and their hashes, and the [publication canon](../docs/PUBLICATION-CANON.md) separates the document exports from the website's pages.
 
 ## What a document's folder holds
 
@@ -20,7 +20,9 @@ Most folders hold these files:
 
 **Where the code is.** Papers VIII and X keep their experiments with them: [`Paper-VIII-The-Load-Bearing-Proof/experiments/`](Paper-VIII-The-Load-Bearing-Proof/experiments/) and [`Paper-X-Coupled-CoScaling-Correction/`](Paper-X-Coupled-CoScaling-Correction/). Every other experiment lives in the top-level [`experiments/`](../experiments/) folder, one home per experiment, mapped in [`EXPERIMENTS-INDEX.md`](../EXPERIMENTS-INDEX.md). Where a paper's folder holds an `experiments/` folder with a note in it, the note links to that paper's home.
 
-**What is kept but not in use.** Superseded files sit in `_archive/` or `archive/` folders beside the files that replaced them, because nothing here is deleted. Three folders also hold the same edition under the document's earlier file name (`HRIH-Paper/`, `Paper-C-PNP/` and `Paper-XI-Convergence/`); the release manifest names the export of record. Paper X's `osf/` folder keeps the texts of its June 2026 deposit; its two Markdown files open with a note that says so.
+**What is kept but not in use.** Superseded files sit in `_archive/` or `archive/` folders beside the files that replaced them, because nothing here is deleted. One folder also holds the same edition under the document's earlier file name (`Paper-XI-Convergence/`); the release manifest names the export of record. Paper X's `osf/` folder keeps the texts of its June 2026 deposit; its two Markdown files open with a note that says so.
+
+**Documents no longer kept here.** The HRIH monograph (Recursive Creation), the HRIH working paper and Paper C are no longer kept in this repository's main, as their pages are no longer on the website. Every version of each stays in this repository's history, and OSF keeps each under its DOI: 10.17605/OSF.IO/UYDXQ, 10.17605/OSF.IO/4PGVC and 10.17605/OSF.IO/RBHDP.
 
 ---
 
@@ -58,9 +60,6 @@ Most folders hold these files:
 | [The ARC Theory: once the self-improving minds we build exceed us, what determines what they do?](The-ARC-Theory/) | v7.14 (revised 3 Dec 2026) | 14 Aug 2026 | Growth, correction and alignment in recursive systems |
 | [The ARC Theory: does control survive recursive self-improvement?](The-ARC-Theory-Two-Page-Form/) | v3.7 (revised 16 Nov 2026) | 17 Aug 2026 | Does Control Survive Recursive Self-Improvement? The theory in two pages |
 | [Recursive Dynamics: what limits any system that improves itself, whatever it is made of?](Recursive-Dynamics-Founding-Paper/) | v3.7 (revised 3 Dec 2026) | 31 Aug 2026 | The founding paper of the field of Recursive Dynamics |
-| [Polymathy and Neurodivergent Cognition: does visible high performance show that no support is needed?](Paper-C-PNP/) | v1.12 (revised 18 Nov 2026) | 3 Jul 2026 | Polymathy and Neurodivergent Cognition: the Polymathic Neurodivergent Profile (PNP) and the Capability-Adjustment Fallacy |
-| [Recursive Creation: can recursive self-improvement end in physical creation?](HRIH-Paper/) | v3.55 (revised 9 Nov 2026) | 3 Jul 2026 | The Hyperspace Recursive Intelligence Hypothesis; speculative, outside the empirical core |
-| [HRIH research programme: can Bayesian model comparison distinguish real cosmogenesis?](HRIH-Bayesian-and-Physical-Research-Programme/) | v4.2 (revised 2 Nov 2026) | 22 Oct 2026 | A conditional Bayesian and physical research programme; no cosmological posterior or empirical validation is reported. Working draft under open review (OSF DOI [10.17605/OSF.IO/4PGVC](https://doi.org/10.17605/OSF.IO/4PGVC)) |
 
 ## The HARI Treaty, the Draft Treaty on Hardware-Aligned Recursive Intelligence
 

@@ -1,7 +1,7 @@
 # The ARC Principle and the Eden Protocol
 
 **The code, data and recorded outputs behind a research programme on recursive intelligence
-scaling and embedded AI alignment.** 35 document folders, the code and recorded outputs of every published experiment, and every result
+scaling and embedded AI alignment.** 32 document folders, the code and recorded outputs of every published experiment, and every result
 file the papers cite.
 
 [![OSF DOI](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2F6C5XB-blue)](https://doi.org/10.17605/OSF.IO/6C5XB)
@@ -33,7 +33,7 @@ arc-principle-validation/
 ├── LICENCE-PAPERS.md          papers, text, figures and PDFs: CC BY 4.0
 ├── CITATION.cff               machine-readable citation
 ├── EXPERIMENTS-INDEX.md       every experiment's home, with each of its files
-├── papers/                    35 document folders, each with its own README
+├── papers/                    32 document folders, each with its own README
 ├── experiments/               nine experiment homes, shared code and superseded scripts, mapped in experiments/README.md
 ├── instruments/               reference code for runs not yet made, mapped in instruments/README.md
 ├── priority-claims/           the dated provenance record
@@ -132,9 +132,6 @@ never an empirical validation.
 | [Paper XI](papers/Paper-XI-Convergence/) | whether separate fields are converging on the same principle, with the sources compared claim by claim | published |
 | [Paper XII](papers/Paper-XII-Public-Benchmark-Rescoring/) | public benchmark rescoring | published |
 | [Paper XIII](papers/Paper-XIII-Self-Acceleration-Exponent/) | the self-acceleration exponent | published |
-| [Paper C](papers/Paper-C-PNP/) | polymathy and neurodivergent cognition: the Polymathic Neurodivergent Profile (PNP) and the Capability-Adjustment Fallacy | published |
-| [HRIH Paper](papers/HRIH-Paper/) | a cosmological hypothesis | **speculative, outside the empirical core.** No result in this repository bears on it and it is not part of the evidence base |
-| [HRIH, the Bayesian and physical research programme](papers/HRIH-Bayesian-and-Physical-Research-Programme/) | how Bayesian model comparison could weigh the cosmological hypothesis | **speculative, outside the empirical core**; working paper |
 | [The ARC Theory](papers/The-ARC-Theory/) | the theory-level statement | published |
 | [The ARC Theory, two-page form](papers/The-ARC-Theory-Two-Page-Form/) | the theory in two pages | published |
 | [Operational Definitions](papers/Operational-Definitions/) | what the ARC Theory's quantities measure | published |
