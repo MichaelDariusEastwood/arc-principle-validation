@@ -1,6 +1,6 @@
 # EXPERIMENTS-INDEX: the map of every experiment in the programme
 
-**Updated 6 December 2026.** The table below gives each experiment's home. Parts 1 and 2 after it list every file of each home and say what it is.
+**Updated 23 December 2026.** The table below gives each experiment's home. Parts 1 and 2 after it list every file of each home and say what it is.
 
 ## Where each experiment lives (read this first)
 
@@ -16,7 +16,7 @@
 | [`experiments/domain-validation__Foundational-and-Origin/`](experiments/domain-validation__Foundational-and-Origin/) | The ARC Principle and On the Origin of Scaling Laws | scripts that apply the dimensional relation and the composition classification across domains, their printed outputs and an evidence pack |
 | [`papers/Paper-VIII-The-Load-Bearing-Proof/experiments/`](papers/Paper-VIII-The-Load-Bearing-Proof/experiments/) | Paper VIII | its three experiments, the twelve run ledgers and the tests |
 | [`papers/Paper-X-Coupled-CoScaling-Correction/`](papers/Paper-X-Coupled-CoScaling-Correction/) | Paper X | the simulation harness, the real-model runs and the theorem check record |
-| [`experiments/unit-83-counted-p21/`](experiments/unit-83-counted-p21/) | Unit 83, a registered study unit: a counted test of in-loop correction with depth | its registered code and the record of its run |
+| [`experiments/unit-83-counted-p21/`](experiments/unit-83-counted-p21/) | Unit 83, a registered study unit: a counted test of in-loop correction with depth | its registered code and the record of its run; start with its `READ-FIRST.md` |
 | [`experiments/analysis-tools__Cross-Programme/`](experiments/analysis-tools__Cross-Programme/) | Papers II, IV.a to IV.d and V | shared analysis code; no result of its own |
 | [`experiments/shared/`](experiments/shared/) | the experiment scripts | the adapter they share; no result of its own |
 | [`experiments/eden-lab-engine/`](experiments/eden-lab-engine/) | Units 82 and 83b, registered study units | the Eden Lab engine that runs them, release 1.1.2; no result of its own |
@@ -25,7 +25,7 @@
 
 - **A paper's own folder** under `papers/` holds its exports, its `results/` and its `figures/`. Only Papers VIII and X keep their experiments there. Where a paper's folder holds an `experiments/` folder with a note in it, the note links to the home above.
 - **Each experiment's evidence tier** is given in [`experiments/README.md`](experiments/README.md).
-- **The registered study units** have their registrations and results on OSF: Unit 06, the corrector-class audit (registration DOI 10.17605/OSF.IO/RV2B5, results DOI 10.17605/OSF.IO/4BPHG); Unit 83, a counted test of in-loop correction with depth (registration DOI 10.17605/OSF.IO/MN73W, results DOI 10.17605/OSF.IO/98HKR); Unit 82, a counted test of corrector-panel independence (registration DOI 10.17605/OSF.IO/JUFG4); and Unit 83b, a second registered test of P21 (registration DOI 10.17605/OSF.IO/4HK32). Unit 83's code is also in this repository, in the home above.
+- **The registered study units** have their registrations and results on OSF: Unit 06, the corrector-class audit (registration DOI 10.17605/OSF.IO/RV2B5, results DOI 10.17605/OSF.IO/4BPHG); Unit 83, a counted test of in-loop correction with depth (registration DOI 10.17605/OSF.IO/MN73W, results DOI 10.17605/OSF.IO/98HKR); Unit 82, a counted test of corrector-panel independence (registration DOI 10.17605/OSF.IO/JUFG4, results DOI 10.17605/OSF.IO/RTYXS); and Unit 83b, a second registered test of P21 (registration DOI 10.17605/OSF.IO/4HK32, results DOI 10.17605/OSF.IO/8WBQA). Two were registered on 17 December 2026 and have not yet run: Unit 06b, the corrector-class audit's second registered attempt (registration DOI 10.17605/OSF.IO/825TZ), and Unit 87, a counted test of persistence after capability training (registration DOI 10.17605/OSF.IO/ZFDJQ). Unit 83's code is also in this repository, in the home above. The code of Units 82 and 83b is in the code addenda on their own OSF components ([osf.io/cd42b](https://osf.io/cd42b/) and [osf.io/jnyq4](https://osf.io/jnyq4/)). The packages that will let another person run Units 82, 83 and 83b are not published yet; they are owed by 18 February 2027.
 - **Nothing is ever deleted.** Superseded and duplicated files move to an `_archive/` folder beside them.
 
 ---
@@ -485,11 +485,12 @@ Unit 83 tests P21, the placement limb of Law V, the ARC Embedding Law, a law und
 
 **Guides and records**
 
+- `READ-FIRST.md`: a note added on 23 December 2026: the licence that governs the folder, what can be done with it today, and what is still owed. It is not part of the hashed package.
 - `README.md`: the folder's guide: what each part is, how to check the supplied bytes against the manifest, and what a repetition would require.
 - `REPRODUCTION.md`: the difference between inspecting the source and an authorised repetition, the requirements of a repetition, and the original order of execution.
 - `RECOVERY-AMENDMENT-DISCLOSURE.md`: the unchanged public companion to the unit's report, which discloses the recovery amendment made after registration.
 - `PROVENANCE.json`: file identities and public source links.
-- `MANIFEST.sha256`: the SHA-256 of each file of the folder apart from itself.
+- `MANIFEST.sha256`: the SHA-256 of each file of the package apart from itself; `READ-FIRST.md` is not one of them.
 
 **Registered implementation (`registered/`)**
 
@@ -555,7 +556,7 @@ Unit 83 tests P21, the placement limb of Law V, the ARC Embedding Law, a law und
 - `publication-guide/README.md`: a guide to the files of the registered run on the unit's OSF results component; by its own words it is not a new run package.
 - `publication-guide/UPLOAD-SET-SHA256.txt`: the SHA-256 checksum list of the files the guide covers.
 
-57 files, all listed.
+58 files, all listed.
 
 Where the result and its status are stated: the unit's results record on OSF (DOI 10.17605/OSF.IO/98HKR), beside its registration (DOI 10.17605/OSF.IO/MN73W); the unit has no paper folder under `papers/`, and `publication-guide/README.md` lists the files of the record.
 
