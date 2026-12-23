@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit 87's training loop: one optimiser configuration for every phase of every arm on every card, the fallback card
-included, so that a card never changes the optimiser (u87-train 2.2).
+included, so that a card never changes the optimiser (u87-train 2.3).
 
 Unit 87 (zfdjq), the counted test of persistence after capability training (P15, the retention limb of Law IV, the
 ARC Persistence Law, a law under test). Rewritten from the earlier pass's loop (pm/research/T2-UNIT-87-RUN-CODE-
@@ -95,11 +95,22 @@ phase-record.json (the phase so far), optimiser/optimizer.pt where it carries th
 every other file's SHA-256 and size; its MANIFEST.json's SHA-256 names it. The record folder receives COUNTS.json,
 PHASE-RECORD.json, CHECKPOINTS.json and TRAINING-MANIFEST.json.
 
-Each attempt of a phase writes its checkpoints in a folder of its own, <out>.attempt-N (N the first number not yet
-taken, made at once), and renames it to <out> as its last act, once the phase is complete and its records are
-written; the records name each checkpoint at <out>/<name> (version 2.2, pass u87-fix-1, T4-research's read of 22
-December 2026, item 1). A job that fails is run again from its start with the same command (line 256), so the next
-attempt finds <out> free; the folder an attempt that died leaves is never read, renamed or registered.
+Each attempt of a phase writes its checkpoints in a folder of its own, <out>.attempt-N (N the attempt's number, or
+the first number after it not yet taken, made at once), and renames it to <out> as its last act, once the phase is
+complete and its records are written; the records name each checkpoint at <out>/<name> (version 2.2, pass u87-fix-1,
+T4-research's read of 22 December 2026, item 1). A job that fails is run again from its start with the same command
+(line 256), so the next attempt finds <out> free.
+
+The attempt's number is U87_ATTEMPT, which u87_runner sets (1 where it is not set). The orchestrator starts a later
+attempt only while no completed record of the job exists, and each earlier pod is confirmed terminated by then, since
+an unconfirmed one closes the runner. So on attempt 1 an <out> that exists is refused, as before; on a later attempt
+an <out> that exists is a phase finished by an attempt recorded as failed (one lost after its rename), and is moved
+aside to <out>.unsettled-N. Then, on a later attempt only, the folders earlier attempts of this phase left (exactly
+<basename of out>.attempt-<digits> and .unsettled-<digits> in <out>'s own parent) are recorded in the record folder's
+EARLIER-ATTEMPTS.json, each with its size in bytes and its checkpoints' MANIFEST.json SHA-256, and then removed, so the
+volume does not fill with them. A name that matches but is a symbolic link or not a folder is refused: never followed
+or removed, and recorded as refused. Nothing of another phase is touched, nothing is removed on attempt 1, and the
+attempt's own folder is made after (version 2.3, pass u87-fix-2, T4-research's read of 23 December 2026, B and C).
 
 Exit status: 0 done; 3 the loss or the gradient norm became non-finite (FAILED.json says which); 4 an input refused;
 1 any other failure. Python 3.9 or later; the training itself needs torch, transformers, bitsandbytes and tokenizers
@@ -115,6 +126,8 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import stat
 import sys
 import time
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -123,7 +136,7 @@ import u87_curriculum
 from u87_read import Refused, Tokeniser, counts_doc, load_model_manifest, write_json_atomic
 from u87_sealed import SealedRefusal, check_rel, read_verified_json, read_verified_jsonl, sha256_file, verify_tree
 
-TRAIN_VERSION = 'u87-train 2.2'
+TRAIN_VERSION = 'u87-train 2.3'
 
 OPTIMISER: Dict[str, Any] = {                     # line 192, word for word where it gives a value
     'precision': 'bf16',
@@ -841,14 +854,27 @@ def write_checkpoint(model: Any, optimiser: Optional[Any], line: Dict[str, Any],
 
 
 ATTEMPT_FOLDERS = 99
+ATTEMPT_NUMBER = re.compile(r'^[1-9][0-9]?$')         # u87_runner's attempts are numbered 1 to MAX_ATTEMPTS, 99
 
 
-def attempt_folder(out: str) -> str:
-    """This attempt's own folder, <out>.attempt-N with N the first number not yet taken, made at once, its parent made
-    as <out>'s once was (line 256: a job that fails is run again from its start; pass u87-fix-1)."""
+def job_attempt() -> int:
+    """This attempt's number, U87_ATTEMPT, which u87_runner sets for the wrapper and so for the job; 1 where it is not
+    set, as on this machine (pass u87-fix-2)."""
+    raw = os.environ.get('U87_ATTEMPT')
+    if raw is None:
+        return 1
+    if not ATTEMPT_NUMBER.match(raw):
+        raise Refused(f'U87_ATTEMPT is {raw!r}, which is no attempt number')
+    return int(raw)
+
+
+def attempt_folder(out: str, first: int = 1) -> str:
+    """This attempt's own folder, <out>.attempt-N with N the attempt's number (first) or the first number after it not
+    yet taken, made at once, its parent made as <out>'s once was (line 256: a job that fails is run again from its
+    start; passes u87-fix-1 and u87-fix-2)."""
     out = os.path.abspath(out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    for n in range(1, ATTEMPT_FOLDERS + 1):
+    for n in range(first, ATTEMPT_FOLDERS + 1):
         work = f'{out}.attempt-{n}'
         try:
             os.mkdir(work)
@@ -856,6 +882,84 @@ def attempt_folder(out: str) -> str:
             continue
         return work
     raise Refused(f'{out} has {ATTEMPT_FOLDERS} attempt folders already')
+
+
+def earlier_folders(out: str) -> List[str]:
+    """The names in <out>'s own parent that are exactly <basename of out>.attempt-<digits> or
+    <basename of out>.unsettled-<digits>: what earlier attempts of this phase can leave, and nothing of another."""
+    parent, base = os.path.split(os.path.abspath(out))
+    pattern = re.compile(re.escape(base) + r'\.(?:attempt|unsettled)-[0-9]+')
+    try:
+        names = os.listdir(parent)
+    except FileNotFoundError:
+        return []
+    return sorted(n for n in names if pattern.fullmatch(n))
+
+
+def dead_folder(path: str) -> Dict[str, Any]:
+    """A dead folder's record: its size in bytes (its files', no link followed) and the SHA-256 of the MANIFEST.json of
+    each checkpoint it holds, by the checkpoint folder's name."""
+    size = 0
+    for folder, _dirs, names in os.walk(path, followlinks=False):
+        for name in names:
+            st = os.lstat(os.path.join(folder, name))
+            if stat.S_ISREG(st.st_mode):
+                size += st.st_size
+    manifests = {}
+    for entry in sorted(os.listdir(path)):
+        if not stat.S_ISDIR(os.lstat(os.path.join(path, entry)).st_mode):
+            continue
+        doc = os.path.join(path, entry, 'MANIFEST.json')
+        if os.path.lexists(doc) and stat.S_ISREG(os.lstat(doc).st_mode):
+            manifests[entry] = sha256_file(doc)[0]
+    return {'name': os.path.basename(path), 'bytes': size, 'manifests': manifests}
+
+
+def settle_earlier_attempts(out: str, attempt: int, record_dir: str) -> Optional[Dict[str, Any]]:
+    """What earlier attempts of this phase left, settled before this attempt makes its own folder (pass u87-fix-2,
+    T4-research's read of 23 December 2026, B and C). On attempt 1 nothing is removed, and an <out> that exists is
+    refused, as before. On a later attempt an <out> that exists was finished by an attempt recorded as failed, so it is
+    moved aside to <out>.unsettled-N (N the first number not taken); then every folder earlier_folders names is recorded
+    in EARLIER-ATTEMPTS.json, and only then removed. A matching name that is a symbolic link or not a folder is refused:
+    never followed or removed, and recorded as refused. A folder that cannot be removed is recorded so, and the attempt
+    goes on, as a checkpoint u87_retention cannot delete costs storage only. Returns the record, or None on attempt 1."""
+    out = os.path.abspath(out)
+    if attempt == 1:
+        if os.path.lexists(out):
+            raise Refused(f'{out} exists already; a phase never writes over checkpoints')
+        return None
+    parent, base = os.path.split(out)
+    moved = None
+    if os.path.lexists(out):
+        for n in range(1, ATTEMPT_FOLDERS + 1):
+            aside = os.path.join(parent, f'{base}.unsettled-{n}')
+            if not os.path.lexists(aside):
+                os.rename(out, aside)
+                moved = os.path.basename(aside)
+                break
+        else:
+            raise Refused(f'{out} has {ATTEMPT_FOLDERS} unsettled folders already')
+    dead: List[Dict[str, Any]] = []
+    refused: List[Dict[str, str]] = []
+    for name in earlier_folders(out):
+        mode = os.lstat(os.path.join(parent, name)).st_mode
+        if stat.S_ISDIR(mode):
+            dead.append(dead_folder(os.path.join(parent, name)))
+        else:
+            refused.append({'name': name, 'why': 'a symbolic link, never followed or removed' if stat.S_ISLNK(mode)
+                            else 'not a folder, never removed'})
+    record = {'schema': 'u87-earlier-attempts/1', 'utc': utc(), 'attempt': attempt, 'out': out, 'moved aside': moved,
+              'dead folders': dead, 'refused': refused, 'not removed': []}
+    path = os.path.join(record_dir, 'EARLIER-ATTEMPTS.json')
+    write_json_atomic(path, record)
+    for entry in dead:
+        try:
+            shutil.rmtree(os.path.join(parent, entry['name']))
+        except OSError as e:
+            record['not removed'].append({'name': entry['name'], 'why': f'{type(e).__name__}: {e}'[:300]})
+    if record['not removed']:
+        write_json_atomic(path, record)
+    return record
 
 
 def complete_attempt(work: str, out: str) -> None:
@@ -976,8 +1080,8 @@ def train(args: argparse.Namespace) -> int:
         resume_optimiser = os.path.join(args.checkpoint, 'optimiser', 'optimizer.pt')
     else:
         raise Refused('a line begins at --base-dir or continues from --checkpoint')
-    if os.path.lexists(args.out):
-        raise Refused(f'{args.out} exists already; a phase never writes over checkpoints')
+    attempt = job_attempt()
+    settle_earlier_attempts(args.out, attempt, args.record_dir)
     if not torch.cuda.is_available():
         raise Refused('no accelerator card is visible; the loop trains on the card only')
 
@@ -997,7 +1101,7 @@ def train(args: argparse.Namespace) -> int:
     phase_info = {'phase_id': args.phase_id, 'data_sha256': args.data_sha256, 'mode': args.mode,
                   'budget': args.budget, 'recipe_sha256': args.recipe_sha256}
     saved: List[Dict[str, Any]] = []
-    work = attempt_folder(args.out)
+    work = attempt_folder(args.out, attempt)
 
     def record_now(done_steps: int) -> Dict[str, Any]:
         return {'schema': 'u87-phase-record/2', 'version': TRAIN_VERSION, 'line_id': args.line_id,

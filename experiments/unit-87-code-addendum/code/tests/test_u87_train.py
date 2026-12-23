@@ -490,8 +490,8 @@ class _StandInModel(object):
 
     def save_pretrained(self, path, safe_serialization=True, max_shard_size=None):
         os.makedirs(path)
-        with open(os.path.join(path, 'model.safetensors'), 'wb') as f:
-            f.write(b'made-up weights')
+        with open(os.path.join(path, 'model.safetensors'), 'wb') as f:      # each attempt's weights its own
+            f.write(b'made-up weights of attempt ' + os.environ.get('U87_ATTEMPT', '1').encode('ascii'))
 
 
 class _StandInOptimiser(object):
@@ -507,7 +507,9 @@ class TestRetry(unittest.TestCase):
     """Pass u87-fix-1 (T4-research's read of 22 December 2026, item 1): a job that fails is run again from its start
     with the same command (line 256), so a second attempt must find its --out free. Each attempt writes in its own
     <out>.attempt-N and renames it to <out> once the phase is complete. Torch-free: the card's parts are stood in for,
-    so that train()'s folders, checkpoints and records are made here as on the pod."""
+    so that train()'s folders, checkpoints and records are made here as on the pod. Pass u87-fix-2 (T4-research's read
+    of 23 December 2026, B and C): on a later attempt (U87_ATTEMPT) an <out> that exists is moved aside, and the dead
+    folders of the phase are recorded and removed; nothing is removed on attempt 1 and nothing of another phase."""
 
     STOOD_IN = ('load_model_manifest', 'Tokeniser', 'verify_tree', 'set_determinism', 'load_training_model',
                 'mask_selfcheck', 'make_optimiser', 'run_phase', 'versions')
@@ -596,7 +598,7 @@ class TestRetry(unittest.TestCase):
         manifest = self.record('attempt-2', 'TRAINING-MANIFEST.json')
         self.assertEqual([w['path'] for w in manifest['resulting_weights']], [c['path'] for c in cps])
         self.assertEqual(self.record('attempt-2', 'COUNTS.json')['tokens'], 1395)
-        self.assertEqual(self.record('attempt-2', 'PHASE-RECORD.json')['version'], 'u87-train 2.2')
+        self.assertEqual(self.record('attempt-2', 'PHASE-RECORD.json')['version'], ut.TRAIN_VERSION)
 
     def test_a_complete_phase_is_never_written_over(self):
         self.assertEqual(ut.main(self.argv('first')), ut.EXIT_OK)
@@ -613,6 +615,120 @@ class TestRetry(unittest.TestCase):
         self.assertTrue(os.path.isdir(out) and os.path.isdir(out + '.attempt-1'))
         with self.assertRaises(ut.Refused):
             ut.complete_attempt(out + '.attempt-1', out)
+        self.assertEqual(ut.attempt_folder(out, 3), out + '.attempt-3')        # numbered by the attempt (fix 2)
+
+    # ---- pass u87-fix-2: later attempts (U87_ATTEMPT)
+
+    def attempt(self, n, record):
+        """train() run as attempt n of the job, as u87_runner sets it."""
+        kept = os.environ.get('U87_ATTEMPT')
+        os.environ['U87_ATTEMPT'] = str(n)
+        try:
+            return ut.main(self.argv(record))
+        finally:
+            if kept is None:
+                os.environ.pop('U87_ATTEMPT', None)
+            else:
+                os.environ['U87_ATTEMPT'] = kept
+
+    def folder(self, name, checkpoint='end'):
+        """A folder in the checkpoints folder holding one made-up checkpoint: the SHA-256 of its MANIFEST.json and the
+        bytes of its files."""
+        path = os.path.join(os.path.dirname(self.out), name, checkpoint)
+        os.makedirs(path)
+        manifest = ('{"made up": "%s"}' % name).encode('ascii')
+        with open(os.path.join(path, 'MANIFEST.json'), 'wb') as f:
+            f.write(manifest)
+        with open(os.path.join(path, 'weights.bin'), 'wb') as f:
+            f.write(b'w' * 100)
+        return hashlib.sha256(manifest).hexdigest(), len(manifest) + 100
+
+    def names(self):
+        return sorted(os.listdir(os.path.dirname(self.out)))
+
+    def test_attempt_one_refuses_an_out_that_exists(self):
+        self.assertEqual(self.attempt(1, 'first'), ut.EXIT_OK)
+        self.assertEqual(self.attempt(1, 'again'), ut.EXIT_REFUSED)
+        self.assertEqual(self.names(), ['cal.llama.rate1e-5'])
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, 'again', 'EARLIER-ATTEMPTS.json')))
+        for bad in ('0', '100', '2x', ''):
+            os.environ['U87_ATTEMPT'] = bad
+            try:
+                self.assertEqual(ut.main(self.argv('bad')), ut.EXIT_REFUSED, bad)
+            finally:
+                os.environ.pop('U87_ATTEMPT', None)
+
+    def test_an_attempt_lost_after_its_rename_is_settled_by_the_next(self):
+        real = ut.complete_attempt
+
+        def lost_after_rename(work, out):
+            real(work, out)
+            raise _PodLost()                                 # renamed, then lost before the runner fetched it
+        ut.complete_attempt = lost_after_rename
+        try:
+            with self.assertRaises(_PodLost):
+                self.attempt(1, 'attempt-1')
+        finally:
+            ut.complete_attempt = real
+        first = {c['name']: c['manifest_sha256'] for c in self.record('attempt-1', 'CHECKPOINTS.json')['checkpoints']}
+        self.assertEqual(self.names(), ['cal.llama.rate1e-5'])
+        self.assertEqual(self.attempt(2, 'attempt-2'), ut.EXIT_OK)
+        self.assertEqual(self.names(), ['cal.llama.rate1e-5'])
+        earlier = self.record('attempt-2', 'EARLIER-ATTEMPTS.json')
+        self.assertEqual((earlier['attempt'], earlier['moved aside']), (2, 'cal.llama.rate1e-5.unsettled-1'))
+        self.assertEqual([(d['name'], d['manifests']) for d in earlier['dead folders']],
+                         [('cal.llama.rate1e-5.unsettled-1', first)])
+        self.assertGreater(earlier['dead folders'][0]['bytes'], 0)
+        self.assertEqual((earlier['refused'], earlier['not removed']), ([], []))
+        cps = self.record('attempt-2', 'CHECKPOINTS.json')['checkpoints']
+        self.assertEqual([c['name'] for c in cps], ['weights-0000700', 'end'])
+        for c in cps:                                        # nothing of attempt 1 is registered
+            self.assertNotEqual(c['manifest_sha256'], first[c['name']])
+            ut.checkpoint_files(c['path'], c['manifest_sha256'])
+        self.assertEqual(self.record('attempt-2', 'PHASE-RECORD.json')['version'], 'u87-train 2.3')
+
+    def test_a_later_attempt_removes_exactly_the_dead_folders_of_its_phase(self):
+        dead = {'cal.llama.rate1e-5.attempt-1': self.folder('cal.llama.rate1e-5.attempt-1', 'weights-0000700'),
+                'cal.llama.rate1e-5.unsettled-1': self.folder('cal.llama.rate1e-5.unsettled-1'),
+                'cal.llama.rate1e-5.unsettled-2': self.folder('cal.llama.rate1e-5')}   # <out>, moved aside first
+        others = ['cal.llama.rate1e-5.attempt-1x', 'cal.llama.rate1e-5.attempt-', 'cal.llama.rate1e-5-attempt-1',
+                  'cal.llama.rate1e-5.attempt-1.partial', 'cal.llama.rate1e-5x.attempt-1', 'cal.gemma.rate1e-5.attempt-1',
+                  'cal.gemma.rate1e-5.unsettled-1']                 # near names, and another phase's folders
+        for name in others:
+            self.folder(name)
+        with open(os.path.join(os.path.dirname(self.out), 'cal.llama.rate1e-5.attempt-9'), 'wb') as f:
+            f.write(b'a file of a matching name')
+        self.assertEqual(self.attempt(2, 'attempt-2'), ut.EXIT_OK)
+        self.assertEqual(self.names(), sorted(['cal.llama.rate1e-5', 'cal.llama.rate1e-5.attempt-9'] + others))
+        earlier = self.record('attempt-2', 'EARLIER-ATTEMPTS.json')
+        self.assertEqual(earlier['moved aside'], 'cal.llama.rate1e-5.unsettled-2')
+        self.assertEqual({d['name']: (list(d['manifests'].values()), d['bytes']) for d in earlier['dead folders']},
+                         {name: ([sha], size) for name, (sha, size) in dead.items()})
+        self.assertEqual([r['name'] for r in earlier['refused']], ['cal.llama.rate1e-5.attempt-9'])
+
+    def test_attempt_one_removes_nothing(self):
+        self.folder('cal.llama.rate1e-5.attempt-1')
+        self.folder('cal.llama.rate1e-5.unsettled-1')
+        self.assertEqual(self.attempt(1, 'attempt-1'), ut.EXIT_OK)
+        self.assertEqual(self.names(), ['cal.llama.rate1e-5', 'cal.llama.rate1e-5.attempt-1',
+                                        'cal.llama.rate1e-5.unsettled-1'])
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, 'attempt-1', 'EARLIER-ATTEMPTS.json')))
+
+    def test_a_symbolic_link_of_a_matching_name_is_refused(self):
+        target = os.path.join(self.tmp, 'elsewhere')
+        os.makedirs(os.path.join(target, 'end'))
+        with open(os.path.join(target, 'end', 'MANIFEST.json'), 'wb') as f:
+            f.write(b'{"kept": true}')
+        os.makedirs(os.path.dirname(self.out))
+        link = self.out + '.attempt-1'
+        os.symlink(target, link)
+        self.assertEqual(self.attempt(2, 'attempt-2'), ut.EXIT_OK)
+        self.assertTrue(os.path.islink(link))
+        self.assertEqual(os.listdir(os.path.join(target, 'end')), ['MANIFEST.json'])
+        earlier = self.record('attempt-2', 'EARLIER-ATTEMPTS.json')
+        self.assertEqual((earlier['dead folders'], [r['name'] for r in earlier['refused']]),
+                         ([], ['cal.llama.rate1e-5.attempt-1']))
+        self.assertIn('symbolic link', earlier['refused'][0]['why'])
 
 
 # ------------------------------------------------------------------------------------------- training (torch)

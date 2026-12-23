@@ -34,7 +34,9 @@ For each job, in this order:
      line (settle_result), since a reading's tokens are the sum of its answers' counts, which it checks from the
      answers themselves. An unconfirmed termination closes the runner to every further job until a person has
      looked; so does a create whose reply was lost where the look-up by the instance's name failed too, since an
-     instance it made cannot then be ruled out (pass u87-fix-1, T4-research's read of 22 December 2026, item 2).
+     instance it made cannot then be ruled out (pass u87-fix-1, T4-research's read of 22 December 2026, item 2), and so
+     does a create the provider queued (status 202), since its pod can appear after the look-up found nothing (pass
+     u87-fix-2, T4-research's read of 23 December 2026, A).
 
 Every act is a record in the run's journal (u87_journal) with the clock's time and the hashes involved. Each phase has
 its own deadline inside the job's limits, the runner starts the termination at the latest when that time is spent,
@@ -626,6 +628,11 @@ class RemoteRunner:
         except ProviderError as e:
             if e.status not in NOTHING_CREATED and e.code != 'not-sent' and not isinstance(e, CapacityUnavailable):
                 state['instance_existed'] = True  # an instance may exist; it is looked for by its unique name
+            if e.status == 202:
+                # Pass u87-fix-2 (T4-research's read of 23 December 2026, A): a queued pod can appear after the look-up
+                # by name has found nothing and bill unseen while the next job runs, so the end is counted unconfirmed,
+                # as a failed look-up is: the runner closes, and the next start sweeps before anything runs.
+                state['lookup_failed'] = True
             raise
         state['instance_id'] = created.instance_id
         state['instance_existed'] = True

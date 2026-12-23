@@ -20,7 +20,7 @@ import u87_runner as rn                    # noqa: E402
 import u87_spend as spend                  # noqa: E402
 from u87_fake_clock import FakeClock, install, restore              # noqa: E402
 from u87_mock_runpod import A5000, FakeRunPod, JobOutcome, counts_output   # noqa: E402
-from u87_provider import OutcomeUnknown, ProviderError              # noqa: E402
+from u87_provider import OutcomeUnknown, ProviderError, ProviderRefusal     # noqa: E402
 
 PRICES = {A5000: '0.27', 'storage': '0.07'}
 TPH = {'llama': 1_000_000, 'gemma': 1_000_000}
@@ -54,6 +54,23 @@ class _UnseenCreate(FakeRunPod):
         if self._fire('list_fails'):
             raise ProviderError('the list of pods could not be read', transient=True, status=503)
         return FakeRunPod.list_instances(self)
+
+
+class _QueuedCreate(FakeRunPod):
+    """Pass u87-fix-2 (T4-research's read of 23 December 2026, A): a create that RunPod queues (status 202, which
+    u87_runpod refuses), whose pod appears only after the look-up by name has found nothing."""
+
+    def create(self, request):
+        state = FakeRunPod.create(self, request)
+        if self._fire('create_queued'):
+            self.queued = {state.instance_id}
+            raise ProviderRefusal('RunPod queued the pod instead of creating it', status=202)
+        return state
+
+    def list_instances(self):
+        listed = FakeRunPod.list_instances(self)
+        hidden, self.queued = getattr(self, 'queued', set()), set()     # listed from the next look on: it appeared
+        return [s for s in listed if s.instance_id not in hidden]
 
 
 class Base(unittest.TestCase):
@@ -206,6 +223,34 @@ class UnseenPod(Base):
         self.assertEqual(self.fake.list_instances(), [])
         self.assertFalse(self.events('runner-closed'))
         self.runner.run_job(self.spec(attempt=2))           # the runner stays open
+
+
+class QueuedPod(Base):
+    fake_class = _QueuedCreate
+
+    def test_a_queued_create_closes_the_runner(self):
+        self.fake.faults['create_queued'] = 1               # the look-up after it finds nothing: the pod is queued
+        with self.assertRaises(rn.TerminationUnconfirmed):
+            self.runner.run_job(self.spec())
+        self.assertEqual(len(self.fake.list_instances()), 1)                # it appears afterwards, billing
+        self.assertTrue(self.events('runner-closed'))
+        end = self.events('job-end')[-1]
+        self.assertEqual((end['outcome'], end['instance_id'], end['charge_basis'], end['counts_as_failure']),
+                         ('provider-failure', None, 'worst', True))
+        with self.assertRaises(rn.RunnerClosed):
+            self.runner.run_job(self.spec(attempt=2))
+        self.assertEqual(len([c for c in self.fake.calls if c[0] == 'create']), 1)   # no further create is sent
+        self.j.close()
+        self.open_all()                                     # the next start sweeps first
+        self.assertEqual(self.fake.list_instances(), [])
+
+    def test_a_queued_pod_already_listed_is_terminated_and_the_runner_stays_open(self):
+        self.fake.faults['create_queued'] = 1
+        self.fake.list_instances = lambda: FakeRunPod.list_instances(self.fake)     # listed at once
+        r = self.runner.run_job(self.spec())
+        self.assertEqual((r.outcome, r.charge_basis, r.counts_as_failure), ('provider-failure', 'worst', True))
+        self.assertEqual(FakeRunPod.list_instances(self.fake), [])
+        self.assertFalse(self.events('runner-closed'))
 
 
 class Caps(Base):
