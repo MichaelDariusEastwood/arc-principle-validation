@@ -30,7 +30,7 @@ test:
 	cd $(CODE) && $(PY) -m pytest test_coscaling.py -q
 
 test-independent:
-	cd $(CODE) && $(PY) -m pytest test_theorems_independent.py -q
+	cd $(CODE) && $(PY) -m pytest test_theorems_independent.py test_theorems_independent_v1_19.py -q
 
 test-all:
 	cd $(CODE) && $(PY) -m pytest -q
