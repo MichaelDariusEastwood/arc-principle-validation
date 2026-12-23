@@ -55,7 +55,10 @@ import unicodedata
 from fractions import Fraction
 
 ANALYSIS_NAME = "u87_analysis"
-ANALYSIS_VERSION = "1.0.7"   # 1.0.7 (pass V, E1377 (5)): a futility record sealed afresh after a repair that
+ANALYSIS_VERSION = "1.0.8"   # 1.0.8 (pass u87-fix-1, T4-research's read of 22 December 2026, item 3): an end of a
+                             # Fieller interval with no root further out is given up at once (_no_root_beyond),
+                             # never after up to 1e8 steps; every point stepped, so every root found, unchanged;
+                             # 1.0.7 (pass V, E1377 (5)): a futility record sealed afresh after a repair that
                              # followed the second run's checks and saying the second run would not proceed is read
                              # as the study stopped by futility after the repair (line 350), never refused;
                              # 1.0.6 (pass U, E1370 (1)): each charge line recomputed from its tokens at the day's
@@ -583,11 +586,96 @@ def _side_value(rm, m, sign, p, allow_zero=False):
     return float(mean) + sign * q * se
 
 
-def _root(fn, r, direction, scale):
+NO_ROOT_MARGIN = 1e-6          # 1.0.8: the share of the sizes of its terms by which the bound must clear nought
+
+
+def _no_root_beyond(rm, p, direction):
+    """For _root (1.0.8, pass u87-fix-1; T4-research's read of 22 December 2026, item 3): whether the signed rule
+    fieller searches on one side, f(m) = the mean of c(m) plus direction times the p quantile at c(m)'s own degrees of
+    freedom times its standard error, keeps a sign at every m past a point in that direction, so that no root lies
+    there. Returns a function of the point giving that sign (True for above nought) where it is shown, and None where
+    it is not; or None where the rule's terms are not finite.
+
+    The bound. Write M1 and M0 for the means of y1 and y0 (pooled as line 320 pools them), s0 for y0's own standard
+    error, m* for the m at which the standard error of c(m) is least, and q_lo for the quantile at the most degrees of
+    freedom c(m) can have past the point: per family its count less one; pooled, the sum of the families' counts less
+    one, or, for a point beyond m*, the most that the share of the families' variance-over-count terms can give there,
+    those shares tending to the denominator's own. Since the standard error of c(m) is at least s0 |m - m*|, direction
+    times f at a distance t past the point is at least c + K t, where K = q_lo s0 less M0 is the denominator's own
+    signed rule at q_lo, which says whether that side is unbounded, and c is the bound at the point or, where m* lies
+    ahead, at m*. Where K and c each exceed NO_ROOT_MARGIN times the sizes of the terms that form f (a margin far
+    above the error of f's evaluation in double precision), f keeps the sign of direction at every later point, and
+    the search, stepping on, would end with None."""
+    fams = [rm.f[f] for f in rm.families]
+    try:
+        A = [float(d["v00"]) / d["n"] for d in fams]
+        B = [-2.0 * float(d["v10"]) / d["n"] for d in fams]
+        C = [float(d["v11"]) / d["n"] for d in fams]
+        M1 = math.fsum(float(d["m1"]) for d in fams) / len(fams)
+        M0 = math.fsum(float(d["m0"]) for d in fams) / len(fams)
+    except (TypeError, ValueError, ZeroDivisionError, OverflowError):
+        return None
+    if not all(math.isfinite(v) for v in A + B + C + [M1, M0]) or min(A) < 0 or min(C) < 0:
+        return None
+    k = [d["n"] - 1 for d in fams]
+    half = 0.5 if len(fams) == 2 else 1.0
+    S = math.fsum(A)
+    s0 = half * math.sqrt(S)                                   # y0's own standard error (line 320)
+    a = half * math.sqrt(math.fsum(C))
+    mstar = -math.fsum(B) / (2.0 * S) if S > 0 else None
+    q_hi = t_quantile(p, float(min(k)))
+    q_all = t_quantile(p, float(sum(k)))
+
+    def q_low(rho):
+        """The quantile at the most degrees of freedom c(m) can have at distance rho or more from m*."""
+        if len(fams) == 1 or mstar is None or not rho > 0:
+            return q_all
+        try:
+            u_inf = A[0] / S
+            beta = A[1] * B[0] - A[0] * B[1]
+            gamma = A[1] * C[0] - A[0] * C[1]
+            c = abs(mstar)
+            bsum = abs(B[0]) + abs(B[1])
+            shift = (abs(beta * mstar + gamma) + abs(beta) * rho) / (S * S * rho * rho)
+            noise = 1e-12 * (1.0 + (bsum + 2.0 * S * c) / (S * rho) + (math.fsum(C) + bsum * c + S * c * c)
+                             / (S * rho * rho))
+            lo, hi = max(0.0, u_inf - shift - noise), min(1.0, u_inf + shift + noise)
+            if not (math.isfinite(lo) and math.isfinite(hi)) or lo > hi:
+                return q_all
+            u = min(max(k[0] / float(k[0] + k[1]), lo), hi)
+            df = min(1.0 / (u * u / k[0] + (1.0 - u) * (1.0 - u) / k[1]), float(sum(k)))
+        except (ZeroDivisionError, OverflowError):
+            return q_all
+        return t_quantile(p, df) if math.isfinite(df) and df >= min(k) else q_all
+
+    def beyond(point):
+        point = float(point)
+        if not math.isfinite(point):
+            return None
+        if mstar is None:
+            q_lo, far = q_all, abs(point)
+            c = direction * (M1 - point * M0)
+        else:
+            q_lo, far = q_low(direction * (point - mstar)), max(abs(point), abs(mstar))
+            c = direction * (M1 - point * M0) + q_lo * s0 * abs(point - mstar)
+            if direction * (point - mstar) < 0:
+                c = min(c, direction * (M1 - mstar * M0))
+        K = q_lo * s0 - M0
+        size = abs(M1) + far * abs(M0) + q_hi * (a + s0 * far)
+        slope = abs(M0) + q_hi * s0
+        if K >= NO_ROOT_MARGIN * slope and c > 0 and c >= NO_ROOT_MARGIN * size:
+            return direction > 0
+        return None
+    return beyond
+
+
+def _root(fn, r, direction, scale, beyond=None):
     """The root of fn nearest r in the given direction (line 320: "the roots in m of that signed rule nearest the
     ratio of the two mean effects"): steps outward from r, from a millionth of the scale, doubling to at most a
     hundredth of it, until fn changes sign, then bisects the last step to double precision. None where no root lies
-    within 1e6 times the scale."""
+    within 1e6 times the scale. beyond (1.0.8), where given, is asked at r and after 1, 2, 4, 8 ... steps whether fn
+    keeps a sign at every point past the last one stepped (_no_root_beyond); where that is fn's sign at r, no later
+    step could change sign, so None, the value the search gives after its last step, is returned at once."""
     f0 = fn(r)
     if f0 == 0:
         return r
@@ -596,7 +684,12 @@ def _root(fn, r, direction, scale):
     hmax = 1e-2 * scale
     prev = r
     travelled = 0.0
+    steps = 0
     while travelled < 1e6 * scale:
+        if beyond is not None and steps & (steps - 1) == 0:
+            kept = beyond(prev)
+            if kept is not None and kept == s0:
+                return None
         nxt = prev + direction * h
         fv = fn(nxt)
         if fv == 0:
@@ -618,6 +711,7 @@ def _root(fn, r, direction, scale):
         travelled += h
         prev = nxt
         h = min(2 * h, hmax)
+        steps += 1
     return None
 
 
@@ -655,8 +749,8 @@ def fieller(num_by_family, den_by_family, level=0.80, families=FAMILIES, gate=Tr
     def upper(m):
         return _side_value(rm, m, +1.0, p, allow_zero=True)
 
-    lo = _root(lower, r, -1.0, scale)
-    hi = _root(upper, r, +1.0, scale)
+    lo = _root(lower, r, -1.0, scale, _no_root_beyond(rm, p, -1.0))
+    hi = _root(upper, r, +1.0, scale, _no_root_beyond(rm, p, +1.0))
     if lo is None or hi is None or not (math.isfinite(lo) and math.isfinite(hi)):
         out.update({"formed": False, "reason": "an end of the interval was not found"})
         return out

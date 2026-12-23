@@ -214,6 +214,175 @@ class TP15Run(unittest.TestCase):
         self.assertFalse(r["interval"]["formed"])
 
 
+class _Budget(Exception):
+    """The search used its evaluation budget without ending."""
+
+
+def old_root(fn, r, direction, scale):
+    """The root search as version 1.0.7 had it, word for word, kept to compare with (pass u87-fix-1)."""
+    f0 = fn(r)
+    if f0 == 0:
+        return r
+    s0 = f0 > 0
+    h = 1e-6 * scale
+    hmax = 1e-2 * scale
+    prev = r
+    travelled = 0.0
+    while travelled < 1e6 * scale:
+        nxt = prev + direction * h
+        fv = fn(nxt)
+        if fv == 0:
+            return nxt
+        if (fv > 0) != s0:
+            lo, hi = prev, nxt
+            for _ in range(200):
+                mid = 0.5 * (lo + hi)
+                if mid == lo or mid == hi:
+                    break
+                fm = fn(mid)
+                if fm == 0:
+                    return mid
+                if (fm > 0) == s0:
+                    lo = mid
+                else:
+                    hi = mid
+            return 0.5 * (lo + hi)
+        travelled += h
+        prev = nxt
+        h = min(2 * h, hmax)
+    return None
+
+
+def wave(n, k, size):
+    """A fixed made-up pattern of n values, not aligned with another of a different k."""
+    return [size * math.sin(1.7 * (i + 1) * (k + 1) + 0.3 * k) for i in range(n)]
+
+
+def roots_world(kind):
+    """Made-up installed effects y0 and y1 by family for the root search: kind 'clear' (both ends found), 'weak' (a
+    denominator not established at the quantile: a side with no root), 'two' (two roots on one side, none on the
+    other), 'far' (an end far out), 'negative' (a denominator below nought) and 'band' (the pooled denominator's
+    statistic between the quantile at 44 degrees of freedom and the quantile at its own)."""
+    out0, out1 = {}, {}
+    for j, f in enumerate(FAM):
+        if kind == "clear":
+            y0 = [0.4 + v for v in wave(23, j, 0.08)]
+            y1 = [0.55 * a + b for a, b in zip(y0, wave(23, j + 3, 0.03))]
+        elif kind == "weak":
+            y0 = [0.06 + v for v in wave(23, j, 0.25)]
+            y1 = [0.5 * a + b for a, b in zip(y0, wave(23, j + 5, 0.04))]
+        elif kind == "two":
+            y0 = [0.05 + v for v in wave(23, j, 0.5)]
+            y1 = [0.3 + v for v in wave(23, j + 7, 0.2)]
+        elif kind == "far":                            # each family's statistic 1.02 times its 0.90 quantile
+            y0 = wave(23, j, 0.1)
+            se, mean = math.sqrt(statistics.variance(y0) / 23), statistics.mean(y0)
+            y0 = [v - mean + 1.02 * A.t_quantile(0.90, 22) * se for v in y0]
+            y1 = [0.6 * a + b for a, b in zip(y0, wave(23, j + 2, 0.02))]
+        elif kind == "negative":
+            y0 = [-0.3 + v for v in wave(23, j, 0.1)]
+            y1 = [0.2 + v for v in wave(23, j + 4, 0.1)]
+        else:
+            y0 = wave(23, j, 0.02 if f == "llama" else 0.4)
+            y1 = list(y0)
+        out0[f], out1[f] = y0, y1
+    if kind == "band":
+        d = A.RatioMoments(out1, out0).denominator()
+        shift = 0.5 * (A.t_quantile(0.90, 44.0) + A.t_quantile(0.90, d["df"])) * d["se"] - float(d["mean"])
+        out0 = {f: [v + shift for v in out0[f]] for f in FAM}
+        out1 = {f: [0.5 * a + b for a, b in zip(out0[f], wave(23, j + 6, 0.01))] for j, f in enumerate(FAM)}
+    return out0, out1
+
+
+class TRootSearch(unittest.TestCase):
+    """Pass u87-fix-1 (T4-research's read of 22 December 2026, item 3): an end of Fieller's interval with no root
+    further out is given up at once (_no_root_beyond), never after up to 1e8 steps (1e6 times the scale in steps of a
+    hundredth of it), and every root the search finds is the one version 1.0.7 found. old_root above is 1.0.7's search,
+    run here with an evaluation budget counted in its function, so the two can be compared on the same cases. Both
+    step the same points, so where the new search finds a root the old reaches it in as many evaluations; where the new
+    gives a side up, the old is run 1,000 evaluations to show that it steps on (on a pooled side, at about 0.8 ms an
+    evaluation for the quantile at c(m)'s own degrees of freedom, its 1e8 steps would take about a day)."""
+
+    def sides(self, y0, y1, families, p):
+        rm = A.RatioMoments(y1, y0, families)
+        r = float(rm.ratio())
+        scale = max(1.0, abs(r))
+        for sign in (-1.0, +1.0):
+            n = {"old": 0, "new": 0}
+            budget = [0]
+
+            def fn(m, who, sign=sign):
+                n[who] += 1
+                if who == "old" and n[who] > budget[0]:
+                    raise _Budget()
+                return A._side_value(rm, m, sign, p, allow_zero=True)
+            new = A._root(lambda m: fn(m, "new"), r, sign, scale, A._no_root_beyond(rm, p, sign))
+            budget[0] = n["new"] + 10 if new is not None else 1000
+            try:
+                old = old_root(lambda m: fn(m, "old"), r, sign, scale)
+            except _Budget:
+                old = "ran on"
+            yield sign, old, new, n
+
+    def test_same_roots_as_before_and_no_root_given_up_at_once(self):
+        seen = {"equal": 0, "given up": 0}
+        for kind in ("clear", "weak", "two", "far", "negative", "band"):
+            y0, y1 = roots_world(kind)
+            for families in (FAM, ("llama",), ("gemma",)):
+                for p in (A.P_VERDICT, A.P_95):
+                    for sign, old, new, n in self.sides(y0, y1, families, p):
+                        where = (kind, families, p, sign)
+                        if old == "ran on":           # 1.0.7 would step on, up to 1e8 times, and give None
+                            self.assertIsNone(new, where)
+                            self.assertLess(n["new"], 1000, where)
+                            seen["given up"] += 1
+                        else:
+                            self.assertEqual(repr(new), repr(old), where)   # bit for bit, None included
+                            self.assertEqual(n["new"], n["old"], where)
+                            seen["equal"] += 1
+        self.assertGreater(seen["equal"], 30)
+        self.assertGreater(seen["given up"], 20)
+
+    def test_line_388_log_odds_case_ends_at_once(self):
+        # The raw gain established and the log-odds denominator not: 1.0.7 stepped up to 1e8 times on such a side.
+        y0, y1 = roots_world("weak")
+        calls = [0]
+        real = A._side_value
+
+        def counted(*a, **k):
+            calls[0] += 1
+            if calls[0] > 100000:
+                raise _Budget()
+            return real(*a, **k)
+        A._side_value = counted
+        try:
+            out = A._log_odds_intervals(y1, y0, True, {f: {"gain established": True} for f in FAM})
+        finally:
+            A._side_value = real
+        self.assertLess(calls[0], 20000)
+        ends = [out["pooled"]["80"], out["pooled"]["95"]] + [out[f][q] for f in FAM for q in ("80", "95")]
+        unbounded = [e for e in ends if not e["formed"]]
+        self.assertTrue(unbounded)
+        for e in unbounded:
+            self.assertEqual(e["reason"], "an end of the interval was not found")
+
+    def test_the_rule_never_gives_up_a_side_that_holds_a_root(self):
+        for kind in ("clear", "two", "far", "band"):
+            y0, y1 = roots_world(kind)
+            for families in (FAM, ("llama",)):
+                rm = A.RatioMoments(y1, y0, families)
+                r = float(rm.ratio())
+                for p in (A.P_VERDICT, A.P_95):
+                    for sign in (-1.0, +1.0):
+                        beyond = A._no_root_beyond(rm, p, sign)
+                        root = A._root(lambda m: A._side_value(rm, m, sign, p, allow_zero=True), r, sign,
+                                       max(1.0, abs(r)), beyond)
+                        if root is None:
+                            continue
+                        for t in (0.0, 0.25, 0.5, 0.75, 0.999):
+                            self.assertIsNone(beyond(r + t * (root - r)), (kind, families, p, sign, t))
+
+
 class TMark(unittest.TestCase):
     unit = {"stopped": None, "literature engaged": True}
 

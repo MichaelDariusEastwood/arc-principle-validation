@@ -13,6 +13,7 @@ import random
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -456,6 +457,162 @@ class TestSchedule(unittest.TestCase):
         self.data_sha = hashlib.sha256(raw).hexdigest()
         with self.assertRaises(ut.Refused):                  # a line whose sha256 is not its text's
             ut.prepare_phase(self.args(), tok, [])
+
+
+# -------------------------------------------------------------------------------- an attempt run again (fix 1)
+
+class _PodLost(BaseException):
+    """The pod is lost mid-phase: nothing more of the attempt runs, not even main's failure record."""
+
+
+class _StandInCuda(object):
+    @staticmethod
+    def is_available():
+        return True
+
+    @staticmethod
+    def reset_peak_memory_stats():
+        return None
+
+    @staticmethod
+    def max_memory_allocated():
+        return 0
+
+
+class _StandInModel(object):
+    """The model's part in train(): its embeddings' size, and its weights written where it is told."""
+
+    class _Embeddings(object):
+        num_embeddings = 64
+
+    def get_input_embeddings(self):
+        return self._Embeddings()
+
+    def save_pretrained(self, path, safe_serialization=True, max_shard_size=None):
+        os.makedirs(path)
+        with open(os.path.join(path, 'model.safetensors'), 'wb') as f:
+            f.write(b'made-up weights')
+
+
+class _StandInOptimiser(object):
+    def state_dict(self):
+        return {'state': {}, 'param_groups': []}
+
+
+class _StandInTokeniser(object):
+    eos_id, bos_id = EOS, BOS
+
+
+class TestRetry(unittest.TestCase):
+    """Pass u87-fix-1 (T4-research's read of 22 December 2026, item 1): a job that fails is run again from its start
+    with the same command (line 256), so a second attempt must find its --out free. Each attempt writes in its own
+    <out>.attempt-N and renames it to <out> once the phase is complete. Torch-free: the card's parts are stood in for,
+    so that train()'s folders, checkpoints and records are made here as on the pod."""
+
+    STOOD_IN = ('load_model_manifest', 'Tokeniser', 'verify_tree', 'set_determinism', 'load_training_model',
+                'mask_selfcheck', 'make_optimiser', 'run_phase', 'versions')
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='u87-retry-')
+        rows = [{'input_ids': ex['ids']} for ex in made_up_examples([300, 500, 400, 200])]
+        raw = ''.join(json.dumps(r) + '\n' for r in rows).encode('utf-8')
+        self.data = os.path.join(self.tmp, 'phase.jsonl')
+        with open(self.data, 'wb') as f:
+            f.write(raw)
+        self.sha = hashlib.sha256(raw).hexdigest()
+        self.out = os.path.join(self.tmp, 'volume', 'checkpoints', 'cal.llama.rate1e-5')
+        self.die_after = None
+        self.kept = {name: getattr(ut, name) for name in self.STOOD_IN}
+        self.torch = sys.modules.get('torch')
+        torch = types.ModuleType('torch')
+        torch.cuda = _StandInCuda
+
+        def save(obj, path):
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(obj, f)
+        torch.save = save
+        sys.modules['torch'] = torch
+        ut.load_model_manifest = lambda path, sha: {'files': {}}
+        ut.Tokeniser = lambda folder, manifest, family: _StandInTokeniser()
+        ut.verify_tree = lambda *a, **k: None
+        ut.set_determinism = lambda seed: None
+        ut.load_training_model = lambda folder, family: _StandInModel()
+        ut.mask_selfcheck = lambda *a, **k: {'stood in': True}
+        ut.make_optimiser = lambda model, rate: _StandInOptimiser()
+        ut.run_phase = self.run_phase
+        ut.versions = lambda: {'device': 'a made-up card'}
+
+    def tearDown(self):
+        for name, value in self.kept.items():
+            setattr(ut, name, value)
+        if self.torch is None:
+            sys.modules.pop('torch', None)
+        else:
+            sys.modules['torch'] = self.torch
+        shutil.rmtree(self.tmp)
+
+    def run_phase(self, model, optimiser, phase, rate, line, pad_id, device='cuda', autocast=True, save=None,
+                  save_plan=None, steps_out=None):
+        """run_phase's bookkeeping without the card: each step counted, each checkpoint the plan names saved by
+        train()'s own save; the pod lost after the step die_after names."""
+        for si in range(len(phase.plan.steps)):
+            a, b = phase.plan.steps[si]
+            billed = phase.plan.billed_in(a, b)
+            line['steps_done'] += 1
+            line['billed_done'] = int(line.get('billed_done', 0)) + billed
+            steps_out.append({'line_step': line['steps_done'], 'phase_step': si + 1, 'billed': billed})
+            if save_plan and (si + 1) in save_plan:
+                save(si + 1, save_plan[si + 1])
+            if self.die_after == si + 1:
+                raise _PodLost()
+
+    def argv(self, record):
+        return ['train', '--family', 'llama', '--rate', '1e-5', '--seed', '7', '--line-id', 'cal|llama|rate1e-5|path',
+                '--phase-id', 'path', '--data', self.data, '--data-sha256', self.sha, '--budget', '1395',
+                '--save-weights-at', '700', '--out', self.out, '--record-dir', os.path.join(self.tmp, record),
+                '--model-manifest', 'm', '--model-manifest-sha256', 'h', '--tokeniser-dir', 't', '--base-dir',
+                os.path.join(self.tmp, 'base')]
+
+    def record(self, folder, name):
+        with open(os.path.join(self.tmp, folder, name), encoding='utf-8') as f:
+            return json.load(f)
+
+    def test_an_attempt_that_dies_leaves_out_free_for_the_next(self):
+        self.die_after = 1                                   # lost after its first checkpoint, the folder made
+        with self.assertRaises(_PodLost):
+            ut.main(self.argv('attempt-1'))
+        self.die_after = None                                # run again from its start (line 256)
+        self.assertEqual(ut.main(self.argv('attempt-2')), ut.EXIT_OK)
+        first = self.out + '.attempt-1'
+        self.assertFalse(os.path.lexists(self.out + '.attempt-2'))
+        self.assertEqual(sorted(os.listdir(self.out)), ['end', 'weights-0000700'])
+        self.assertEqual(os.listdir(first), ['weights-0000700'])      # the dead attempt's folder, as it was left
+        cps = self.record('attempt-2', 'CHECKPOINTS.json')['checkpoints']
+        self.assertEqual([c['name'] for c in cps], ['weights-0000700', 'end'])
+        for c in cps:
+            self.assertEqual(c['path'], os.path.join(os.path.abspath(self.out), c['name']))
+            files = ut.checkpoint_files(c['path'], c['manifest_sha256'])    # each is where its record says
+            self.assertEqual('optimiser/optimizer.pt' in files, c['with_state'])
+        manifest = self.record('attempt-2', 'TRAINING-MANIFEST.json')
+        self.assertEqual([w['path'] for w in manifest['resulting_weights']], [c['path'] for c in cps])
+        self.assertEqual(self.record('attempt-2', 'COUNTS.json')['tokens'], 1395)
+        self.assertEqual(self.record('attempt-2', 'PHASE-RECORD.json')['version'], 'u87-train 2.2')
+
+    def test_a_complete_phase_is_never_written_over(self):
+        self.assertEqual(ut.main(self.argv('first')), ut.EXIT_OK)
+        self.assertEqual(sorted(os.listdir(os.path.dirname(self.out))), ['cal.llama.rate1e-5'])
+        self.assertEqual(ut.main(self.argv('again')), ut.EXIT_REFUSED)
+        self.assertEqual(sorted(os.listdir(os.path.dirname(self.out))), ['cal.llama.rate1e-5'])
+        self.assertEqual(self.record('again', 'FAILED.json')['kind'], 'refused')
+
+    def test_attempt_folders_take_the_next_number(self):
+        out = os.path.join(self.tmp, 'checkpoints', 'x')
+        self.assertEqual(ut.attempt_folder(out), out + '.attempt-1')
+        self.assertEqual(ut.attempt_folder(out), out + '.attempt-2')
+        ut.complete_attempt(out + '.attempt-2', out)
+        self.assertTrue(os.path.isdir(out) and os.path.isdir(out + '.attempt-1'))
+        with self.assertRaises(ut.Refused):
+            ut.complete_attempt(out + '.attempt-1', out)
 
 
 # ------------------------------------------------------------------------------------------- training (torch)

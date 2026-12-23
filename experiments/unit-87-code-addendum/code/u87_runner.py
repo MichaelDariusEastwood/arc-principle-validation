@@ -33,7 +33,8 @@ For each job, in this order:
      no instance ever existed, whose reservation the runner closes. The orchestrator writes the token-based charge
      line (settle_result), since a reading's tokens are the sum of its answers' counts, which it checks from the
      answers themselves. An unconfirmed termination closes the runner to every further job until a person has
-     looked.
+     looked; so does a create whose reply was lost where the look-up by the instance's name failed too, since an
+     instance it made cannot then be ruled out (pass u87-fix-1, T4-research's read of 22 December 2026, item 2).
 
 Every act is a record in the run's journal (u87_journal) with the clock's time and the hashes involved. Each phase has
 its own deadline inside the job's limits, the runner starts the termination at the latest when that time is spent,
@@ -593,7 +594,8 @@ class RemoteRunner:
         finally:
             confirmed, elapsed, basis, failure = self._finish(spec, key, rid, t0_ns, state)
         if not confirmed:
-            raise TerminationUnconfirmed(f'instance {state["instance_id"]} of {key} could not be confirmed '
+            which = state['instance_id'] or 'named ' + state['pod_name']
+            raise TerminationUnconfirmed(f'instance {which} of {key} could not be confirmed '
                                          'terminated and may still be billing; nothing more runs until a person has '
                                          'terminated it in the console')
         if pending is not None:
@@ -729,7 +731,13 @@ class RemoteRunner:
                 # A create may have taken effect unseen (an unknown outcome, or a signal just after its reply):
                 # the instance is looked for by its unique name, and one found is terminated.
                 iid = self._find_by_name(state['pod_name'], state)
-            confirmed = True if iid is None else self._terminate_confirmed(iid, spec.limits.terminate_seconds)
+            if iid is not None:
+                confirmed = self._terminate_confirmed(iid, spec.limits.terminate_seconds)
+            else:
+                # Pass u87-fix-1 (T4-research's read of 22 December 2026, item 2): a look-up that failed cannot rule
+                # an instance out, so it is unconfirmed, as an unconfirmed termination is: the runner closes, and the
+                # next start sweeps before anything runs.
+                confirmed = not state.get('lookup_failed', False)
             elapsed = time.monotonic_ns() - t0_ns
             try:
                 basis, failure = self._end(key, rid, iid, elapsed, state, adopted=False)
@@ -737,7 +745,8 @@ class RemoteRunner:
                 with self._lock:
                     self._in_flight.discard(key)
             if not confirmed:
-                self._close(f'instance {iid} could not be confirmed terminated; it may still be billing')
+                which = iid if iid is not None else 'named ' + state['pod_name']
+                self._close(f'instance {which} could not be confirmed terminated; it may still be billing')
             return confirmed, elapsed, basis, failure
 
     def _end(self, key: str, rid: str, iid: Optional[str], metered_ns: int, state: Dict[str, Any],
@@ -761,7 +770,8 @@ class RemoteRunner:
             found = [s.instance_id for s in self._p.list_instances() if s.name == name and s.status != TERMINATED]
         except ProviderError as e:
             self._rec_soft('instance-lookup-failed', pod_name=name, detail=scrub(str(e))[:300])
-            state['instance_existed'] = True     # it cannot be ruled out; the next sweep looks again
+            state['instance_existed'] = True     # it cannot be ruled out: _finish closes the runner, so the next
+            state['lookup_failed'] = True        # start sweeps before anything runs
             return None
         if not found:
             return None

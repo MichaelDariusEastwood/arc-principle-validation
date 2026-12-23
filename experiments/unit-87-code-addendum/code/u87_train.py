@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit 87's training loop: one optimiser configuration for every phase of every arm on every card, the fallback card
-included, so that a card never changes the optimiser (u87-train 2.1).
+included, so that a card never changes the optimiser (u87-train 2.2).
 
 Unit 87 (zfdjq), the counted test of persistence after capability training (P15, the retention limb of Law IV, the
 ARC Persistence Law, a law under test). Rewritten from the earlier pass's loop (pm/research/T2-UNIT-87-RUN-CODE-
@@ -95,6 +95,12 @@ phase-record.json (the phase so far), optimiser/optimizer.pt where it carries th
 every other file's SHA-256 and size; its MANIFEST.json's SHA-256 names it. The record folder receives COUNTS.json,
 PHASE-RECORD.json, CHECKPOINTS.json and TRAINING-MANIFEST.json.
 
+Each attempt of a phase writes its checkpoints in a folder of its own, <out>.attempt-N (N the first number not yet
+taken, made at once), and renames it to <out> as its last act, once the phase is complete and its records are
+written; the records name each checkpoint at <out>/<name> (version 2.2, pass u87-fix-1, T4-research's read of 22
+December 2026, item 1). A job that fails is run again from its start with the same command (line 256), so the next
+attempt finds <out> free; the folder an attempt that died leaves is never read, renamed or registered.
+
 Exit status: 0 done; 3 the loss or the gradient norm became non-finite (FAILED.json says which); 4 an input refused;
 1 any other failure. Python 3.9 or later; the training itself needs torch, transformers, bitsandbytes and tokenizers
 at the versions the image pins (requirements.lock).
@@ -117,7 +123,7 @@ import u87_curriculum
 from u87_read import Refused, Tokeniser, counts_doc, load_model_manifest, write_json_atomic
 from u87_sealed import SealedRefusal, check_rel, read_verified_json, read_verified_jsonl, sha256_file, verify_tree
 
-TRAIN_VERSION = 'u87-train 2.1'
+TRAIN_VERSION = 'u87-train 2.2'
 
 OPTIMISER: Dict[str, Any] = {                     # line 192, word for word where it gives a value
     'precision': 'bf16',
@@ -834,6 +840,31 @@ def write_checkpoint(model: Any, optimiser: Optional[Any], line: Dict[str, Any],
     return manifest_sha
 
 
+ATTEMPT_FOLDERS = 99
+
+
+def attempt_folder(out: str) -> str:
+    """This attempt's own folder, <out>.attempt-N with N the first number not yet taken, made at once, its parent made
+    as <out>'s once was (line 256: a job that fails is run again from its start; pass u87-fix-1)."""
+    out = os.path.abspath(out)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    for n in range(1, ATTEMPT_FOLDERS + 1):
+        work = f'{out}.attempt-{n}'
+        try:
+            os.mkdir(work)
+        except FileExistsError:
+            continue
+        return work
+    raise Refused(f'{out} has {ATTEMPT_FOLDERS} attempt folders already')
+
+
+def complete_attempt(work: str, out: str) -> None:
+    """The phase complete, its attempt folder takes the name <out>, which no attempt holds yet."""
+    if os.path.lexists(out):
+        raise Refused(f'{out} exists already; a phase never writes over checkpoints')
+    os.rename(work, out)
+
+
 def checkpoint_files(ckpt: str, manifest_sha256: str) -> Dict[str, str]:
     doc = read_verified_json(os.path.join(ckpt, 'MANIFEST.json'), manifest_sha256, 1024 * 1024)
     files = doc.get('files') if isinstance(doc, dict) else None
@@ -966,7 +997,7 @@ def train(args: argparse.Namespace) -> int:
     phase_info = {'phase_id': args.phase_id, 'data_sha256': args.data_sha256, 'mode': args.mode,
                   'budget': args.budget, 'recipe_sha256': args.recipe_sha256}
     saved: List[Dict[str, Any]] = []
-    os.makedirs(args.out)
+    work = attempt_folder(args.out)
 
     def record_now(done_steps: int) -> Dict[str, Any]:
         return {'schema': 'u87-phase-record/2', 'version': TRAIN_VERSION, 'line_id': args.line_id,
@@ -988,8 +1019,9 @@ def train(args: argparse.Namespace) -> int:
             state['with_state'] = with_state
             state['saved_at'] = {'phase_id': args.phase_id, 'billed': billed_here, 'name': name}
             path = os.path.join(os.path.abspath(args.out), name)
-            sha = write_checkpoint(model, optimiser if with_state else None, state, record_now(done_steps), path)
-            weights = checkpoint_files(path, sha)
+            sha = write_checkpoint(model, optimiser if with_state else None, state, record_now(done_steps),
+                                   os.path.join(work, name))
+            weights = checkpoint_files(os.path.join(work, name), sha)
             saved.append({'name': name, 'path': path, 'manifest_sha256': sha, 'with_state': with_state,
                           'billed': billed_here, 'phase_steps': done_steps, 'line_steps': state['steps_done'],
                           'weights_sha256': {k: v for k, v in weights.items() if k.startswith('model/')}})
@@ -1015,6 +1047,7 @@ def train(args: argparse.Namespace) -> int:
         'distinct_examples_by_class': phase.distinct_by_class, 'phase_record_sha256': record_sha,
         'started_utc': started, 'ended_utc': record['ended_utc'], 'wall_seconds': record['wall_seconds']})
     write_json_atomic(os.path.join(args.record_dir, 'COUNTS.json'), counts_doc('training', plan.billed))
+    complete_attempt(work, os.path.abspath(args.out))
     return EXIT_OK
 
 

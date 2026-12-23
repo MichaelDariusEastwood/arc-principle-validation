@@ -20,6 +20,7 @@ import u87_runner as rn                    # noqa: E402
 import u87_spend as spend                  # noqa: E402
 from u87_fake_clock import FakeClock, install, restore              # noqa: E402
 from u87_mock_runpod import A5000, FakeRunPod, JobOutcome, counts_output   # noqa: E402
+from u87_provider import OutcomeUnknown, ProviderError              # noqa: E402
 
 PRICES = {A5000: '0.27', 'storage': '0.07'}
 TPH = {'llama': 1_000_000, 'gemma': 1_000_000}
@@ -39,7 +40,25 @@ class CrashingRunner(rn.RemoteRunner):
         raise _Crash()
 
 
+class _UnseenCreate(FakeRunPod):
+    """Pass u87-fix-1 (T4-research's read of 22 December 2026, item 2): a create that makes its pod but whose reply
+    is lost, and a list of pods that then cannot be read, as an outage at the provider can do."""
+
+    def create(self, request):
+        state = FakeRunPod.create(self, request)
+        if self._fire('create_unknown'):
+            raise OutcomeUnknown('the create\'s reply was lost')
+        return state
+
+    def list_instances(self):
+        if self._fire('list_fails'):
+            raise ProviderError('the list of pods could not be read', transient=True, status=503)
+        return FakeRunPod.list_instances(self)
+
+
 class Base(unittest.TestCase):
+    fake_class = FakeRunPod
+
     def setUp(self):
         self.clock = FakeClock('2027-01-04T10:00:00Z')
         self.saved = install(self.clock, [journal_mod, rn])
@@ -52,7 +71,7 @@ class Base(unittest.TestCase):
             f.write(b'# a stand-in wrapper: the fake never runs it\n')
         with open(self.wrapper, 'rb') as f:
             self.wsha = hashlib.sha256(f.read()).hexdigest()
-        self.fake = FakeRunPod(self.clock)
+        self.fake = self.fake_class(self.clock)
         self.open_all()
         self.meter.record_preflight('1.25', 'made-up rate', PRICES, {'runpod': '500'})
         self.meter.record_cards({'llama': A5000, 'gemma': A5000}, 'made up')
@@ -156,6 +175,37 @@ class Jobs(Base):
         self.runner.run_job(self.spec())
         with self.assertRaises(rn.JobRefused):
             self.runner.run_job(self.spec())
+
+
+class UnseenPod(Base):
+    fake_class = _UnseenCreate
+
+    def test_create_unknown_and_look_up_failed_closes_the_runner(self):
+        self.fake.faults['create_unknown'] = 1
+        self.fake.faults['list_fails'] = 1                  # the look-up by name after the lost reply
+        with self.assertRaises(rn.TerminationUnconfirmed):
+            self.runner.run_job(self.spec())
+        self.assertEqual(len(self.fake.list_instances()), 1)                # the pod the lost reply made, billing
+        self.assertTrue(self.events('instance-lookup-failed'))
+        self.assertTrue(self.events('runner-closed'))
+        end = self.events('job-end')[-1]
+        self.assertEqual((end['instance_id'], end['charge_basis'], end['counts_as_failure']), (None, 'worst', True))
+        with self.assertRaises(rn.RunnerClosed):
+            self.runner.run_job(self.spec(attempt=2))
+        self.assertEqual(len([c for c in self.fake.calls if c[0] == 'create']), 1)   # no further create is sent
+        self.j.close()
+        self.open_all()                                     # the next start sweeps first
+        self.assertEqual(self.fake.list_instances(), [])
+        self.assertEqual(self.events('orphan-found')[-1]['instance_id'], self.events('instance-terminated')[-1]
+                         ['instance_id'])
+
+    def test_create_unknown_and_look_up_finds_it(self):
+        self.fake.faults['create_unknown'] = 1              # the look-up works: the pod is found and terminated
+        r = self.runner.run_job(self.spec())
+        self.assertEqual((r.outcome, r.charge_basis, r.counts_as_failure), ('provider-failure', 'worst', True))
+        self.assertEqual(self.fake.list_instances(), [])
+        self.assertFalse(self.events('runner-closed'))
+        self.runner.run_job(self.spec(attempt=2))           # the runner stays open
 
 
 class Caps(Base):
