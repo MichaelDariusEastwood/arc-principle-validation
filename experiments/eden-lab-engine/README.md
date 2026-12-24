@@ -1,6 +1,6 @@
 # Eden Lab engine
 
-The Eden Lab engine is the one program that runs every registered study in this programme. Each study plugs into it through its own study pack: its frozen code, its prompts, its run sheet, its providers and caps, and its registered verdict words. The engine runs a study's registered steps in their order, checks each step's pass rule, keeps the lab log, and seals and hashes the results.
+The Eden Lab engine is the program that runs this programme's registered studies from Unit 82 onwards. Unit 06, the corrector-class audit, ran before the engine was written, and Unit 83, the counted test of in-loop correction with depth, ran from its own bench. Each study plugs into the engine through its own study pack: its frozen code, its prompts, its run sheet, its providers and caps, and its registered verdict words. The engine runs a study's registered steps in their order, checks each step's pass rule, keeps the lab log, and seals and hashes the results.
 
 Its own description (in `eden_lab.py`) states what it never does:
 - it "never reads a key or a token";
@@ -10,7 +10,7 @@ Its own description (in `eden_lab.py`) states what it never does:
 
 ## Release 1.1.2
 
-The folder `1.1.2/` holds release 1.1.2, of 19 November 2026, byte for byte. Two registered studies run on it:
+The folder `1.1.2/` holds release 1.1.2, of 19 November 2026, byte for byte. Two registered studies ran on it:
 
 - **Unit 82**, the counted test of whether correctors on a panel fail independently: P17, the premise beneath Law III, the ARC Ceiling, a law under test. Registration DOI [10.17605/OSF.IO/JUFG4](https://doi.org/10.17605/OSF.IO/JUFG4), 27 October 2026.
 - **Unit 83b**, the counted test of in-loop correction with depth on three providers: P21, Law V, the ARC Embedding Law, a law under test. Registration DOI [10.17605/OSF.IO/4HK32](https://doi.org/10.17605/OSF.IO/4HK32), 7 November 2026.
