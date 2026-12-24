@@ -1,12 +1,12 @@
 # Read this first: Unit 83's public code
 
-*Added 23 December 2026. This note is not part of the package beside it.*
+*Added 23 December 2026, corrected 24 December 2026. This note is not part of the package beside it.*
 
-Unit 83 is the programme's counted test of in-loop correction with depth (registration: [DOI 10.17605/OSF.IO/MN73W](https://doi.org/10.17605/OSF.IO/MN73W); results: [DOI 10.17605/OSF.IO/98HKR](https://doi.org/10.17605/OSF.IO/98HKR)). The files of the package are hashed in `MANIFEST.sha256` and keep the words they were published with on 1 November 2026. Some of those words are out of date, and one promise is late.
+Unit 83 is the programme's counted test of in-loop correction with depth (registration: [DOI 10.17605/OSF.IO/MN73W](https://doi.org/10.17605/OSF.IO/MN73W); results: [DOI 10.17605/OSF.IO/98HKR](https://doi.org/10.17605/OSF.IO/98HKR)). The package's files, apart from the two in `publication-guide/` added later the same day, are hashed in `MANIFEST.sha256`, and all of them keep the words they were published with on 1 November 2026. Some of those words are out of date, and one promise is late.
 
 ## You do not need permission
 
-`README.md`, `REPRODUCTION.md` and `PROVENANCE.json` say that the code is all rights reserved and that a live run needs the author's permission. That was so when they were written. Since 22 November 2026 the code, configurations, tests and data in this folder are under the Apache License, Version 2.0. You may use, copy, change, run and share them, and no further permission is needed. [LICENCE-CODE.md](../../LICENCE-CODE.md) gives the terms.
+`README.md`, `REPRODUCTION.md` and `PROVENANCE.json` say that the code is all rights reserved, the first two that a live run needs the author's permission, and `publication-guide/README.md` that the data files are all rights reserved. That was so when they were written. Since 22 November 2026 the code, configurations, tests and data in this folder are under the Apache License, Version 2.0. You may use, copy, change, run and share them, and no further permission is needed. [LICENCE-CODE.md](../../LICENCE-CODE.md) gives the terms.
 
 ## What you can do today
 
@@ -21,4 +21,4 @@ The registration said that the result would be published with "a lab package ano
 
 ## What the result says
 
-Unit 83 supported proposition P21 under its registered test. Unit 83b, the same counted test on three providers, did not decide P21 (results: [DOI 10.17605/OSF.IO/8WBQA](https://doi.org/10.17605/OSF.IO/8WBQA)). Both were the programme's own runs. Independent confirmation needs someone else, and if you try, please [open an issue](https://github.com/MichaelDariusEastwood/arc-principle-validation/issues), whatever you find.
+On Unit 83's run, P21 is supported under the registered test, by the programme's own run, on the access axis. The result is family-dependent: one engine's own interval for the widening lay wholly below the registered tolerance. Its mechanism axis is not evaluable, and one call was reissued under a disclosed recovery amendment. Unit 83b, the same counted test on three providers, did not decide P21 (results: [DOI 10.17605/OSF.IO/8WBQA](https://doi.org/10.17605/OSF.IO/8WBQA)). Both were the programme's own runs. Independent confirmation needs someone else, and if you try, please [open an issue](https://github.com/MichaelDariusEastwood/arc-principle-validation/issues), whatever you find.

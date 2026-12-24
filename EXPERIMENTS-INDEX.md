@@ -1,6 +1,6 @@
 # EXPERIMENTS-INDEX: the map of every experiment in the programme
 
-**Updated 23 December 2026.** The table below gives each experiment's home. Parts 1 and 2 after it list every file of each home and say what it is.
+**Updated 24 December 2026.** The table below gives each experiment's home. Parts 1 and 2 after it list every file of each home and say what it is.
 
 ## Where each experiment lives (read this first)
 
@@ -16,17 +16,17 @@
 | [`experiments/domain-validation__Foundational-and-Origin/`](experiments/domain-validation__Foundational-and-Origin/) | The ARC Principle and On the Origin of Scaling Laws | scripts that apply the dimensional relation and the composition classification across domains, their printed outputs and an evidence pack |
 | [`papers/Paper-VIII-The-Load-Bearing-Proof/experiments/`](papers/Paper-VIII-The-Load-Bearing-Proof/experiments/) | Paper VIII | its three experiments, the twelve run ledgers and the tests |
 | [`papers/Paper-X-Coupled-CoScaling-Correction/`](papers/Paper-X-Coupled-CoScaling-Correction/) | Paper X | the simulation harness, the real-model runs and the theorem check record |
-| [`experiments/unit-83-counted-p21/`](experiments/unit-83-counted-p21/) | Unit 83, a registered study unit: a counted test of in-loop correction with depth | its registered code and the record of its run; start with its `READ-FIRST.md` |
+| [`experiments/unit-83-counted-p21/`](experiments/unit-83-counted-p21/) | Unit 83, a registered study unit: a counted test of in-loop correction with depth | its registered code, its original bench, the recovery amendment's source and a guide to the record of its run on OSF; start with its `READ-FIRST.md` |
 | [`experiments/analysis-tools__Cross-Programme/`](experiments/analysis-tools__Cross-Programme/) | Papers II, IV.a to IV.d and V | shared analysis code; no result of its own |
 | [`experiments/shared/`](experiments/shared/) | the experiment scripts | the adapter they share; no result of its own |
-| [`experiments/eden-lab-engine/`](experiments/eden-lab-engine/) | Units 82 and 83b, registered study units | the Eden Lab engine that runs them, release 1.1.2; no result of its own |
+| [`experiments/eden-lab-engine/`](experiments/eden-lab-engine/) | Units 82 and 83b, registered study units | the Eden Lab engine they ran on, release 1.1.2; no result of its own |
 | [`experiments/arc-scaling-lineage/`](experiments/arc-scaling-lineage/) | none directly | four early scripts, kept as a record; superseded |
 | [`instruments/`](instruments/) | the theory's registered propositions | reference code for runs not yet made; no result |
 
 - **A paper's own folder** under `papers/` holds its exports, its `results/` and its `figures/`. Only Papers VIII and X keep their experiments there. Where a paper's folder holds an `experiments/` folder with a note in it, the note links to the home above.
 - **Each experiment's evidence tier** is given in [`experiments/README.md`](experiments/README.md).
 - **The registered study units** have their registrations and results on OSF: Unit 06, the corrector-class audit (registration DOI 10.17605/OSF.IO/RV2B5, results DOI 10.17605/OSF.IO/4BPHG); Unit 83, a counted test of in-loop correction with depth (registration DOI 10.17605/OSF.IO/MN73W, results DOI 10.17605/OSF.IO/98HKR); Unit 82, a counted test of corrector-panel independence (registration DOI 10.17605/OSF.IO/JUFG4, results DOI 10.17605/OSF.IO/RTYXS); and Unit 83b, a second registered test of P21 (registration DOI 10.17605/OSF.IO/4HK32, results DOI 10.17605/OSF.IO/8WBQA). Two were registered on 17 December 2026 and have not yet run: Unit 06b, the corrector-class audit's second registered attempt (registration DOI 10.17605/OSF.IO/825TZ), and Unit 87, a counted test of persistence after capability training (registration DOI 10.17605/OSF.IO/ZFDJQ). Unit 83's code is also in this repository, in the home above. The code of Units 82 and 83b is in the code addenda on their own OSF components ([osf.io/cd42b](https://osf.io/cd42b/) and [osf.io/jnyq4](https://osf.io/jnyq4/)). The packages that will let another person run Units 82, 83 and 83b are not published yet; they are owed by 18 February 2027.
-- **Nothing is ever deleted.** Superseded and duplicated files move to an `_archive/` folder beside them.
+- **Superseded files are archived.** Superseded and duplicated files move to an `_archive/` or `archive/` folder beside them.
 
 ---
 ## The files of each experiment home (Parts 1 and 2)
@@ -399,6 +399,7 @@ The paper's own folder: its exports, the deterministic harness and its test suit
 **The paper and its records**
 
 - `Paper-X-Coupled-CoScaling-Correction.pdf`, `Paper-X-Coupled-CoScaling-Correction.html`, `Paper-X-Coupled-CoScaling-Correction.txt`, `Paper-X-Coupled-CoScaling-Correction.cff` and `Paper-X-Coupled-CoScaling-Correction-latex-source.tar.gz`: the paper's exports: the PDF, the export HTML, the text, the citation file and the LaTeX source package.
+- `Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions.pdf`, `Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions.html`, `Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions.txt` and `Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions-latex-source.tar.gz`: the companion record of earlier versions: the text kept from them, in the same four forms.
 - `README.md`: the paper's README: its version, summary and links to its exports and its OSF record.
 - `CLAIMS.md`: the claim-status ledger, written for the drafts before the paper's original edition; its opening note lists the statements in it that the current version has superseded.
 - `ANTICIPATED_OBJECTIONS.md`: anticipated objections and responses, written for those drafts; its opening note lists the statements since superseded.
@@ -427,6 +428,7 @@ The paper's own folder: its exports, the deterministic harness and its test suit
 - `code/test_coscaling.py`: regression tests that encode the theorems and derivation conditions as assertions on the harness.
 - `code/test_coscaling_edge_cases.py`: edge-case tests of three theorem statements, with no import from the harness.
 - `code/test_theorems_independent.py`: numerical regression checks of the corrected theorems, with no import from the harness, specified by `THEOREMS.md`.
+- `code/test_theorems_independent_v1_19.py`: numerical regression checks of the statements version 1.19 adds, with no import from the harness; it reuses the first file's integrator and leaves that file unchanged.
 
 **Theorem check record (`verification/`)**
 
@@ -475,7 +477,7 @@ The paper's own folder: its exports, the deterministic harness and its test suit
 
 - `osf/OSF_METADATA.md`, `osf/OSF_OVERVIEW.html`, `osf/OSF_OVERVIEW.pdf` and `osf/OSF_WIKI.md`: the texts of the paper's original OSF deposit, kept as `papers/README.md` describes; the two Markdown files open with a note that says so.
 
-74 files, all listed.
+79 files, all listed.
 
 Where the result and its status are stated: `papers/Paper-X-Coupled-CoScaling-Correction/`, this folder: the paper's exports and its `README.md`.
 
@@ -490,7 +492,7 @@ Unit 83 tests P21, the placement limb of Law V, the ARC Embedding Law, a law und
 - `REPRODUCTION.md`: the difference between inspecting the source and an authorised repetition, the requirements of a repetition, and the original order of execution.
 - `RECOVERY-AMENDMENT-DISCLOSURE.md`: the unchanged public companion to the unit's report, which discloses the recovery amendment made after registration.
 - `PROVENANCE.json`: file identities and public source links.
-- `MANIFEST.sha256`: the SHA-256 of each file of the package apart from itself; `READ-FIRST.md` is not one of them.
+- `MANIFEST.sha256`: the SHA-256 of each file of the package apart from itself; `READ-FIRST.md` and the two files of `publication-guide/` are not among them.
 
 **Registered implementation (`registered/`)**
 
@@ -587,7 +589,7 @@ Where the result and its status are stated: no result belongs to this home; its 
 
 ### `experiments/eden-lab-engine/`: Units 82 and 83b, registered study units
 
-Holds the Eden Lab engine, the one program that runs the registered studies, at release 1.1.2. Its evidence tier in `experiments/README.md`: tooling.
+Holds the Eden Lab engine, the program that runs the registered studies from Unit 82 onwards, at release 1.1.2. Its evidence tier in `experiments/README.md`: tooling.
 
 - `README.md`: what the engine is and what it never does, the release's hashes, and what is not here yet.
 - `1.1.2/eden_lab.py`: the engine.

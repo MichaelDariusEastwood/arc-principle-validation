@@ -12,7 +12,7 @@ The double underscore separates the two halves. A folder supporting more than on
 document names them together, as `Papers-IV-a-b-c-d` does. Four folders carry no
 document suffix: `shared/` and `arc-scaling-lineage/`, which support no single
 document; `unit-83-counted-p21/`, which holds a registered study unit; and
-`eden-lab-engine/`, which holds the engine that runs the registered study units.
+`eden-lab-engine/`, which holds the engine that runs the registered study units from Unit 82 onwards.
 
 ## What a folder contains
 
@@ -23,8 +23,7 @@ document; `unit-83-counted-p21/`, which holds a registered study unit; and
 | `figures/` | plots generated from `results/`, where the document uses them |
 | `REPRODUCE.md` | how to run it again, and what it needs |
 
-A recorded result is never overwritten. A fresh collection writes a new dated file
-beside the existing one.
+A fresh collection writes a new dated file beside the recorded one.
 
 ## The experiments
 
@@ -40,9 +39,9 @@ beside the existing one.
 | `blind-prediction-test__Paper-III-and-Foundational` | Paper III, Foundational | a prediction recorded before the outcome was seen, with its forensic analysis | supporting |
 | `analysis-tools__Cross-Programme` | Papers II, IV.a to IV.d, V | shared analysis code, not a result | tooling |
 | `shared` | all experiments | the gateway adapter the experiment scripts share | tooling |
-| `eden-lab-engine` | Units 82 and 83b, registered study units | the Eden Lab engine that runs them, release 1.1.2 | tooling |
+| `eden-lab-engine` | Units 82 and 83b, registered study units | the Eden Lab engine they ran on, release 1.1.2 | tooling |
 | `arc-scaling-lineage` | none directly | the four early standalone scaling scripts, kept as a record | superseded |
-| `unit-83-counted-p21` | Unit 83, a registered study unit | a counted test of in-loop correction with depth: the registered code and the record of its run | registered |
+| `unit-83-counted-p21` | Unit 83, a registered study unit | a counted test of in-loop correction with depth: the registered code and a guide to the record of its run on OSF | registered |
 
 ## Paper VIII keeps its experiments with the paper
 

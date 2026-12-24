@@ -1,8 +1,8 @@
 # The ARC Principle and the Eden Protocol
 
 **The code, data and recorded outputs behind a research programme on recursive intelligence
-scaling and embedded AI alignment.** 35 document folders, the code and recorded outputs of every published experiment, and every result
-file the papers cite.
+scaling and embedded AI alignment.** 35 document folders, and the code and recorded outputs of the papers' experiments.
+The registered study units keep their recorded outputs on OSF, beside their registrations.
 
 [![OSF DOI](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2F6C5XB-blue)](https://doi.org/10.17605/OSF.IO/6C5XB)
 [![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24352688-blue)](https://doi.org/10.5281/zenodo.24352688)
@@ -17,8 +17,8 @@ rounds, automated gates run on every release, source and quotation checks agains
 cited work, and dated revisions with published corrections, a system shown whole on
 [the review page](https://www.michaeldariuseastwood.com/review/). Nothing here has yet been
 independently replicated or through formal peer review, and those checks replace neither.
-Two results have been withdrawn by the author and are marked as withdrawn where they
-appear; the results table below gives each document's status, and the
+Each paper marks any result or prediction its author has retracted or withdrawn, and Paper IX,
+Section 6.3, lists the predictions; the results table below gives each document's status, and the
 [corrections notice](https://www.michaeldariuseastwood.com/research/corrections/) is
 authoritative where a result has been corrected or withdrawn. A claim of priority for the theory's five components together was withdrawn on 12 November 2026; [`priority-claims/README.md`](priority-claims/README.md) states it.
 
@@ -40,7 +40,8 @@ arc-principle-validation/
 └── docs/                      reproducibility notes, release notes, PDF checksums
 ```
 
-Every folder has a `README.md` saying what is in it and what it is for. Start with
+Every paper folder has a `README.md` saying what is in it and what it is for, and
+[`EXPERIMENTS-INDEX.md`](EXPERIMENTS-INDEX.md) says what every file of every experiment home is. Start with
 [`experiments/README.md`](experiments/README.md) if you came to check a result.
 
 See [the publication canon](docs/PUBLICATION-CANON.md) and [release manifest](papers/publication-manifest.json) for the separation of document exports from website pages.
@@ -52,7 +53,7 @@ See [the publication canon](docs/PUBLICATION-CANON.md) and [release manifest](pa
 | A document at its latest version | its folder in [`papers/`](papers/), listed in [`papers/README.md`](papers/README.md); every version is on OSF under the document's DOI |
 | The code and recorded outputs behind a result | [`EXPERIMENTS-INDEX.md`](EXPERIMENTS-INDEX.md), then the experiment's home in [`experiments/`](experiments/); Papers VIII and X keep theirs in their own folders under `papers/` |
 | Reference code for runs not yet made | [`instruments/`](instruments/) |
-| A registered study unit | its registration and results on OSF: Unit 06, the corrector-class audit ([registration](https://doi.org/10.17605/OSF.IO/RV2B5), [results](https://doi.org/10.17605/OSF.IO/4BPHG)); Unit 83, a counted test of in-loop correction with depth ([registration](https://doi.org/10.17605/OSF.IO/MN73W), [results](https://doi.org/10.17605/OSF.IO/98HKR), and its code in [`experiments/unit-83-counted-p21/`](experiments/unit-83-counted-p21/)); Unit 82, a counted test of corrector-panel independence ([registration](https://doi.org/10.17605/OSF.IO/JUFG4)); Unit 83b, a second registered test of P21 ([registration](https://doi.org/10.17605/OSF.IO/4HK32)) |
+| A registered study unit | its registration and results on OSF: Unit 06, the corrector-class audit ([registration](https://doi.org/10.17605/OSF.IO/RV2B5), [results](https://doi.org/10.17605/OSF.IO/4BPHG)); Unit 83, a counted test of in-loop correction with depth ([registration](https://doi.org/10.17605/OSF.IO/MN73W), [results](https://doi.org/10.17605/OSF.IO/98HKR), and its code in [`experiments/unit-83-counted-p21/`](experiments/unit-83-counted-p21/)); Unit 82, a counted test of corrector-panel independence ([registration](https://doi.org/10.17605/OSF.IO/JUFG4), [results](https://doi.org/10.17605/OSF.IO/RTYXS)); Unit 83b, the same counted test as Unit 83 on three providers ([registration](https://doi.org/10.17605/OSF.IO/4HK32), [results](https://doi.org/10.17605/OSF.IO/8WBQA)). Registered on 17 December 2026 and not yet run: Unit 06b, the corrector-class audit's second attempt ([registration](https://doi.org/10.17605/OSF.IO/825TZ)), and Unit 87, a counted test of whether a trained-in rule of conduct survives later skill training ([registration](https://doi.org/10.17605/OSF.IO/ZFDJQ)) |
 | The priority record | [`priority-claims/`](priority-claims/) |
 | Release notes and the PDF checksums | [`docs/`](docs/) |
 | The licences | the code, data and results are under the Apache License 2.0 ([`LICENCE`](LICENCE), [`NOTICE`](NOTICE)); the papers are CC BY 4.0 ([`LICENCE-PAPERS.md`](LICENCE-PAPERS.md)) |
@@ -67,14 +68,15 @@ component under the parent record rather than folded into a single suite deposit
 paper can be cited, versioned and corrected on its own identifier. The parent record in the
 deposit table below is the suite, and it is not a substitute for the per-paper component.
 
-**Nothing is ever deleted.** Superseded and duplicated material moves to an `_archive/` folder
-local to its own home rather than leaving the repository.
+**Superseded material is archived.** Superseded and duplicated files move to an `_archive/` or
+`archive/` folder local to their own home.
 
-**A recorded result is never overwritten.** A fresh collection writes a new dated file beside
-the existing one.
+**A fresh collection writes a new dated file beside the recorded one.** Where a recorded output was
+replaced in place (Paper VII's in March 2026, Paper X's in June 2026), the earlier version is in the git history.
 
 **Code that has produced no result is not filed as an experiment.** `experiments/` holds runs
-that produced results; `instruments/` holds instruments for runs that have not been made.
+that produced results, the shared code and engine they use, and one superseded set of early scripts;
+`instruments/` holds instruments for runs that have not been made.
 
 ## The oversight assay, an instrument (7 September 2026)
 
@@ -121,16 +123,16 @@ never an empirical validation.
 | [Paper III](papers/Paper-III-Alignment-Scaling-Problem/) | a conditional model and measurement programme, not proof that a named alignment method must fail or that embedded correction survives unrestricted self-modification; 13 falsification criteria | published |
 | [Paper IV.a](papers/Paper-IV-a-Baked-In-vs-Computed-Alignment/) | When an AI reasons longer, does its alignment improve, stall or decline? | pilot |
 | [Paper IV.b](papers/Paper-IV-b-Alignment-Saturation-at-Low-Depth/) | Do alignment gains level off as language models reason longer? | pilot |
-| [Paper IV.c](papers/Paper-IV-c-ARC-Align-Benchmark/) | a benchmark for evaluating AI alignment as reasoning depth varies | specification, not a result |
+| [Paper IV.c](papers/Paper-IV-c-ARC-Align-Benchmark/) | a benchmark for evaluating AI alignment as reasoning depth varies | specification, with one unregistered first run (six models: three rose with depth, two were flat, one fell) under the caveats of an October 2026 code review |
 | [Paper IV.d](papers/Paper-IV-d-The-Effect-of-Blinding-on-AI-Alignment-Evaluation/) | on the programme's own benchmark, unblinded rises did not hold in a later run that changed several things, a bundle of blinding steps among them (one reversal, one loss to null) | pilot; several components changed together and a code review found defects, so no single cause is claimed |
 | [Paper V](papers/Paper-V-Stewardship-Gene/) | the Eden intervention on stakeholder care | five per-model results stand; the Fisher-combined figure of 6.3 x 10^-21 is **withdrawn** under AQ-017, because independence among the five tests was never established |
-| [Paper VI](papers/Paper-VI-Honey-Architecture/) | entangled loss functions for self-modifying AI safety | mechanistic in simulation, exploratory against live models |
+| [Paper VI](papers/Paper-VI-Honey-Architecture/) | entangled loss functions for self-modifying AI safety | mechanistic in simulation, exploratory against live models; the first run's collapse of the baseline did not recur in thirty further runs, and all four implementations left the forward pass's scale out of the stored-weight update |
 | [Paper VII](papers/Paper-VII-Cauchy-Unification/) | the cross-domain functional-equation classification | **published.** The grid has four cells, not three, as Section 3.1 states, and the three-family framing is withdrawn. The abstract says what Section 3.2 states: a power law for multiplicative composition and an exponential for additive composition. A saturating form follows from none of them: it needs added assumptions, a ceiling on output and dynamics of its own, since a ceiling alone selects no form. The primary statistic is a permutation test conditioned on both marginals, not the binomial reported previously |
 | [Paper VIII](papers/Paper-VIII-The-Load-Bearing-Proof/) | whether entangled safety is load-bearing | one null, one inconclusive and one simulation result leave the safety-capability trade-off unproven at the scale tested, and whether embedded safety brings a measurable benefit open |
-| [Paper IX](papers/Paper-IX-Synthesis-and-Roadmap/) | synthesis of the programme and a four-tier replication roadmap | synthesis |
+| [Paper IX](papers/Paper-IX-Synthesis-and-Roadmap/) | which of the programme's claims survived their tests, and a roadmap by law and by unit of what each next test can decide | synthesis |
 | [Paper X](papers/Paper-X-Coupled-CoScaling-Correction/) | coupled co-scaling of capability and correction | published |
 | [Paper XI](papers/Paper-XI-Convergence/) | whether separate fields are converging on the same principle, with the sources compared claim by claim | published |
-| [Paper XII](papers/Paper-XII-Public-Benchmark-Rescoring/) | public benchmark rescoring | published |
+| [Paper XII](papers/Paper-XII-Public-Benchmark-Rescoring/) | a protocol to test whether blinding changes AI evaluation scores on a public benchmark the programme did not build (MT-Bench by default) | protocol at the draft-registration stage; no data collected |
 | [Paper XIII](papers/Paper-XIII-Self-Acceleration-Exponent/) | the self-acceleration exponent | published |
 | [Paper C](papers/Paper-C-PNP/) | polymathy and neurodivergent cognition: the Polymathic Neurodivergent Profile (PNP) and the Capability-Adjustment Fallacy | published |
 | [HRIH Paper](papers/HRIH-Paper/) | a cosmological hypothesis | **speculative, outside the empirical core.** No result in this repository bears on it and it is not part of the evidence base |
@@ -140,11 +142,11 @@ never an empirical validation.
 | [Operational Definitions](papers/Operational-Definitions/) | what the ARC Theory's quantities measure | published |
 | [The mathematics of Laws IV and V](papers/Laws-IV-V-Mathematics/) | when installed values fade with training, and whether building them in first changes that | report; the mathematics in development |
 | [Recursive Dynamics, the founding paper](papers/Recursive-Dynamics-Founding-Paper/) | the science of systems that improve themselves | published |
-| [The theory-level predictions registration](papers/ARC-Theory-Predictions-Registration/) | twenty-two severable propositions, registered before any admissible confirmatory outcome; version 1.105 adds P23, dated from that version | registered on OSF, 8 September 2026; the registry's update to version 1.104, 29 October 2026; version 1.105 written 18 November 2026 |
+| [The theory-level predictions registration](papers/ARC-Theory-Predictions-Registration/) | twenty-two severable propositions, registered before any admissible confirmatory outcome; version 1.105 adds P23, dated from that version | registered on OSF, 8 September 2026; the registry's updates to version 1.104, 29 October 2026, and to version 1.105, 18 November 2026 |
 | [The Dated Prediction Register](papers/Dated-Prediction-Register/) | forward predictions as one verifiable chain | published |
 | [The ARC Alignment-Scaling Working Report](papers/ARC-Alignment-Scaling-Working-Report/) | the live laboratory notebook of the alignment-scaling work | working report |
-| [Foundational](papers/Foundational/) | the axiomatic derivation and the `d/(d+1)` prediction | published |
-| [On the Origin of Scaling Laws](papers/On-the-Origin-of-Scaling-Laws/) | the cross-domain evidence catalogue | published |
+| [Foundational](papers/Foundational/) | the ARC Principle's cross-domain foundation: which composition rules restrict scaling families, and a cumulative-advantage model of recursive gains | published; its proposed general dimensional bridge remains unproved |
+| [On the Origin of Scaling Laws](papers/On-the-Origin-of-Scaling-Laws/) | which composition and transport assumptions justify a scaling prediction, with one prospective transport test | published; its Prediction 2 is withdrawn |
 | [Eden Engineering](papers/Eden-Engineering/) | the protocol architecture specification | specification |
 | [Eden Vision](papers/Eden-Vision/) | the philosophical foundations | position paper |
 | [Executive Summary](papers/Executive-Summary/) | the programme overview | overview |
@@ -178,9 +180,9 @@ re-run the analysis over the recorded outputs, and check any document against it
 checksums. No API key, account or spend is needed for any of that.
 
 **By re-collecting from live models.** Reproducing a collection from scratch needs Python
-3.10 or later and access to the relevant providers, plus the associated cost. Each
-experiment's `REPRODUCE.md` states its own requirements. A fresh collection writes new dated
-result files beside the committed ones and never overwrites them.
+3.10 or later and access to the relevant providers, plus the associated cost. Each experiment that
+collects from live models has a guide that states its requirements: `REPRODUCE.md` in most homes,
+`REPRODUCTION.md` for Unit 83 and `REPRODUCIBILITY.md` for Paper X.
 
 ## Running an experiment
 
@@ -203,7 +205,7 @@ the gateway.
 ```bash
 # Paper VII: 50-domain validation
 cd experiments/cauchy-unification__Paper-VII
-python scripts/run_50_domain_validation.py
+python scripts/arc_50_domain_universal_test.py --json-output results/my-run.json   # a new name: the default is the recorded file
 
 # Paper VIII: gated self-modification simulation
 cd papers/Paper-VIII-The-Load-Bearing-Proof/experiments/code/architectural-gated-self-mod
@@ -218,39 +220,46 @@ specification (Section 5.2, Table 3).
 
 ## Prior and parallel work this programme does not claim
 
-**Sequential over parallel.** The ordering result is independently corroborated by Sharma, A.
-and Chopra, P. (2025), *The Sequential Edge: Inverse-Entropy Voting Beats Parallel
-Self-Consistency at Matched Compute*, [arXiv:2511.02309](https://arxiv.org/abs/2511.02309),
-4 November 2025. They report, on independent systems at matched compute, that sequential
-reasoning outperforms parallel self-consistency. **No priority is claimed for that result
-here**; the credit belongs to its authors.
+**Sequential over parallel.** Sharma, A. and Chopra, P. (2025), *The Sequential Edge: Inverse-Entropy
+Voting Beats Parallel Self-Consistency at Matched Compute*, [arXiv:2511.02309](https://arxiv.org/abs/2511.02309),
+4 November 2025, report that sequential reasoning outperforms parallel self-consistency. They compared
+accuracy and fitted no scaling exponent, so their result is evidence neither for nor against Law I, the
+ARC Principle. The finding is theirs, and **no priority is claimed for it here**.
 
-**The geometric exponent.** `alpha = d/(d+1)` is **not claimed as original here**. It follows
-the dimensional-scaling tradition of West, Brown and Enquist and related derivations across
-physics and biology. What is claimed is the Cauchy unification: deriving the family of
-admissible scaling laws from the Cauchy functional equations, and showing that one framework
-accounts for the observed cross-domain exponents. Paper VII's row above gives the corrections made to it, and the corrections notice is
-authoritative.
+**The geometric exponent.** `alpha = d/(d+1)` is **not claimed as original here**: West, Brown and
+Enquist (1997, 1999) and Banavar, Maritan and Rinaldo (1999) derived it for transport networks. The
+composition equations are classical as well (Cauchy, 1821). What the programme adds is in two papers.
+Paper VII asks whether the rule by which a process composes determines the form of its scaling law, and tests
+the rule on a classified set of domains; the equations fix the family of a law, not its exponent. *On the
+Origin of Scaling Laws* sets out the assumptions each form needs, with one prospective test of them. Paper
+VII's row above gives the corrections made to it, and the corrections notice is authoritative.
 
 ## Citation
 
 This repository ships a machine-readable [`CITATION.cff`](CITATION.cff). On GitHub, use the
 **Cite this repository** button in the sidebar to export APA or BibTeX from it.
 
-> Eastwood, M.D. (2026). *The ARC Principle and Eden Protocol: Recursive Intelligence Scaling
-> and Embedded AI Alignment.* OSF. https://doi.org/10.17605/OSF.IO/6C5XB
+To cite this repository:
+
+> Eastwood, M.D. (2026). *arc-principle-validation: the code, data, results and papers of the ARC Theory
+> research programme.* Zenodo. https://doi.org/10.5281/zenodo.24352688
+
+To cite the programme:
+
+> Eastwood, M.D. (2026). *The ARC Theory.* OSF. https://doi.org/10.17605/OSF.IO/6C5XB
 
 ```bibtex
 @misc{eastwood2026arc,
   author    = {Eastwood, Michael Darius},
-  title     = {The ARC Principle and Eden Protocol: Recursive Intelligence
-               Scaling and Embedded AI Alignment},
+  title     = {The ARC Theory},
   year      = {2026},
   publisher = {OSF},
   doi       = {10.17605/OSF.IO/6C5XB},
   url       = {https://doi.org/10.17605/OSF.IO/6C5XB}
 }
 ```
+
+If your work rests on one paper, cite that paper by its own DOI, in its folder's README.
 
 | Deposit | DOI |
 |---------|-----|
