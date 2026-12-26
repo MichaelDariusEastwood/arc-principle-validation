@@ -111,6 +111,30 @@ class DocumentTreeCheck(unittest.TestCase):
         self.fault('line 1 is no hash entry', HOME + 'MANIFEST.sha256', sha(b'print(1)\n'), sha(b'print(1)\n')[:-1])
         self.assertEqual(self.findings(lambda f: f.__setitem__(HOME + 'MANIFEST.sha256', b'# the hashes\n\n' + f[HOME + 'MANIFEST.sha256'])), [])
 
+    def test_a_damaged_hash_in_a_list_of_names_and_hashes_is_found(self):
+        good = {'code/run.py': sha(b'print(1)\n'), 'code/note.txt': sha(b'a note\n')}
+        path = HOME + 'registration_manifest.json'
+
+        def with_list(entries):
+            def change(files):
+                files[path] = json.dumps({'study_id': 'one', 'files': entries}).encode()
+                files['EXPERIMENTS-INDEX.md'] = files['EXPERIMENTS-INDEX.md'].replace(
+                    b'- `code/run.py`', b'- `registration_manifest.json`: the hashes at registration.\n- `code/run.py`').replace(
+                    b'4 files, all listed', b'5 files, all listed')
+            return self.findings(change)
+        self.assertEqual(with_list(good), [])
+        for name, damaged in (('code/note.txt', good['code/note.txt'][:-1]), ('code/run.py', good['code/run.py'] + '0'),
+                              ('code/run.py', ''), ('code/run.py', good['code/run.py'].upper())):
+            with self.subTest(name=name, damaged=damaged[-8:]):
+                self.assertEqual(with_list(dict(good, **{name: damaged})),
+                                 [f'{path}: the hash of {name} is not a whole hash: {damaged[:64]}'])
+        only = with_list({'code/run.py': good['code/run.py'][:-1]})   # the one hash of a list, damaged
+        self.assertTrue(any('the hash of code/run.py is not a whole hash' in line for line in only), only)
+        blob = hashlib.sha1(b'blob 9\0print(1)\n').hexdigest()   # git's own id for the file's bytes
+        self.assertEqual(with_list(dict(good, **{'code/run.py': blob})), [])
+        moved = with_list(dict(good, **{'code/run.py': blob[:-1] + ('0' if blob[-1] != '0' else '1')}))
+        self.assertTrue(any("the hash of code/run.py is not the file's" in line for line in moved), moved)
+
     def test_a_list_of_an_archive_is_checked_inside_the_archive(self):
         path, archive = next(iter(cd.IN_ARCHIVE.items()))
 

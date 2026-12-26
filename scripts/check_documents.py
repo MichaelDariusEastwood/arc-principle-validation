@@ -123,6 +123,16 @@ NUMBERS = {w: n for n, w in enumerate('zero one two three four five six seven ei
                                       'sixteen seventeen eighteen nineteen twenty'.split())}
 
 
+HASH = re.compile(r'[0-9a-f]{64}|[0-9a-f]{40}')
+
+
+def digest(data, like):
+    """The hash of these bytes in the form the list uses: git's id for them where it holds 40 characters, else SHA-256."""
+    if len(like) == 40:
+        return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+    return hashlib.sha256(data).hexdigest()
+
+
 class Folder:
     """The files under a root folder, by their path from it. In a clone, what git ignores (a run's own output) is left out."""
     def __init__(self, root):
@@ -250,9 +260,16 @@ class Check:
                     if isinstance(node.get('sha256'), str):
                         out.append((name or key, node['sha256']))
                         return
+                    # {file name: hash}: once one entry of the object is a hash, every string under a file's name must be
+                    # one, so a hash that has lost a character is named here and not passed over. A hash is a SHA-256 or
+                    # git's own id for the file's bytes (40 characters).
+                    under = {k: v for k, v in node.items() if isinstance(v, str) and re.search(r'\.\w+$|/', k)}
+                    listed = any(HASH.fullmatch(v) for v in under.values())
                     for k, v in node.items():
-                        if isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v) and re.search(r'\.\w+$|/', k):
+                        if k in under and HASH.fullmatch(v):
                             out.append((k, v))
+                        elif k in under and (listed or re.fullmatch(r'[0-9A-Fa-f]{32,}', v)):
+                            self.fail(path, f'the hash of {k} is not a whole hash: {v[:64]}')
                         else:
                             walk(v, k)
                 elif isinstance(node, list):
@@ -289,14 +306,15 @@ class Check:
             members = None
             if path in IN_ARCHIVE:
                 with zipfile.ZipFile(io.BytesIO(self.tree.read(IN_ARCHIVE[path]))) as archive:
-                    members = {n: hashlib.sha256(archive.read(n)).hexdigest() for n in archive.namelist()}
+                    members = {n: archive.read(n) for n in archive.namelist()}
             for entry, value in pairs:
                 full = posixpath.normpath(posixpath.join(base, entry))
                 values += 1
                 if members is not None:
-                    actual = members.get(entry)
+                    data = members.get(entry)
                 else:
-                    actual = hashlib.sha256(self.tree.read(full)).hexdigest() if full in self.present else None
+                    data = self.tree.read(full) if full in self.present else None
+                actual = None if data is None else digest(data, value)
                 if actual is None and path not in PARTIAL:
                     self.fail(path, f'lists {entry}, which is not there')
                 elif actual is not None and actual != value and (path, entry) not in DIFFERS:
