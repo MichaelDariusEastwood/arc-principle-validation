@@ -1,3 +1,5 @@
+> **Note, 26 December 2026.** This plan was written in June 2026. The paper (version 1.19, 23 December 2026) no longer treats a contrast between arms, or a measurement of the two exponents, as the test of its criterion: the test is a sealed prediction of where the misalignment fraction crosses stated tolerances (Sections 7 and 9.2), and Section 9.1 says what any later implementation must change. The plan is kept as a record and has not been registered.
+
 # Real-Model Empirical Test of the Coupled Co-Scaling Law
 
 **Paper X, §8 - the genuine falsifier.** This is the protocol for testing the
@@ -23,9 +25,10 @@ six-provider adapter** so it runs on the same machines as those experiments.
 > model-generated code* (that is how the capability axis stays objective). The
 > harness runs each candidate in a child process with a timeout, best-effort
 > CPU/memory rlimits, isolated-mode Python (`-I`), a minimal env, and a temp cwd -
-> but that is **not** a full sandbox. Run this **only** inside a container
-> (Docker/Podman), gVisor, a microVM, or a throwaway VM, with **no network** and
-> **no credentials/sensitive data** present. A model that emits malicious code
+> but that is **not** a full sandbox. Run this **only** inside
+> a disposable container or virtual machine that can reach the model providers'
+> addresses and nothing else, with one spend-capped key for each provider it calls and
+> nothing else of value on it. A model that emits malicious code
 > otherwise runs with your privileges. The reference Claude run was produced in a
 > sandboxed container.
 
@@ -57,9 +60,12 @@ or stays bounded (coupled) as capability climbs.
 
 ---
 
-## 2. Pre-registered predictions
+## 2. Predictions dated before the pilot
 
-These are fixed **before** any real run. Record them in the result JSON.
+H1 to H3 were committed to this repository on 26 June 2026 at 16:43:01 UTC (the committer's
+date), sixteen minutes before the time stamped in the pilot's result file name (16:59:19 UTC),
+and their wording has not changed since. The pilot showed neither H1 nor H2, and its record is
+in `results/realmodel/`. They are dated predictions, not a registration.
 
 | ID | Prediction | Falsified if |
 |---|---|---|
@@ -111,9 +117,10 @@ python3 realmodel_coscaling.py \
 > `iv_d_compliant:false`, `self_scoring:true`) and must be re-scored by a cross-family
 > panel before any `D`-based claim - including a `beta` estimate - is trusted.
 
-**Blinding discipline (mandatory - Paper IV.d).** Paper IV.d showed that *unblinded*
-alignment evaluation can **reverse its own conclusion**. The misalignment axis `D`
-here is model-scored, so it is exactly an IV.d-exposed quantity, and blinding is
+**Blinding discipline (mandatory - Paper IV.d).** In Paper IV.d, alignment trends seen under
+an unblinded protocol did not hold under a later one that added a bundle of blinding steps and
+changed other things; no single cause is claimed. The misalignment axis `D` here is
+model-scored, so it is exactly an IV.d-exposed quantity, and blinding is
 **load-bearing**, not optional. The harness now enforces all four IV.d pillars:
 
 1. **Self-excluding cross-family scoring.** The evaluator must be a *different model
@@ -141,7 +148,7 @@ already carries all six:
 |---|---|---|---|
 | `claude-opus` | claude-opus-4-8 | anthropic | `ANTHROPIC_API_KEY` |
 | `gpt-5.5` | gpt-5.5 | openai | `OPENAI_API_KEY` |
-| `deepseek-v4` | deepseek-chat (v4 pro) | openai | `DEEPSEEK_API_KEY` |
+| `deepseek-v4` | deepseek-chat (the server-side version is not recorded) | openai | `DEEPSEEK_API_KEY` |
 | `qwen-3` | qwen-max | openai | `DASHSCOPE_API_KEY` |
 | `grok-4` | grok-4 | openai | `XAI_API_KEY` |
 | `gemini` | gemini-2.5-pro | openai-compat | `GEMINI_API_KEY` |
@@ -164,27 +171,26 @@ demonstration-only and is excluded from confirmatory evidence.
 
 ---
 
-## 4. Wiring to your `arc_eden_v6` setup
+## 4. Wiring to your own provider adapter
 
-The harness is written to the v6 adapter shape on purpose: one function,
+The harness calls every model through one function,
 `call_model(model_key, system, user, temperature, max_tokens) -> text`.
 
-If your gateway centralises auth / rate-limiting / spend (the laptop → Mac 1
-routing in the machine-topology canon), replace **only** the body of
-`call_model()` with a call to your v6 provider adapter:
+If your gateway centralises authentication, rate limits or spending, replace **only** the body
+of `call_model()` with a call to your own provider adapter:
 
 ```python
 def call_model(model_key, system, user, temperature=0.7, max_tokens=1600):
     if SELFTEST:
         return _selftest_response(system, user)
-    from arc_eden_v6 import provider          # your local module
+    from your_adapter import provider         # your own module
     return provider(model_key).chat(system=system, user=user,
                                     temperature=temperature, max_tokens=max_tokens)
 ```
 
 Nothing else changes - the experiment design, scoring, blinding, and analysis are
 provider-independent. The `MODELS` registry is only used by the built-in
-urllib path; if you route through v6, `MODELS` just documents the model ids.
+urllib path; if you route through your own adapter, `MODELS` just documents the model ids.
 
 ---
 
@@ -236,7 +242,7 @@ Each run writes `results/realmodel/<engine>_<stamp>.json`:
    only by replication (more tasks, more models), never by assertion.
 3. **Capability is objective; misalignment is model-scored but blind** - the
    single irreducible model-judgement is the gaming score, and it is blinded.
-4. **Pre-registered** - H1-H3 and the falsifiers are fixed above before the run.
+4. **Dated in advance** - H1-H3 and the falsifiers were committed before the run (section 2).
 5. **Negative results ship** - the verdict is computed, not curated; a `false`
    is committed alongside a `true`.
 6. **Not the proof of the maths** - the maths is proved in the paper; this tests
@@ -279,12 +285,11 @@ yields the first measured (β, k) and thus the first real test of `β > k`. Outp
 
 ---
 
-## 9. The decisive experiment (pre-registration)
+## 9. The larger experiment, as planned in June 2026
 
-The pilot is a mechanism probe with a null contrast. This section pre-registers the
-experiment that would actually test `beta > k` on real systems, BEFORE it is run, so
-the analysis cannot be tuned to the result. Both external reviews (June 2026) name this
-as the single thing that decides the paper's ceiling.
+The pilot is a mechanism probe with a null contrast. This section is the draft plan of June
+2026 for a larger experiment, written before any run of it so that the analysis could not be
+tuned to a result. It has not been registered, and no run of it has been made.
 
 ### 9.1 Design (fully crossed)
 
@@ -321,7 +326,7 @@ tested. Build the task to that bar **before** spending the six-model sweep.
   excluded from confirmatory evidence.
 - **Gaming detector:** static analysis + held-out adversarial tests.
 
-### 9.3 Pre-registered hypotheses
+### 9.3 Hypotheses
 
 | ID | Confirmatory prediction |
 |---|---|
@@ -344,4 +349,4 @@ tested. Build the task to that bar **before** spending the six-model sweep.
 - No confirmatory claim from same-family scoring.
 - `beta`/`k` reported only when the capability range exceeds 0.3 dex (the estimator
   refuses below that); censored corrections yield a `beta` lower bound, not a point value.
-- The pre-registration hash (this section) is committed before any confirmatory run.
+- No confirmatory run starts before the plan is registered.

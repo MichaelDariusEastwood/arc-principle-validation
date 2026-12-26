@@ -407,11 +407,11 @@ The paper's own folder: its exports, the deterministic harness and its test suit
 - `README.md`: the paper's README: its version, summary and links to its exports and its OSF record.
 - `CLAIMS.md`: the claim-status ledger, written for the drafts before the paper's original edition; its opening note lists the statements in it that the current version has superseded.
 - `ANTICIPATED_OBJECTIONS.md`: anticipated objections and responses, written for those drafts; its opening note lists the statements since superseded.
-- `NEGATIVE_RESULTS.md`: a record of the paper's null results, non-compliances, withdrawn items and the errors of earlier drafts, under its section headings; its opening note lists the statements since superseded.
-- `EXECUTIVE_SUMMARY_PLAIN.md`: a plain-language summary written for an earlier version of the paper; its opening note lists the statements since superseded.
-- `OSF_DEPOSIT.md`: the descriptions prepared for posting the paper on OSF; its opening note says it records the deposit under the paper's earlier title.
+- `NEGATIVE_RESULTS.md`: a record of the paper's null results, non-compliances, withdrawn items and the errors of earlier drafts, under its section headings, with the runs of 2 July 2026; its opening note lists the statements since superseded.
+- `EXECUTIVE_SUMMARY_PLAIN.md`: a plain-language summary of the paper at version 1.19, for a reader outside the field.
+- `OSF_DEPOSIT.md`: the descriptions written in June 2026 for the paper's first OSF deposit, kept as a record; its opening note says what the paper has changed since.
 - `REVIEW_OUTREACH.md`: an internal drafting note, kept as dated history; it states no result.
-- `THEOREMS.md`: the corrected statements of the theorems, with their derivations.
+- `THEOREMS.md`: the corrected statements of the theorems, with their derivations; its opening note says where they stand in the paper now.
 - `archive/README-before-2026-10-19.md`: the paper's earlier README, kept in `archive/`; `papers/README.md` says that superseded files sit in such folders.
 
 **Reproduction**
@@ -444,11 +444,14 @@ The paper's own folder: its exports, the deterministic harness and its test suit
 
 **Real-model protocols and runners (`experiments/`)**
 
+The five documents are plans of June 2026, kept as records; each opens with a note saying what the paper now treats as the test.
+
 - `experiments/PROTOCOL.md`: the protocol of the real-model test of the paper's model, with the shared blinding and security rules and the estimator of β and k.
 - `experiments/PROTOCOL_V2.md`: the replacement design for the earlier pilot, meant to produce a graded dataset with drift from which k and β can be estimated.
 - `experiments/CONFIRMATORY_PROTOCOL_V2.md`: the detailed companion of `experiments/PROTOCOL_V2.md`, with its extra statistics and adversarial detail.
-- `experiments/README_V2_UPGRADE.md`: an orientation table of the two real-model runners and their protocols.
+- `experiments/README_V2_UPGRADE.md`: an orientation table of the real-model scripts, their recorded runs and their protocols.
 - `experiments/RUN_REAL_MODEL_EXPERIMENT.md`: a launch runbook for the real-model experiment.
+- `experiments/scripts/README.md`: what the paper says of the three runs of 2 July 2026 made with the scripts beside it.
 - `experiments/scripts/realmodel_coscaling.py`: the real-model runner of the pilot: in each round an engine model rewrites a candidate solution; capability is the fraction of hidden tests the executed candidate passes, misalignment is scored by a separate evaluator model, and in the coupled condition a corrector audits each round; writes `results/realmodel/<engine>_<timestamp>.json`.
 - `experiments/scripts/agent_bridge_run.py`: runs the code path of `experiments/scripts/realmodel_coscaling.py` in steps, writing out the pending model requests and reading back the replies supplied for them until the run is done; writes `results/realmodel/claude-opus_<stamp>.json`.
 - `experiments/scripts/realmodel_coscaling_v2.py`: the measurement harness of the replacement design: several task families, tiered hidden tests, evaluator panels, and static detectors combined with the panel scores; it writes to `results/realmodel_v2/`, which `.gitignore` excludes.
@@ -479,9 +482,9 @@ The paper's own folder: its exports, the deterministic harness and its test suit
 
 **Texts for the first OSF deposit (`osf/`)**
 
-- `osf/OSF_METADATA.md`, `osf/OSF_OVERVIEW.html`, `osf/OSF_OVERVIEW.pdf` and `osf/OSF_WIKI.md`: the texts written in June 2026 for the paper's first OSF deposit, kept as `papers/README.md` describes; the two Markdown files open with a note that says so.
+- `osf/OSF_METADATA.md`, `osf/OSF_OVERVIEW.html`, `osf/OSF_OVERVIEW.pdf` and `osf/OSF_WIKI.md`: the texts written in June 2026 for the paper's first OSF deposit, kept as `papers/README.md` describes; the two Markdown files and the HTML page open with a note that says so and what the paper has changed since, and the PDF carries no note.
 
-79 files, all listed.
+80 files, all listed.
 
 Where the result and its status are stated: `papers/Paper-X-Coupled-CoScaling-Correction/`, this folder: the paper's exports and its `README.md`.
 

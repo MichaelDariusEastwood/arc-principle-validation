@@ -54,7 +54,7 @@ The command reads no key and calls no provider. It first checks the code against
 
 ## Running the study yourself
 
-You need no permission. The code cannot be run unchanged as a study of your own, because it checks this unit's registration and component before it starts. An independent replication is a new study, with its own registration, its own bank and its own version of the code. If you try, please [open an issue](https://github.com/MichaelDariusEastwood/arc-principle-validation/issues), whatever you find.
+You need no permission. The code cannot serve unchanged as a study of your own. Its opening checks are not the obstacle: they read public records, and anybody passes them. What ties it to this run is how it draws the cases, where it deposits its records, its last dates for calls, its spending caps and the words of its report. The lab package named above is being built to change those. An independent replication is a new study, with its own registration, its own bank and its own version of the code. If you try, please [open an issue](https://github.com/MichaelDariusEastwood/arc-principle-validation/issues), whatever you find.
 
 ## Licence
 

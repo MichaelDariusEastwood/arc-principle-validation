@@ -54,6 +54,7 @@ python3 scripts/check_document_release.py
 python3 scripts/check_document_release.py --changed-since origin/main
 python3 scripts/check_paper_records.py
 python3 .github/scripts/check_requirements.py
+python3 scripts/check_documents.py
 ```
 
 and, in `papers/Paper-X-Coupled-CoScaling-Correction/`, after `python3 -m pip install -r requirements.txt`:

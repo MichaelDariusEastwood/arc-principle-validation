@@ -143,24 +143,19 @@ were recorded later the same day.
 ## Where the deposited copies differ from the bytes that ran
 
 Eight files are published with a change to their text. There are three classes of change and
-no others. The as-run bytes are held unchanged in the private record, and every file below
-carries the sha256 of those bytes beside the sha256 of the copy published here, so a reader
-can check the claim rather than take it.
+no others. The table gives the sha256 of each file as it ran beside the sha256 of the copy
+published here.
 
-**One header line removed, from two files.** Both patched runners carried one header comment
-line naming an internal working lane. A public file does not carry internal machinery, and an
-as-run file is not edited. The holder of the record ruled that these two files are published
-with that single line removed and nothing else changed, so that the three results produced
-after the patch sit beside the code that produced them. The patch dates that line carried are
-4 July 2026 for both files.
+**One header line removed, from two files.** Each patched runner is published without one
+comment line, which recorded who applied the patch and when (4 July 2026). Nothing else is
+changed.
 
-**Dash characters replaced by punctuation, in seven files.** A public deposit is a published
-surface, and this estate publishes no dash characters. The sixty-one em dashes these seven
-files carried are replaced by a comma, a colon or a full stop, each chosen so that the
-sentence or the comment reads as it read before. No identifier, no number, no operator and no
-line of logic is altered; each file still compiles, and each changed line differs from the
-line it replaces only in that punctuation and in the capital letter a full stop requires. The
-two classes above overlap on the two patched runners, which carry both.
+**Dashes replaced by punctuation, in seven files.** The sixty-one dashes these seven files
+carried in comments and printed text are replaced by a comma, a colon or a full stop, to the
+house style of the programme's published files. No identifier, number, operator or line of
+logic is altered, and each file still compiles. The table gives, for each file, the sha256 of
+the bytes that ran and of the copy published here. The two classes above overlap on the two
+patched runners, which carry both.
 
 **One line of package metadata corrected, in one file (26 December 2026).** The authors line of the
 third experiment's package definition was wrong. It now names the author, Michael Darius Eastwood.

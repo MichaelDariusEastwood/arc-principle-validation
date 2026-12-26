@@ -15,7 +15,11 @@ From the abstract (version 1.19):
 
 Version 1.19 adds the misalignment magnitude weighted by capability, with how this paper’s criteria meet the two rungs of Law III, the ARC Ceiling, under each reading of its exponent; states Corollary 1 for every margin; adds the weakest-link rule for several uncoupled risks and the magnitude’s bound under level drift; writes the correction exponent 𝛽𝐶 ; and moves the text kept from earlier versions to a companion file. Internally source-checked and read in rendered form; not independent peer review.
 
-The complete historical material and correction record remain in the lettered appendices.
+The correction record is in the lettered appendices, and the text kept from earlier versions is in the companion file.
+
+## Check it yourself
+
+From this folder, `python3 -m pip install -r requirements.txt`, then `make verify` (ten checks of the numerical harness against the paper's closed forms) and `make test-independent` (187 regression cases, written separately from the harness, on the theorem statements). Both run offline and need no key. They check the mathematics, not any AI system. The proofs are in the paper's Appendix A; the archived model runs and their limits are in Section 9.1.
 
 ## Files and sources
 
@@ -24,6 +28,7 @@ The complete historical material and correction record remain in the lettered ap
 - [Text](Paper-X-Coupled-CoScaling-Correction.txt)
 - [Citation metadata](Paper-X-Coupled-CoScaling-Correction.cff)
 - [LaTeX source](Paper-X-Coupled-CoScaling-Correction-latex-source.tar.gz)
+- [Record of earlier versions](Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions.pdf)
 - [OSF record](https://doi.org/10.17605/OSF.IO/BSE2Q)
 
 These are the official document exports. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.

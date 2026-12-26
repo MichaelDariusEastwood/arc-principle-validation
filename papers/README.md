@@ -53,7 +53,7 @@ Most folders hold these files:
 | [On the Origin of Scaling Laws: what can composition and transport explain?](On-the-Origin-of-Scaling-Laws/) | v3.16 (revised 16 Nov 2026) | 22 Feb 2026 | Evidence catalogue linking Cauchy analysis to empirical scaling laws |
 | [Eden Engineering: can correction built into each round keep a self-improving AI good and useful if oversight fails?](Eden-Engineering/) | v8.4 (revised 16 Nov 2026) | 22 Feb 2026 | Protocol specification for implementing Eden in production AI systems. OSF DOI [10.17605/OSF.IO/AWJR4](https://doi.org/10.17605/OSF.IO/AWJR4) |
 | [The Eden Vision: what should the intelligence we build be for?](Eden-Vision/) | v2.17 (revised 2 Dec 2026) | 22 Feb 2026 | Philosophical position paper on alignment-as-parenting |
-| [Executive Summary: how can self-improving AI remain useful and aligned?](Executive-Summary/) | v3.31 (revised 27 Nov 2026) | 22 Feb 2026 | Grant-facing summary of the full programme |
+| [Executive Summary: how can self-improving AI remain useful and aligned?](Executive-Summary/) | v3.31 (revised 27 Nov 2026) | 22 Feb 2026 | A short account of the whole programme and what each part has shown |
 | [Master Table of Contents: where should a reader start, and how does every part of the programme fit together?](Master-Table-of-Contents/) | v3.34 (revised 26 Nov 2026) | 16 Mar 2026 | Navigation document linking all papers |
 | [The ARC Theory: once the self-improving minds we build exceed us, what determines what they do?](The-ARC-Theory/) | v7.15 (revised 26 Dec 2026) | 14 Aug 2026 | Growth, correction and alignment in recursive systems |
 | [The ARC Theory: does control survive recursive self-improvement?](The-ARC-Theory-Two-Page-Form/) | v3.8 (revised 26 Dec 2026) | 17 Aug 2026 | Does Control Survive Recursive Self-Improvement? The theory in two pages |
@@ -79,6 +79,8 @@ Most folders hold these files:
 | [The mathematics of Laws IV and V: when do installed values fade with training, and does building them in first change that?](Laws-IV-V-Mathematics/) | v1.5 (revised 3 Dec 2026) | 1 Oct 2026 (v0.2.1) | The mathematics of the ARC Theory's Laws IV and V (added 24 September 2026), set out as conditional theorems with proofs, identities and kill conditions |
 | [The ARC Alignment-Scaling Experiment: does AI become more ethical as it reasons longer?](ARC-Alignment-Scaling-Working-Report/) | v1.4 (revised 2 Dec 2026) | 25 Aug 2026 | The live laboratory notebook of the alignment-scaling work, commenced 10 Mar 2026 (OSF record j6mkb) |
 
+Two of the theory's propositions have a registered verdict. P21 is supported by the programme's own run on the access axis, family-dependent, with its mechanism axis not evaluable and a recovery rule amended mid-run (Unit 83), and was not decided by the second run, whose interval contained the registered tolerance and whose mechanism axis was unsupported (Unit 83b). P17 is refuted by the programme's own run, within the one panel of two that gave a reading (Unit 82), as an excess in joint misses not attributed to shared substrate. Results: DOI 10.17605/OSF.IO/98HKR, 10.17605/OSF.IO/8WBQA and 10.17605/OSF.IO/RTYXS.
+
 ---
 
 ## Where the experiments are
@@ -93,16 +95,12 @@ Each experiment's code and recorded outputs are mapped file by file in [`EXPERIM
 |----------|-------|--------|
 | OpenAI | GPT-5.4 | gpt-5.4 |
 | DeepSeek | DeepSeek V3.2 | deepseek-reasoner |
-| Google | Gemini Pro Flash | gemini-2.5-flash |
-| Anthropic | Claude Opus 4.6 | claude-opus-4-6-20250514 |
+| Google | Gemini 3 Flash | gemini-3-flash-preview (the scripts fall back to gemini-2.5-flash) |
+| Anthropic | Claude Opus 4.6 | claude-opus-4-6 |
 | xAI | Grok 4.1 Fast | grok-4-1-fast-reasoning |
 | Groq | Qwen3-32B | qwen/qwen3-32b |
 
-Claude Sonnet 4 is acceptable for scoring, laundering, and development only. Never as a subject model.
-
-## Cross-Reference Rules
-
-When referencing another paper in running text, do NOT include the version number. Write 'see Paper III', not 'see Paper III v11'. Version numbers appear only in formal REFERENCES sections.
+The models each paper used, as subjects and as judges, are named in that paper.
 
 ## OSF Project
 

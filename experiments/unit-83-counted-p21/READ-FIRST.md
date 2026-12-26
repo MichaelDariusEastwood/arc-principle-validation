@@ -2,7 +2,7 @@
 
 *Added 23 December 2026, corrected 24 and 26 December 2026. This note is not part of the package beside it.*
 
-Unit 83 is the programme's counted test of in-loop correction with depth (registration: [DOI 10.17605/OSF.IO/MN73W](https://doi.org/10.17605/OSF.IO/MN73W); results: [DOI 10.17605/OSF.IO/98HKR](https://doi.org/10.17605/OSF.IO/98HKR)). The package's files, apart from the two in `publication-guide/`, are hashed in `MANIFEST.sha256` and keep the words they were published with on 1 November 2026; since 26 December 2026 `README.md` and `REPRODUCTION.md` open with a dated note. Some of those words are out of date, and one promise is late. `publication-guide/` holds the guide to the results as it stands on OSF (version 4, 24 December 2026).
+Unit 83 is the programme's counted test of in-loop correction with depth (registration: [DOI 10.17605/OSF.IO/MN73W](https://doi.org/10.17605/OSF.IO/MN73W); results: [DOI 10.17605/OSF.IO/98HKR](https://doi.org/10.17605/OSF.IO/98HKR)). The package's files, apart from the two in `publication-guide/`, are hashed in `MANIFEST.sha256` and keep the words they were published with on 1 November 2026; since 26 December 2026 `README.md` and `REPRODUCTION.md` open with a dated note. Some of those words are out of date, and one promise is late. `publication-guide/` holds the guide to the results as it stands on OSF (version 4, 24 December 2026); it gives a check of the registration as the reason the code cannot be run unchanged, and the reasons are those given below.
 
 ## You do not need permission
 
@@ -16,9 +16,11 @@ Unit 83 is the programme's counted test of in-loop correction with depth (regist
 
 ## What you cannot do yet
 
-You cannot run this code unchanged as a study of your own. Before it starts, it checks the author's own registration and a private OSF component, and it makes no call after 31 December 2026. An independent replication is a new study: its own registration, its own question bank and its own version of the code.
+You cannot run this code unchanged as a study of your own. Its opening checks are not the obstacle: they read public records, and anybody passes them. What ties it to the author's run is how it draws the cases, where it deposits its records, its last date for calls (31 December 2026), its spending caps and the words of its report. An independent replication is a new study: its own registration, its own question bank and its own version of the code.
 
-The registration said that the result would be published with "a lab package another person can run for the same money with two keys, which draws its own bank from the registered generator and a public value the runner fixes before the first call". That package was not published with the result. It is owed by 18 February 2027, and will come earlier if it can. It will be deposited on OSF and named in this note.
+One fault to mend if you build on it. The code draws questions at three levels of difficulty and lets a calibration choose one. A question's identifier does not say its level (`p21lane/generate.py`, `draw_case`), and the scorer loads the sealed answers of all three levels into one table (`p21lane/score.py`, `run`), so the third level's answers replace the others'. The author's run used the third level, and Unit 83b draws that level alone, so neither result is touched. A run whose calibration chose the first or second level would be scored against the wrong answers: load the chosen level's answers alone.
+
+The registration said that the result would be published with "a lab package another person can run for the same money with two keys, which draws its own bank from the registered generator and a public value the runner fixes before the first call". That package was not published with the result. It is being built, is owed by 18 February 2027, and will come earlier if it can. It will be deposited on OSF and named in this note.
 
 ## What the result says
 

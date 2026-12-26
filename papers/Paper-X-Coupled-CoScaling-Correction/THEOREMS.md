@@ -1,5 +1,7 @@
 # Paper X — corrected theorem statements and proofs
 
+> **Note, 26 December 2026.** These statements and proofs were taken into the paper at version 1.16 (21 October 2026) and stand, with the level-drift case it added, in Appendix A of the current version, 1.19, which governs. This file is kept as the dated correction of 19 October 2026.
+
 **Correction date:** 19 October 2026. **Basis:** repository commit
 `040ad474fa0dcea14f3ec53521906acabfc2c670`, together with the mathematical
 statements of Paper X v1.15 supplied for review. **Scope:** a mathematical
@@ -405,7 +407,7 @@ inequality establishes survival, welfare or a catastrophic-risk bound.
 
 ## Verification and publication boundaries
 
-`code/test_theorems_independent.py` is an independently implemented numerical
+`code/test_theorems_independent.py` is a separately written numerical
 regression suite, with closed forms, original-equation/depth-clock comparisons,
 full-matrix projection checks, moment equations, an independent-path OU ensemble,
 and finite-capacity optimisation/trajectory checks. Failed, truncated,
