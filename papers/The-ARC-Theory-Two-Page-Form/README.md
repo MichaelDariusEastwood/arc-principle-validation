@@ -1,19 +1,19 @@
 # The ARC Theory: does control survive recursive self-improvement?
 
-**Version:** 3.7
-**Revised:** 16 November 2026
+**Version:** 3.8
+**Revised:** 26 December 2026
 **First published:** 2026-08-17
 **Author:** Michael Darius Eastwood
 
 ## Summary
 
-From the abstract (version 3.7):
+From the abstract (version 3.8):
 
-> Humanity is building minds that will improve themselves. Once such a mind exceeds us, what determines what it does? This form states the ARC Theory, the founding theory of Recursive Dynamics, on two printed pages. The theory is its registered statement and five laws: capability rises as a power of the number of times a system has revised itself, correction must keep pace with the drift that improving generates, and where it cannot there is a frontier above which the system does not stay correctable. It began from the author's five-part argument of 8 December 2024, printed here with its credit. Control is held for as long as engineering allows; the controls cannot be the whole plan. Each of the five laws is a law under test. Law I, the ARC Principle, $U = I \times R^{\alpha}$, is a form derived under stated axioms, its exponent to be measured, never assumed. Law II, the ARC Co-Scaling Law, $\beta > k$, is proved for positive gain drift in a minimal model, for relative drift. Law III, the ARC Ceiling, $\alpha_{\mathrm{crit}} = 1/(1-\gamma)$, is derived under stated assumptions, its value two, the ARC Bound, conjectured. Laws IV and V, the ARC Persistence Law and the ARC Embedding Law, were registered as laws on 15 October 2026; Law IV is not yet tested. Unit 83, the programme's first registered study to reach a verdict, tested P21 under Law V: P21 is supported under the registered test, by the programme's own run, on the access axis, family-dependent, with its mechanism axis not evaluable and one call retried under a disclosed recovery amendment. The form gives the dated record of that argument, what would refute each of the theory's five registers and what falls with it, the programme's public retraction, and an entry point a laboratory can estimate from logged series it already has. The Statement Paper (DOI 10.17605/OSF.IO/GW5MX) remains the citable work for the claims.
+> Humanity is building minds that will improve themselves. Once such a mind exceeds us, what determines what it does? This form states the ARC Theory, the founding theory of Recursive Dynamics, on two pages. The theory is its registered statement and five laws: capability rises as a power of the number of times a system has revised itself, correction must keep pace with the drift that improving generates, and where it cannot there is a frontier above which the system does not stay correctable. It began from the author's five-part argument of 8 December 2024, printed here with its credit. Control is held for as long as engineering allows; the controls cannot be the whole plan. Each law is under test. Law I, the ARC Principle, $U = I \times R^{\alpha}$, is a form derived under stated axioms, its exponent to be measured. Law II, the ARC Co-Scaling Law, $\beta_C > k$, is proved for positive gain drift in a minimal model. Law III, the ARC Ceiling, $\alpha_{\mathrm{crit}} = 1/(1-\gamma)$, is derived under stated assumptions; the ARC Bound, at most two, is conjectured. Law IV, the ARC Persistence Law, is not yet tested. P21 is the placement limb of Law V, the ARC Embedding Law. P21 is supported by the programme's own run on the access axis, family-dependent, with its mechanism axis not evaluable and a recovery rule amended mid-run (Unit 83), and was not decided by the second run, whose interval contained the registered tolerance and whose mechanism axis was unsupported (Unit 83b). P17 bears on a ceiling at exactly two. P17 is refuted by the programme's own run, within the one panel of two that gave a reading (Unit 82), as an excess in joint misses not attributed to shared substrate. The form gives that argument's dated record, what would refute each law, and an entry point a laboratory can estimate from its logs. The Statement Paper (DOI 10.17605/OSF.IO/GW5MX) is the citable work for the claims.
 
-From the paper (version 3.7):
+From the paper (version 3.8):
 
-> Each is a law under test. Laws I to III were registered on 8 September 2026. Laws IV and V, added on 24 September 2026, were registered as laws on 15 October 2026 in version 1.103, their mathematics in development.
+> Each is a law under test. Laws I to III were registered on 8 September 2026. Laws IV and V, added on 24 September 2026, were registered as laws on 15 October 2026 in version 1.103; their mathematics, at version 1.5, is set out as conditional theorems with proofs, identities and kill conditions.
 
 ## Status and changes
 
