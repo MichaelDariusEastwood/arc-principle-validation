@@ -13,7 +13,7 @@ From the abstract (version 1.13):
 
 ## Status and changes
 
-Version 1.13 reports the earlier experiment’s values as slopes of a judged score, gives what the paper claims as its own as a statement about a dated search and states the Eden pilot’s caveats; Appendix A gives each correction. Internally source-checked and read in rendered form; not independent peer review.
+Version 1.13 reports the earlier experiment’s values as slopes of a judged score, gives what the paper claims as its own as a statement about a dated search and states the Eden pilot’s caveats; Appendix A gives each correction. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
 The complete historical material and correction record remain in the lettered appendices.
 
@@ -26,4 +26,4 @@ The complete historical material and correction record remain in the lettered ap
 - [LaTeX source](Paper-IV-a-Baked-In-vs-Computed-Alignment-latex-source.tar.gz)
 - [OSF record](https://doi.org/10.17605/OSF.IO/MB9R6)
 
-These are the official document exports. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.
+The PDF here is byte for byte this version's file on OSF, which OSF's server dates: compare its SHA-256 in [`docs/paper-pdf-sha256sums.txt`](../../docs/paper-pdf-sha256sums.txt) with the one OSF shows. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.

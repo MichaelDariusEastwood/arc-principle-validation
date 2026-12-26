@@ -1,4 +1,4 @@
-> Working note, 10 July 2026. An editing record of one pass over this paper's HTML source, kept as an audit trail; it is not part of the paper, and its section map, word counts and stale-sibling notice describe the source as it stood that day. For the paper itself, the site's paper register records version 3.48, status speculative, latest version 16 September 2026, at https://www.michaeldariuseastwood.com/research/papers/hrih-paper.html
+> Working note, 10 July 2026. An editing record of one pass over this paper's HTML source, kept as an audit trail; it is not part of the paper, and its section map, word counts and stale-sibling notice describe the source as it stood that day. Its words "rescued the bound" and its account of the 0.49 as a correction under blinding are those of the edition it edited. The current paper (version 3.55) says that neither the retracted estimate nor the surviving error-decay fit tests, breaches or rescues the ARC Bound, and that blinding is not established as the cause of the failed estimate. For the paper itself, see README.md in this folder.
 
 # HRIH Structure Map and Dedup Log, 2026-07-10
 

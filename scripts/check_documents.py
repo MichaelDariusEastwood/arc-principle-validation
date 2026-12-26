@@ -3,7 +3,7 @@
 
     python3 scripts/check_documents.py
 
-It reads files, runs no study code and makes no network call. It checks four things.
+It reads files, runs no study code and makes no network call. It checks five things.
 
 1. Paths. Every relative link in a current Markdown page leads to a file, a folder or a heading that exists, and
    so does every path a page gives in backticks, taken from the page's own folder, from a folder above it, or as
@@ -16,6 +16,9 @@ It reads files, runs no study code and makes no network call. It checks four thi
 4. Verdicts. A study whose results address stands in the index has its verdict, in the agreed words, in README.md
    and in its own guide. A page that says P21 is supported (Unit 83) gives beside it what Unit 83b, the same
    counted test on three providers, did not decide.
+5. Papers. A paper folder's README.md that quotes The ARC Theory quotes a sentence its current text still holds,
+   links each companion file that stands in the folder, names a PDF that the hash list covers where it says how to
+   check it, and does not name Unit 83 without Unit 83b.
 
 The tables below hold what the check needs to be told: lists that describe files kept elsewhere, names that a
 command writes and the repository does not hold, and the verdicts' words. Each entry says why it is there, and an
@@ -35,6 +38,8 @@ import zipfile
 
 INDEX = 'EXPERIMENTS-INDEX.md'
 FRONT = 'README.md'
+STATEMENT = 'papers/The-ARC-Theory/The-ARC-Theory.txt'
+PDF_LIST = 'docs/paper-pdf-sha256sums.txt'
 
 # Pages kept as they were deposited, or as records: their words are not corrected, so they are not checked.
 FROZEN = (
@@ -116,6 +121,16 @@ VERDICTS = {
 }
 NUMBERS = {w: n for n, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen '
                                       'sixteen seventeen eighteen nineteen twenty'.split())}
+
+
+HASH = re.compile(r'[0-9a-f]{64}|[0-9a-f]{40}')
+
+
+def digest(data, like):
+    """The hash of these bytes in the form the list uses: git's id for them where it holds 40 characters, else SHA-256."""
+    if len(like) == 40:
+        return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+    return hashlib.sha256(data).hexdigest()
 
 
 class Folder:
@@ -245,9 +260,16 @@ class Check:
                     if isinstance(node.get('sha256'), str):
                         out.append((name or key, node['sha256']))
                         return
+                    # {file name: hash}: once one entry of the object is a hash, every string under a file's name must be
+                    # one, so a hash that has lost a character is named here and not passed over. A hash is a SHA-256 or
+                    # git's own id for the file's bytes (40 characters).
+                    under = {k: v for k, v in node.items() if isinstance(v, str) and re.search(r'\.\w+$|/', k)}
+                    listed = any(HASH.fullmatch(v) for v in under.values())
                     for k, v in node.items():
-                        if isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v) and re.search(r'\.\w+$|/', k):
+                        if k in under and HASH.fullmatch(v):
                             out.append((k, v))
+                        elif k in under and (listed or re.fullmatch(r'[0-9A-Fa-f]{32,}', v)):
+                            self.fail(path, f'the hash of {k} is not a whole hash: {v[:64]}')
                         else:
                             walk(v, k)
                 elif isinstance(node, list):
@@ -284,14 +306,15 @@ class Check:
             members = None
             if path in IN_ARCHIVE:
                 with zipfile.ZipFile(io.BytesIO(self.tree.read(IN_ARCHIVE[path]))) as archive:
-                    members = {n: hashlib.sha256(archive.read(n)).hexdigest() for n in archive.namelist()}
+                    members = {n: archive.read(n) for n in archive.namelist()}
             for entry, value in pairs:
                 full = posixpath.normpath(posixpath.join(base, entry))
                 values += 1
                 if members is not None:
-                    actual = members.get(entry)
+                    data = members.get(entry)
                 else:
-                    actual = hashlib.sha256(self.tree.read(full)).hexdigest() if full in self.present else None
+                    data = self.tree.read(full) if full in self.present else None
+                actual = None if data is None else digest(data, value)
                 if actual is None and path not in PARTIAL:
                     self.fail(path, f'lists {entry}, which is not there')
                 elif actual is not None and actual != value and (path, entry) not in DIFFERS:
@@ -379,11 +402,35 @@ class Check:
                 self.fail(page, 'says P21 is supported and does not give, in the agreed words, what Unit 83b did not decide')
         self.done['studies'] = len(addresses)
 
+    # 5. papers
+    def papers(self):
+        def letters(text):
+            return re.sub(r'[\s\u00ad\u2010-]+', '', text.replace('\u2019', "'").replace('\u2018', "'"))
+        statement = letters(self.text(STATEMENT))
+        hashed = set(re.findall(r'^[0-9a-f]{64} +\*?(\S+)$', self.text(PDF_LIST), re.M))
+        pages = [p for p in self.files if re.fullmatch(r'papers/[^/]+/README\.md', p)]
+        for page in pages:
+            text, here = self.text(page), posixpath.dirname(page)
+            for quoted in re.findall(r'^From The ARC Theory \(version [^)]*\)[^\n]*\n+((?:>[^\n]*\n)+)', text, re.M):
+                if statement and letters(re.sub(r'^> ?', '', quoted, flags=re.M)) not in statement:
+                    self.fail(page, 'quotes a sentence of The ARC Theory that its current text does not hold')
+            links = set(re.findall(r'\]\(([^)\s]+)\)', text))
+            for path in self.files:
+                name = path[len(here) + 1:]
+                if path.startswith(here + '/') and '-record-of-earlier-versions' in name and name not in links:
+                    self.fail(page, f'does not link {name}, which stands in its folder')
+            if PDF_LIST in text and not any(f'{here}/{name}' in hashed for name in links if name.endswith('.pdf')):
+                self.fail(page, f'sends a reader to {PDF_LIST}, which does not hold its PDF')
+            if re.search(r'Unit 83(?!b)\b', text) and 'Unit 83b' not in text:
+                self.fail(page, 'names Unit 83 and not Unit 83b, the same counted test on three providers')
+        self.done['paper pages'] = len(pages)
+
     def run(self):
         self.paths()
         self.lists()
         self.counts()
         self.verdicts()
+        self.papers()
         return self.found
 
 

@@ -19,7 +19,7 @@ https://doi.org/10.17605/OSF.IO/GW5MX
 
 ## Status and changes
 
-Version 3.1 cites one report by its own title and address alone, without the name of the organisation that published it; writes the criterion of Law II, the ARC Co-Scaling Law, with the correction exponent’s subscript, 𝛽𝐶 > 𝑘, and the self-referential coupling as 𝛽 𝐿 ; and brings three sentences about earlier versions up to date now that version 3.0 is published. Internally source-checked and read in rendered form; not independent peer review.
+Version 3.1 cites one report by its own title and address alone, without the name of the organisation that published it; writes the criterion of Law II, the ARC Co-Scaling Law, with the correction exponent’s subscript, 𝛽𝐶 > 𝑘, and the self-referential coupling as 𝛽 𝐿 ; and brings three sentences about earlier versions up to date now that version 3.0 is published. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
 Since this version, two more registered studies have run, on 6 and 7 December 2026. P21 is supported by the programme's own run on the access axis, family-dependent, with its mechanism axis not evaluable and a recovery rule amended mid-run (Unit 83), and was not decided by the second run, whose interval contained the registered tolerance and whose mechanism axis was unsupported (Unit 83b). P17 is refuted by the programme's own run, within the one panel of two that gave a reading (Unit 82), as an excess in joint misses not attributed to shared substrate. Results: https://doi.org/10.17605/OSF.IO/98HKR (Unit 83), https://doi.org/10.17605/OSF.IO/8WBQA (Unit 83b) and https://doi.org/10.17605/OSF.IO/RTYXS (Unit 82). Units 06b and 87 are registered and have not run.
 
@@ -34,4 +34,4 @@ The complete historical material and correction record remain in the lettered ap
 - [LaTeX source](Paper-IX-Synthesis-and-Roadmap-latex-source.tar.gz)
 - [OSF record](https://doi.org/10.17605/OSF.IO/K7RUZ)
 
-These are the official document exports. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.
+The PDF here is byte for byte this version's file on OSF, which OSF's server dates: compare its SHA-256 in [`docs/paper-pdf-sha256sums.txt`](../../docs/paper-pdf-sha256sums.txt) with the one OSF shows. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.

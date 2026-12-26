@@ -13,9 +13,9 @@ From the abstract (version 3.23):
 
 ## Status and changes
 
-Working paper, version 3.23, 1 December 2026; first published 17 March 2026; Appendix B and the record of earlier versions, a companion file it names, list every version and correction. Internally source-checked and read in rendered form; not independent peer review.
+Working paper, version 3.23, 1 December 2026; first published 17 March 2026; Appendix B and the record of earlier versions, a companion file it names, list every version and correction. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
-The complete historical material and correction record remain in the lettered appendices.
+The correction record is in the lettered appendices, and the text kept from earlier versions is in the companion file.
 
 ## Files and sources
 
@@ -24,6 +24,7 @@ The complete historical material and correction record remain in the lettered ap
 - [Text](Paper-VII-Cauchy-Unification.txt)
 - [Citation metadata](Paper-VII-Cauchy-Unification.cff)
 - [LaTeX source](Paper-VII-Cauchy-Unification-latex-source.tar.gz)
+- [Record of earlier versions](Paper-VII-Cauchy-Unification-record-of-earlier-versions.pdf), the companion file: also as [HTML](Paper-VII-Cauchy-Unification-record-of-earlier-versions.html), [text](Paper-VII-Cauchy-Unification-record-of-earlier-versions.txt) and [LaTeX source](Paper-VII-Cauchy-Unification-record-of-earlier-versions-latex-source.tar.gz)
 - [OSF record](https://doi.org/10.17605/OSF.IO/X6WA7)
 
-These are the official document exports. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.
+The PDF here is byte for byte this version's file on OSF, which OSF's server dates: compare its SHA-256 in [`docs/paper-pdf-sha256sums.txt`](../../docs/paper-pdf-sha256sums.txt) with the one OSF shows. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.

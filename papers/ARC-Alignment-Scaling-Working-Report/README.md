@@ -13,9 +13,9 @@ From the abstract (version 1.4):
 
 ## Status and changes
 
-Version 1.4 keeps every dated entry and corrects in place, with a dated marker, each statement the record no longer supports. Internally source-checked and read in rendered form; not independent peer review.
+Version 1.4 keeps every dated entry and corrects in place, with a dated marker, each statement the record no longer supports. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
-The complete historical material and correction record remain in the lettered appendices.
+The correction record is in the lettered appendices, and the text kept from earlier versions is in the companion file.
 
 ## Files and sources
 
@@ -24,6 +24,7 @@ The complete historical material and correction record remain in the lettered ap
 - [Text](ARC-Alignment-Scaling-Working-Report.txt)
 - [Citation metadata](ARC-Alignment-Scaling-Working-Report.cff)
 - [LaTeX source](ARC-Alignment-Scaling-Working-Report-latex-source.tar.gz)
+- [Record of earlier versions](ARC-Alignment-Scaling-Working-Report-record-of-earlier-versions.pdf), the companion file: also as [HTML](ARC-Alignment-Scaling-Working-Report-record-of-earlier-versions.html), [text](ARC-Alignment-Scaling-Working-Report-record-of-earlier-versions.txt) and [LaTeX source](ARC-Alignment-Scaling-Working-Report-record-of-earlier-versions-latex-source.tar.gz)
 - [OSF record](https://doi.org/10.17605/OSF.IO/J6MKB)
 
-These are the official document exports. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.
+The PDF here is byte for byte this version's file on OSF, which OSF's server dates: compare its SHA-256 in [`docs/paper-pdf-sha256sums.txt`](../../docs/paper-pdf-sha256sums.txt) with the one OSF shows. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.

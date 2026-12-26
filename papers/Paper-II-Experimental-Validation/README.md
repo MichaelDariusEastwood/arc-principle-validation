@@ -13,7 +13,7 @@ From the abstract (version 2.25):
 
 ## Status and changes
 
-Version 2.25 writes the exponents the paper measures as 𝛼err , parts its quadratic-limit conjecture from the ARC Bound, names its replication cross-family, and corrects two published series’ brackets and what it says of its three-point fits, answer keys, models’ providers and code licence. Internally source-checked and read in rendered form; not independent peer review.
+Version 2.25 writes the exponents the paper measures as 𝛼err , parts its quadratic-limit conjecture from the ARC Bound, names its replication cross-family, and corrects two published series’ brackets and what it says of its three-point fits, answer keys, models’ providers and code licence. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
 The complete historical material and correction record remain in the lettered appendices.
 
@@ -26,4 +26,4 @@ The complete historical material and correction record remain in the lettered ap
 - [LaTeX source](Paper-II-Experimental-Validation-latex-source.tar.gz)
 - [OSF record](https://doi.org/10.17605/OSF.IO/8FJMA)
 
-These are the official document exports. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.
+The PDF here is byte for byte this version's file on OSF, which OSF's server dates: compare its SHA-256 in [`docs/paper-pdf-sha256sums.txt`](../../docs/paper-pdf-sha256sums.txt) with the one OSF shows. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.

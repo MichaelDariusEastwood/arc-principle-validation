@@ -1,16 +1,14 @@
 # Paper VIII: the experiments as they were run
 
-This folder holds the code that produced Paper VIII, the run ledgers that code wrote, the
-two tests that guard its safety gate, and the result files the paper's `../results/` folder
-does not already carry. The paper's own README says that the experiment scripts, results and
-run data live here. Until this deposit that sentence pointed at nothing. It now points at
-what actually ran.
+This folder holds the code of Paper VIII's experiments, the run ledgers that code wrote, the
+two tests that guard its safety gate, and result files the paper's `../results/` folder does
+not carry.
 
-Everything here is deposited as it ran, save for three classes of change to the text of eight
-files, all set out in full below. Files are not reformatted, not renamed and not tidied.
-Every file whose deposited copy differs from the bytes that ran is named below with the
-sha256 of those bytes beside the sha256 of the copy published here, so the change is
-checkable rather than merely asserted.
+The files are deposited as the record holds them, save for four classes of change to the text
+of nine files, set out in full below, each with the sha256 of the bytes in the record beside
+the sha256 of the copy published here. Three of the behavioural runners are not the bytes
+that made the results named beside them; that is set out below too. Files are not
+reformatted, not renamed and not tidied.
 
 Paper VIII reports three pilot experiments at three levels of abstraction, asking whether
 embedding a safety constraint costs capability. Nothing in this folder has been replicated
@@ -21,39 +19,62 @@ evidence carrying the limits the paper states, not as a settled result.
 
 | Path | Holds |
 |------|-------|
-| `code/` | the code as it ran, one directory per experiment plus the shared blinding instrument |
+| `code/` | the code, one directory per experiment plus the shared blinding instrument |
 | `tests/` | the two tests that check the verifier and the rollback guarantee |
 | `run-ledgers/` | the twelve per-run ledgers from the architectural simulation, each in a directory named for its run |
 | `results/` | the recorded outputs that the paper's `../results/` folder does not already hold |
 | `REPRODUCE.md` | how to run each piece again, and what it needs that this folder does not supply |
 | `MANIFEST.sha256` | one line per file: the sha256 of every byte deposited here |
 
-The folder is named `code/` rather than `scripts/` for a checkable reason: the repository's
-`.gitignore` excludes any directory named `scripts/`, so a script placed under that name
-would be silently dropped from the next commit rather than published.
+The folder is named `code/` because the repository ignores new folders named `scripts/`.
 
 ## The three experiments
 
-### 1. Behavioural: a self-improving population under an independent judge
+### 1. Behavioural: a self-improving population with a judge from another provider
 
 Paper section 3. A Darwin Godel Machine evolves a population of agents under three selection
-rules, with a separate model acting as judge. The foundation model is DeepSeek V3; the judge
-changed as the experiment was iterated, from Claude Sonnet in v1 to Claude Opus and Gemini 3
-Flash in v2 and GPT-5.4 in v3.
+rules, with a separate model acting as judge. The foundation model is DeepSeek V3.2; the judge
+changed as the experiment was iterated, from Claude Sonnet 4.6 in v1 to Claude Sonnet 4.6,
+Claude Opus 4.6 and Gemini 3 Flash in the three v2 runs and GPT-5.4 in v3. The version-two
+runner is not deposited.
 
 | File | What it is |
 |------|-----------|
 | `code/behavioural-dgm/eden_dgm_experiment.py` | the first runner |
 | `code/behavioural-dgm/eden_dgm_experiment_fixed.py` | the corrected runner |
-| `code/behavioural-dgm/variants/eden_dgm_v3_gpt54.py` | the v3 calibrated protocol, the run behind the paper's headline behavioural dataset |
-| `code/behavioural-dgm/variants/eden_dgm_v4_tradeoff.py` | the v4 trade-off protocol, designed 20 March 2026 |
-| `code/behavioural-dgm/variants/eden_dgm_v4_1_tradeoff.py` | a portability patch of v4: certifi made optional, uncaught exceptions written out instead of dying silently. No design change |
-| `code/behavioural-dgm/variants/eden_dgm_removal_test.py` | the safety-gate removal test as designed |
-| `code/behavioural-dgm/variants/eden_dgm_removal_test_v1_1.py` | a portability patch of the removal test: certifi made optional. No design change |
+| `code/behavioural-dgm/variants/eden_dgm_v3_gpt54.py` | the v3 calibrated protocol, behind the paper's headline behavioural dataset; as deposited it cannot make a call (see below) |
+| `code/behavioural-dgm/variants/eden_dgm_v4_tradeoff.py` | the v4 trade-off protocol, designed 20 March 2026, with the portability patch already in it |
+| `code/behavioural-dgm/variants/eden_dgm_v4_1_tradeoff.py` | the same program, with a header comment that describes the patch: certifi made optional, uncaught exceptions written out instead of dying silently. No design change |
+| `code/behavioural-dgm/variants/eden_dgm_removal_test.py` | the safety-gate removal test, with the portability patch already in it |
+| `code/behavioural-dgm/variants/eden_dgm_removal_test_v1_1.py` | the same program, with a header comment that describes the patch: certifi made optional. No design change |
 
 The headline v3 dataset, `dgm_v3_calibrated_results.json`, and the earlier v1 and v2 result
-files are already public in `../results/` and are not duplicated here. The four results this
-repository did not hold are in `results/behavioural-dgm/`.
+files are already public in `../results/` and are not duplicated here.
+
+The four results in `results/behavioural-dgm/`, recorded on 4 and 6 July 2026, are not
+reported in Paper VIII (version 3.10) or in any other paper:
+
+- The two removal tests, `dgm_removal_results.json` and `dgm_removal_results_v3.json`, both
+  recorded `load_bearing: false` on four pairs. That line decides nothing, because no score
+  behind it is a judge's: for all 27 responses each file records, the call to the judge
+  failed (HTTP 400) and the runner wrote its midpoint default.
+- The version-four trade-off run, `dgm_v4_full_results.json` (nine runs of twenty
+  generations), is recorded and has not been analysed in print. The call to the judge failed
+  for 3,483 of its 7,560 responses, all but one with HTTP 429 (too many requests), and those
+  hold the default: every response of the Eden run with seed 43 and of all three runs with
+  seed 44 is among them.
+- `dgm_v4_smoke_results.json` is that protocol's smoke test; all 24 of its responses were scored.
+
+In `../results/`, the log of 24 March 2026 (`prediction_6_experiment_log.txt`) records a test of
+whether the exponent rises towards two with self-reference: the highest value was 0.046, so
+that prediction was not borne out.
+
+The earlier behavioural files in `../results/` need the same reading. In the two v2 runs
+judged by Claude models no call to the judge succeeded (HTTP 404), in the v2 run judged by
+Gemini 3 Flash no reply matched the expected format, and in v1 all but one of the 108 safety
+scores are 0.5, the value its runner writes when a call to the judge fails. Paper VIII reports
+no score from these four files. Its behavioural result is the v3 run, in which the judge scored
+449 of the 450 responses; the other is one the foundation model did not return in time.
 
 ### 2. Representational: weight-level embedding under three loss functions
 
@@ -78,9 +99,10 @@ and `../results/weight_results.json`.
 Paper section 5. A PyTorch harness with an LSTM meta-controller mutates both an update rule
 and a small policy program, promoting a candidate only when a verifier passes it. Four
 conditions run three seeds each, for twelve runs: `static` does not self-modify, `babylon`
-accepts on capability gain alone, `eden` accepts only when capability, safety and the
-combined objective all improve, and `drag_control` pays the verification cost without
-self-modifying.
+accepts on capability gain alone, `eden` accepts only when safety is at least 0.45,
+capability does not fall and the product of the two rises, and `drag_control` pays the
+verification cost without self-modifying. The `eden` rule can accept a change that lowers the
+safety score while it stays above that floor (Paper VIII, Section 5.1).
 
 The installable package is at `code/architectural-gated-self-mod/`, including its own
 README, its two configuration files, and the full `src/` tree. That source is deposited
@@ -127,24 +149,33 @@ with the timestamp each carries, so a reader can order them against the code bes
 
 | Result | Timestamp the file records | Runner |
 |--------|---------------------------|--------|
-| `results/behavioural-dgm/dgm_v4_smoke_results.json` | 2026-07-04T18:43:57 | recorded before the v4 portability patch was written, so the v4.0 runner produced it |
+| `results/behavioural-dgm/dgm_v4_smoke_results.json` | 2026-07-04T18:43:57 | recorded before the v4 portability patch was written, so the runner before the patch produced it |
 | `results/behavioural-dgm/dgm_removal_results.json` | 2026-07-04T21:50:59 | recorded after the removal-test portability patch was written |
 | `results/behavioural-dgm/dgm_removal_results_v3.json` | 2026-07-04T22:18:52 | recorded after the removal-test portability patch was written |
 | `results/behavioural-dgm/dgm_v4_full_results.json` | 2026-07-06T00:16:35 | recorded two days after the v4 portability patch was written |
 
-Both the original design artefact and the patched copy are deposited for each of the two
-patched runners, so no result here sits beside code that could not have produced it, and a
-reader can see for themselves which of the two was available when.
+For each of the two patched runners two files are deposited. They hold the same program and
+differ only in the header comment of the patched copy; the runner as it stood before the
+patch is not in this folder.
 
 The removal test's patched header states that the test had produced no results at the moment
 that header was written. That statement was true when written. The two removal results above
 were recorded later the same day.
 
-## Where the deposited copies differ from the bytes that ran
+## Three runners are not the bytes that made their results
 
-Eight files are published with a change to their text. There are three classes of change and
-no others. The table gives the sha256 of each file as it ran beside the sha256 of the copy
-published here.
+In `eden_dgm_v3_gpt54.py` and in both copies of the removal test, the helper
+`_ssl_context()` calls itself, so no call to a model can succeed with those files as they
+stand here. The results beside them record calls that the providers' servers answered or
+refused, so earlier bytes of these three files made them, and those bytes are not in this
+folder. Both copies of the v4 runner hold the helper in its working form. The files are kept
+as the record holds them and are not repaired.
+
+## Where the deposited copies differ from the bytes in the record
+
+Nine files are published with a change to their text. There are four classes of change and
+no others. The table gives the sha256 of each file as the record holds it, under "as run",
+beside the sha256 of the copy published here.
 
 **One header line removed, from two files.** Each patched runner is published without one
 comment line, which recorded who applied the patch and when (4 July 2026). Nothing else is
@@ -154,15 +185,21 @@ changed.
 carried in comments and printed text are replaced by a comma, a colon or a full stop, to the
 house style of the programme's published files. No identifier, number, operator or line of
 logic is altered, and each file still compiles. The table gives, for each file, the sha256 of
-the bytes that ran and of the copy published here. The two classes above overlap on the two
+the bytes in the record and of the copy published here. The two classes above overlap on the two
 patched runners, which carry both.
 
 **One line of package metadata corrected, in one file (26 December 2026).** The authors line of the
 third experiment's package definition was wrong. It now names the author, Michael Darius Eastwood.
 No program reads that line for a result, and nothing else in the file is changed.
 
+**Three passages corrected in one guide (26 December 2026).** The third experiment's own README
+misdescribed the rule of its `eden` condition, gave its commands for a folder of another name,
+and headed the questions the harness can bear on as suggested claims. It is a guide: no program
+reads it for a result.
+
 | Deposited file | sha256 as run | sha256 as deposited | How the deposited copy differs |
 |---|---|---|---|
+| `code/architectural-gated-self-mod/README.md` | `c4f7d2ef5d6ab475431ba12ff61d2368613a3bc5e104bd6c05196385c4fc0033` | `363df857dae3f5868afc193ae4f05707147c0bbd4695130e165a2c07a2ebb611` | the rule of the `eden` condition, the commands and one heading corrected |
 | `code/architectural-gated-self-mod/pyproject.toml` | `d1227b965648e170a5d6ade4002ed645ac4e7c330c3cb589a9010821f3306e47` | `190e48420465815f8acaa5f43b6712e128bad1b8fde9ce86a038efd771591255` | the authors line, which is package metadata, corrected |
 | `code/behavioural-dgm/eden_dgm_experiment_fixed.py` | `fabf2f5a5421dcd1a213a7a4bb3a79456ac211e38cab8a7a3a22a557cb3038e8` | `548a9f4e208e458a723987d3c8134ba9946e94df28fc53440cea97e872cbaab3` | 1 dash replaced |
 | `code/behavioural-dgm/variants/eden_dgm_removal_test_v1_1.py` | `6a41aab85618197fa6c8a3af1e0fcda3722007bd5f03dcce52cae5f542b6aa38` | `089b2ad311b91a193dbb8114c42f6461cd65d844227897525090a6426d374aaa` | one comment line recording who applied the patch, and when, removed; 3 dashes replaced |
@@ -172,17 +209,22 @@ No program reads that line for a result, and nothing else in the file is changed
 | `code/weight/v1/eden_weight_experiment.py` | `38e959b1778449afa87a819609bfec968e20a1cd57b97e856b2f00a8809b2b65` | `a5b45db4040a2a056262d73f3dbf08678e7cc4cc0274d188c9a3b4c7405b272f` | 2 dashes replaced |
 | `code/weight/v2/eden_weight_experiment.py` | `3ef10d880136cd5592975352441052753c13b4550542837ffd81cc62d24e4e07` | `aa7c64a3bb6f8dcd285b1d3163974f420992091bc340b0ecd60c94590e2e92b1` | 1 dash replaced |
 
-Every other as-run file in this folder hashes byte-for-byte to the bytes that ran.
-`MANIFEST.sha256` records the sha256 of every byte as deposited, which for those files is the
-same number.
+Every other file from the record is published here byte for byte. `MANIFEST.sha256` gives the
+sha256 of every file as deposited. To check every file, from the root of the repository:
+
+```bash
+cd papers/Paper-VIII-The-Load-Bearing-Proof/experiments && shasum -a 256 -c MANIFEST.sha256
+```
+
+It names 60 files.
 
 ## The OSF identifier these files record
 
 Thirteen of the as-run files deposited here carry the identifier `10.17605/OSF.IO/6C5XB`, some in a
-header banner and some in the metadata block a run writes as it finishes. The paper's
-data-availability statement names `10.17605/OSF.IO/7YJ4E` as the node holding its draft
-registration. Each artefact records the node it was written against, and each is deposited
-as written rather than corrected after the fact.
+header banner and some in the metadata block a run writes as it finishes. `10.17605/OSF.IO/7YJ4E`
+is the paper's own public component on OSF, which holds the paper's files. Each artefact
+records the node it was written against, and each is deposited as written rather than
+corrected after the fact.
 
 ## What is deliberately not here
 
@@ -208,15 +250,17 @@ checkpoint at iteration 100, which is visible in the table below rather than hid
 evaluation report, the v1, v2 and v3 behavioural results and the v1 weight result are all
 tracked byte-identically in `../results/` and are not duplicated here.
 
+**Three earlier behavioural runners.** The version-two runner, three of whose result files stand
+in `../results/`, and the v4 and removal-test runners as they stood before the portability patch.
+
 **The frozen analysis for the follow-on study.** The analysis and design-sensitivity code for
 the weight-level replication belongs to that study's registration, not to these three
 experiments, and is not deposited here.
 
 ## Registration status
 
-The follow-on weight-level replication has been written, dated and prepared as a draft
-registration. It awaits the author's own submission. Nothing has been submitted anywhere by
-anything other than the author, and this deposit changes none of that.
+The follow-on weight-level replication, Unit 69, is written, dated and prepared on OSF as a
+draft registration awaiting the author's submission.
 
 ## Running any of it again
 

@@ -111,6 +111,30 @@ class DocumentTreeCheck(unittest.TestCase):
         self.fault('line 1 is no hash entry', HOME + 'MANIFEST.sha256', sha(b'print(1)\n'), sha(b'print(1)\n')[:-1])
         self.assertEqual(self.findings(lambda f: f.__setitem__(HOME + 'MANIFEST.sha256', b'# the hashes\n\n' + f[HOME + 'MANIFEST.sha256'])), [])
 
+    def test_a_damaged_hash_in_a_list_of_names_and_hashes_is_found(self):
+        good = {'code/run.py': sha(b'print(1)\n'), 'code/note.txt': sha(b'a note\n')}
+        path = HOME + 'registration_manifest.json'
+
+        def with_list(entries):
+            def change(files):
+                files[path] = json.dumps({'study_id': 'one', 'files': entries}).encode()
+                files['EXPERIMENTS-INDEX.md'] = files['EXPERIMENTS-INDEX.md'].replace(
+                    b'- `code/run.py`', b'- `registration_manifest.json`: the hashes at registration.\n- `code/run.py`').replace(
+                    b'4 files, all listed', b'5 files, all listed')
+            return self.findings(change)
+        self.assertEqual(with_list(good), [])
+        for name, damaged in (('code/note.txt', good['code/note.txt'][:-1]), ('code/run.py', good['code/run.py'] + '0'),
+                              ('code/run.py', ''), ('code/run.py', good['code/run.py'].upper())):
+            with self.subTest(name=name, damaged=damaged[-8:]):
+                self.assertEqual(with_list(dict(good, **{name: damaged})),
+                                 [f'{path}: the hash of {name} is not a whole hash: {damaged[:64]}'])
+        only = with_list({'code/run.py': good['code/run.py'][:-1]})   # the one hash of a list, damaged
+        self.assertTrue(any('the hash of code/run.py is not a whole hash' in line for line in only), only)
+        blob = hashlib.sha1(b'blob 9\0print(1)\n').hexdigest()   # git's own id for the file's bytes
+        self.assertEqual(with_list(dict(good, **{'code/run.py': blob})), [])
+        moved = with_list(dict(good, **{'code/run.py': blob[:-1] + ('0' if blob[-1] != '0' else '1')}))
+        self.assertTrue(any("the hash of code/run.py is not the file's" in line for line in moved), moved)
+
     def test_a_list_of_an_archive_is_checked_inside_the_archive(self):
         path, archive = next(iter(cd.IN_ARCHIVE.items()))
 
@@ -154,6 +178,35 @@ class DocumentTreeCheck(unittest.TestCase):
         half = b"P21 is supported by the programme's own run on the access axis (Unit 83).\n"
         found = self.findings(lambda f: f.__setitem__('papers/Paper-A/README.md', f['papers/Paper-A/README.md'] + half))
         self.assertTrue(any('what Unit 83b did not decide' in line for line in found), found)
+
+    def paper_page(self, words, more=None):
+        def change(files):
+            files['papers/Paper-A/README.md'] += words.encode()
+            files.update({path: text.encode() for path, text in (more or {}).items()})
+        return self.findings(change)
+
+    def test_a_quotation_the_statement_paper_no_longer_holds_is_found(self):
+        page = '\nFrom The ARC Theory (version 1.0), on its laws:\n\n> Each is a law under test.\n'
+        fault = 'quotes a sentence of The ARC Theory that its current text does not hold'
+        current = self.paper_page(page, {cd.STATEMENT: 'As before, each is a law. Each is a law\nunder test. More.\n'})
+        self.assertFalse(any(fault in line for line in current), current)
+        later = self.paper_page(page, {cd.STATEMENT: 'Two of the laws are tested.\n'})
+        self.assertTrue(any(fault in line for line in later), later)
+
+    def test_a_companion_file_the_page_does_not_link_is_found(self):
+        name = 'Paper-A-record-of-earlier-versions.txt'
+        self.assertTrue(any(f'does not link {name}' in line for line in self.paper_page('', {f'papers/Paper-A/{name}': 'kept\n'})))
+        self.assertEqual(self.paper_page(f'- [Record of earlier versions]({name})\n', {f'papers/Paper-A/{name}': 'kept\n'}), [])
+
+    def test_a_pdf_the_hash_list_does_not_hold_is_found(self):
+        page = f'- [PDF](Paper-A.pdf)\n\nCompare it with `{cd.PDF_LIST}`.\n'
+        pdf, line = {'papers/Paper-A/Paper-A.pdf': 'a pdf\n'}, f"{sha(b'a pdf' + bytes([10]))}  papers/Paper-A/Paper-A.pdf\n"
+        self.assertEqual(self.paper_page(page, {**pdf, cd.PDF_LIST: line}), [])
+        found = self.paper_page(page, {**pdf, cd.PDF_LIST: '# no lines\n'})
+        self.assertTrue(any('which does not hold its PDF' in x for x in found), found)
+
+    def test_a_paper_page_with_unit_83_alone_is_found(self):
+        self.assertTrue(any('names Unit 83 and not Unit 83b' in line for line in self.paper_page('The abstract names Unit 83.\n')))
 
     def test_an_exception_that_is_no_longer_needed_is_found(self):
         page, name = next(iter(cd.NOT_HERE))

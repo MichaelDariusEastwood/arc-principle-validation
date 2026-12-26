@@ -2,8 +2,8 @@
 
 This folder holds this note only. Paper IV.a's experiment code and its recorded outputs are in the experiment home [`experiments/alignment-scaling__Papers-IV-a-b-c-d/`](../../../experiments/alignment-scaling__Papers-IV-a-b-c-d/):
 
-- The code that was run: [`scripts/`](../../../experiments/alignment-scaling__Papers-IV-a-b-c-d/scripts/)
-- What that code recorded: [`results/`](../../../experiments/alignment-scaling__Papers-IV-a-b-c-d/results/)
+- The runners: [`scripts/`](../../../experiments/alignment-scaling__Papers-IV-a-b-c-d/scripts/). The version-five runner there is a later revision than the code that wrote four of the six version-five files (DeepSeek V3.2, Gemini 3 Flash, GPT-5.4 and Grok 4.1 Fast); the earlier revisions are not published (Paper IV.c, Section 11.4).
+- The recorded results: [`results/`](../../../experiments/alignment-scaling__Papers-IV-a-b-c-d/results/)
 - How to run it again: [`REPRODUCE.md`](../../../experiments/alignment-scaling__Papers-IV-a-b-c-d/REPRODUCE.md)
 - Shared analysis code: [`experiments/analysis-tools__Cross-Programme/`](../../../experiments/analysis-tools__Cross-Programme/)
 - The result files this paper cites: [`results/`](../results/), in this paper's folder
