@@ -8,7 +8,8 @@ It reads files, runs no study code and makes no network call. It checks four thi
 1. Paths. Every relative link in a current Markdown page leads to a file, a folder or a heading that exists, and
    so does every path a page gives in backticks, taken from the page's own folder, from a folder above it, or as
    the end of a path below it.
-2. Hash lists. Every list of SHA-256 values agrees with the files it names.
+2. Hash lists. Every list of SHA-256 values agrees with the files it names. A list that cannot be read, that holds
+   no hash, or that has a line which is no hash entry is a fault: a damaged list must never pass in silence.
 3. Counts. EXPERIMENTS-INDEX.md names every file of every home and counts them rightly; every folder of
    experiments/ has its row in experiments/README.md; the number of documents and of experiment homes that the
    README files print is the number in the tree.
@@ -79,6 +80,14 @@ PARTIAL = {
 # Lists that record how files stood on an earlier date.
 DATED = {
     'instruments/evidence/2026-09-06-runner-battery-a1-a9/MANIFEST.json': 'the code as it stood on 6 September 2026; instruments/README.md says which files have changed since',
+}
+# Files with the name of a hash list that hold no hash, each with what it is.
+NO_HASHES = {
+    'experiments/cauchy-unification__Paper-VII/data/canonical_50_domain_manifest.json': 'the list of the fifty domains tested',
+    'experiments/cauchy-unification__Paper-VII/preregistration/next_extension_manifest.json': 'a list of candidate domains',
+    'experiments/cauchy-unification__Paper-VII/preregistration/osf_attachment_manifest.json': 'the plan of an upload that was not made',
+    'experiments/honey-architecture__Paper-VI/results/honey_provenance_pack/HONEY_PROVENANCE_MAP.json': 'a map of where passages came from',
+    'papers/Paper-VIII-The-Load-Bearing-Proof/results/gated_selfmod_manifest.json': 'the list of the runs and their results',
 }
 # Single entries that differ from the file today, each with its reason.
 DIFFERS = {
@@ -220,12 +229,14 @@ class Check:
 
     # 2. hash lists
     def entries(self, path):
+        """The pairs of a name and a hash that a list holds, or None where the list cannot be read (the fault is noted here)."""
         raw = self.text(path)
         if path.endswith('.json'):
             try:
                 data = json.loads(raw)
             except ValueError:
-                return []
+                self.fail(path, 'cannot be read as JSON, so nothing it lists is checked')
+                return None
             out = []
 
             def walk(node, key=None):
@@ -244,7 +255,14 @@ class Check:
                         walk(v, key)
             walk(data)
             return [(n, h) for n, h in out if n]
-        return [(m.group(2).strip(), m.group(1)) for m in re.finditer(r'^([0-9a-f]{64})[ ]+\*?(.+)$', raw, re.M)]
+        out = []
+        for number, line in enumerate(raw.splitlines(), 1):
+            entry = re.match(r'([0-9a-f]{64})[ ]+\*?(.+)$', line)
+            if entry:
+                out.append((entry.group(2).strip(), entry.group(1)))
+            elif line.strip() and not line.lstrip().startswith('#'):
+                self.fail(path, f'line {number} is no hash entry: {line.strip()[:60]}')
+        return out
 
     def lists(self):
         number = values = 0
@@ -253,6 +271,12 @@ class Check:
             if not re.search(r'sha256|checksum|manifest|provenance', name, re.I) or not name.endswith(('.txt', '.sha256', '.json')):
                 continue
             pairs = self.entries(path)
+            if pairs is None:
+                continue
+            if not pairs and path not in NO_HASHES:
+                self.fail(path, 'has the name of a hash list and holds no hash')
+            elif pairs and path in NO_HASHES:
+                self.fail(path, 'holds hashes, and this check is told that it holds none')
             if not pairs or path in DATED:
                 continue
             number += 1

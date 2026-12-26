@@ -87,6 +87,30 @@ class DocumentTreeCheck(unittest.TestCase):
         found = self.findings(lambda f: f.pop('papers/Paper-A/Paper-A.txt'))
         self.assertTrue(any('lists Paper-A.txt, which is not there' in line for line in found), found)
 
+    def test_a_list_that_cannot_be_read_is_found(self):
+        found = self.fault('cannot be read as JSON', 'papers/Paper-A/MANIFEST.json', '{"files"', '"files"')
+        self.assertEqual(len(found), 1, found)
+
+    def test_a_list_that_holds_no_hash_is_found(self):
+        self.fault('holds no hash', 'papers/Paper-A/MANIFEST.json', '"sha256"', '"sha"')
+        found = self.findings(lambda f: f.__setitem__(HOME + 'MANIFEST.sha256', b''))
+        self.assertTrue(any('MANIFEST.sha256: has the name of a hash list and holds no hash' in line for line in found), found)
+
+    def test_a_file_known_to_hold_no_hash_passes_and_is_reported_when_it_does(self):
+        path = next(p for p in cd.NO_HASHES if p.startswith('papers/'))
+
+        def change(files, data):
+            files[path] = json.dumps(data).encode()
+            files['papers/README.md'] = b'one folder per document, 2 in all.\n'
+            files['README.md'] = files['README.md'].replace(b'1 document folders', b'2 document folders')
+        self.assertEqual(self.findings(lambda f: change(f, {'runs': []})), [])
+        found = self.findings(lambda f: change(f, {'gone.txt': sha(b'x')}))
+        self.assertTrue(any('told that it holds none' in line for line in found), found)
+
+    def test_a_damaged_line_in_a_text_list_is_found_and_a_comment_is_not(self):
+        self.fault('line 1 is no hash entry', HOME + 'MANIFEST.sha256', sha(b'print(1)\n'), sha(b'print(1)\n')[:-1])
+        self.assertEqual(self.findings(lambda f: f.__setitem__(HOME + 'MANIFEST.sha256', b'# the hashes\n\n' + f[HOME + 'MANIFEST.sha256'])), [])
+
     def test_a_list_of_an_archive_is_checked_inside_the_archive(self):
         path, archive = next(iter(cd.IN_ARCHIVE.items()))
 
