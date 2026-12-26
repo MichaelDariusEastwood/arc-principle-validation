@@ -4,7 +4,7 @@
 
 - **Each document** of this project has its own component and DOI, listed below. Every link ever given out serves the document's newest version, with every earlier version in the file's history.
 - **The code, data and recorded outputs** are on GitHub, in the public repository [arc-principle-validation](https://github.com/MichaelDariusEastwood/arc-principle-validation). The table below names each document's code folder.
-- **The registered study units** each have a registration and, once run, a results component: Unit 06 ([registration](https://doi.org/10.17605/OSF.IO/RV2B5), [results](https://doi.org/10.17605/OSF.IO/4BPHG)), Unit 83 ([registration](https://doi.org/10.17605/OSF.IO/MN73W), [results](https://doi.org/10.17605/OSF.IO/98HKR)), Unit 82 ([registration](https://doi.org/10.17605/OSF.IO/JUFG4); not yet run) and Unit 83b ([registration](https://doi.org/10.17605/OSF.IO/4HK32); not yet run).
+- **The registered study units** each have a registration and, once run, a results component: Unit 06 ([registration](https://doi.org/10.17605/OSF.IO/RV2B5), [results](https://doi.org/10.17605/OSF.IO/4BPHG)), Unit 83 ([registration](https://doi.org/10.17605/OSF.IO/MN73W), [results](https://doi.org/10.17605/OSF.IO/98HKR)), Unit 82 ([registration](https://doi.org/10.17605/OSF.IO/JUFG4), [results](https://doi.org/10.17605/OSF.IO/RTYXS)) and Unit 83b ([registration](https://doi.org/10.17605/OSF.IO/4HK32), [results](https://doi.org/10.17605/OSF.IO/8WBQA)). Registered on 17 December 2026 and not yet run: Unit 06b ([registration](https://doi.org/10.17605/OSF.IO/825TZ)) and Unit 87 ([registration](https://doi.org/10.17605/OSF.IO/ZFDJQ)).
 - **This project's own storage.** `archive` is in use: the papers' PDFs at their first addresses. `code`, `data`, `experiments` and `figures` are not in use: what the project stored from January to July 2026, kept as it was stored. `paper` was never filled. Every folder has a `00-READ-ME.md`.
 - **Licence.** The papers are CC BY 4.0. The study code, data and results are under the [Apache License 2.0](https://github.com/MichaelDariusEastwood/arc-principle-validation/blob/main/LICENCE).
 
@@ -33,11 +33,11 @@ The documents are grouped by area. The code folder is a folder of the public rep
 
 | Document | Type | DOI | Code on GitHub |
 |---|---|---|---|
-| Paper II · Blinded cross-architecture replication | Experimental paper | [10.17605/OSF.IO/8FJMA](https://doi.org/10.17605/OSF.IO/8FJMA) | [experiments/paper-ii-compute__Paper-II](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/paper-ii-compute__Paper-II) |
+| Paper II · Blinded cross-family replication | Experimental paper | [10.17605/OSF.IO/8FJMA](https://doi.org/10.17605/OSF.IO/8FJMA) | [experiments/paper-ii-compute__Paper-II](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/paper-ii-compute__Paper-II) |
 | Paper IV.a · When an AI reasons longer, does its alignment improve, stall or decline? | Experimental paper | [10.17605/OSF.IO/MB9R6](https://doi.org/10.17605/OSF.IO/MB9R6) | [experiments/alignment-scaling__Papers-IV-a-b-c-d](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/alignment-scaling__Papers-IV-a-b-c-d) |
 | Paper IV.b · Do alignment gains level off as language models reason longer? | Experimental paper | [10.17605/OSF.IO/A7R56](https://doi.org/10.17605/OSF.IO/A7R56) | the same folder |
 | Paper IV.c · ARC-Align | Methods paper | [10.17605/OSF.IO/J3Q2E](https://doi.org/10.17605/OSF.IO/J3Q2E) | the same folder |
-| Paper IV.d · The effect of blinding on AI alignment evaluation | Experimental paper | [10.17605/OSF.IO/2S3E6](https://doi.org/10.17605/OSF.IO/2S3E6) | the same folder |
+| Paper IV.d · Alignment trends reported by AI judges did not hold when the evaluation protocol changed | Experimental paper | [10.17605/OSF.IO/2S3E6](https://doi.org/10.17605/OSF.IO/2S3E6) | the same folder |
 | Paper V · The Stewardship Gene | Experimental paper | [10.17605/OSF.IO/KZEYA](https://doi.org/10.17605/OSF.IO/KZEYA) | [experiments/eden-intervention__Paper-V](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/eden-intervention__Paper-V) |
 | Paper VIII · The Load-Bearing Test | Experimental paper | [10.17605/OSF.IO/7YJ4E](https://doi.org/10.17605/OSF.IO/7YJ4E) | [papers/Paper-VIII-The-Load-Bearing-Proof/experiments](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/papers/Paper-VIII-The-Load-Bearing-Proof/experiments) |
 | Paper XI · Convergent Evidence for Recursive Amplification | Review paper | [10.17605/OSF.IO/DC9GW](https://doi.org/10.17605/OSF.IO/DC9GW) | none |
@@ -57,7 +57,7 @@ The documents are grouped by area. The code folder is a folder of the public rep
 | Document | Type | DOI | Code on GitHub |
 |---|---|---|---|
 | The HARI Treaty, the Draft Treaty on Hardware-Aligned Recursive Intelligence: What evidence should justify international safeguards for advanced AI? | Treaty paper | [10.17605/OSF.IO/WXPCE](https://doi.org/10.17605/OSF.IO/WXPCE) | none |
-| The HARI Treaty: A proposed treaty to delay the loss of human control over self-improving AI | Draft treaty text | [10.17605/OSF.IO/67MX8](https://doi.org/10.17605/OSF.IO/67MX8) | none |
+| Draft Instruments · The HARI Treaty · The Draft Treaty on Hardware-Aligned Recursive Intelligence | Draft treaty text | [10.17605/OSF.IO/67MX8](https://doi.org/10.17605/OSF.IO/67MX8) | none |
 
 ### Overviews and records
 
@@ -76,7 +76,7 @@ The documents are grouped by area. The code folder is a folder of the public rep
 |---|---|---|---|
 | Paper C · Polymathy and Neurodivergent Cognition | Working paper | [10.17605/OSF.IO/RBHDP](https://doi.org/10.17605/OSF.IO/RBHDP) | none |
 | Recursive Creation: can recursive self-improvement end in physical creation? | Monograph | [10.17605/OSF.IO/UYDXQ](https://doi.org/10.17605/OSF.IO/UYDXQ) | none |
-| Recursive Creation: what would count as evidence that intelligence created a universe? | Working paper | [10.17605/OSF.IO/4PGVC](https://doi.org/10.17605/OSF.IO/4PGVC) | none in the repository yet |
+| The Hyperspace Recursive Intelligence Hypothesis: can Bayesian model comparison distinguish real cosmogenesis? | Working paper | [10.17605/OSF.IO/4PGVC](https://doi.org/10.17605/OSF.IO/4PGVC) | none in the repository yet |
 
 ### Also in this project
 
@@ -90,8 +90,10 @@ The documents are grouped by area. The code folder is a folder of the public rep
 |---|---|---|---|
 | Unit 06, the corrector-class audit | registered on 1 October 2026, [10.17605/OSF.IO/RV2B5](https://doi.org/10.17605/OSF.IO/RV2B5) | in the registration | run on 6 October 2026: [10.17605/OSF.IO/4BPHG](https://doi.org/10.17605/OSF.IO/4BPHG) |
 | Unit 83, the counted test of P21 | registered on 22 October 2026, [10.17605/OSF.IO/MN73W](https://doi.org/10.17605/OSF.IO/MN73W) | in the registration, and on GitHub in [experiments/unit-83-counted-p21](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/unit-83-counted-p21) | run on 27 and 28 October 2026: [10.17605/OSF.IO/98HKR](https://doi.org/10.17605/OSF.IO/98HKR) |
-| Unit 82, a counted test of P17 | registered on 27 October 2026, [10.17605/OSF.IO/JUFG4](https://doi.org/10.17605/OSF.IO/JUFG4) | the code addendum in its registration component, [osf.io/cd42b](https://osf.io/cd42b/) | not yet run |
-| Unit 83b, the counted test of P21 on three providers | registered on 7 November 2026, [10.17605/OSF.IO/4HK32](https://doi.org/10.17605/OSF.IO/4HK32) | the code addendum in its registration component, [osf.io/jnyq4](https://osf.io/jnyq4/) | not yet run |
+| Unit 82, a counted test of corrector-panel independence (P17) | registered on 27 October 2026, [10.17605/OSF.IO/JUFG4](https://doi.org/10.17605/OSF.IO/JUFG4) | the code addendum in its registration component, [osf.io/cd42b](https://osf.io/cd42b/), and on GitHub in [experiments/unit-82-corrector-panel-independence](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/unit-82-corrector-panel-independence) | run on 6 and 7 December 2026: [10.17605/OSF.IO/RTYXS](https://doi.org/10.17605/OSF.IO/RTYXS) |
+| Unit 83b, the counted test of P21 on three providers | registered on 7 November 2026, [10.17605/OSF.IO/4HK32](https://doi.org/10.17605/OSF.IO/4HK32) | the code addendum in its registration component, [osf.io/jnyq4](https://osf.io/jnyq4/), and on GitHub in [experiments/unit-83b-counted-p21-three-providers](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/unit-83b-counted-p21-three-providers) | run on 6 December 2026: [10.17605/OSF.IO/8WBQA](https://doi.org/10.17605/OSF.IO/8WBQA) |
+| Unit 06b, the corrector-class audit's second registered attempt | registered on 17 December 2026, [10.17605/OSF.IO/825TZ](https://doi.org/10.17605/OSF.IO/825TZ) | see its registration | not yet run |
+| Unit 87, a counted test of persistence after capability training | registered on 17 December 2026, [10.17605/OSF.IO/ZFDJQ](https://doi.org/10.17605/OSF.IO/ZFDJQ) | see its registration | not yet run |
 
 What each run showed is stated in its results component, in the words registered for it.
 

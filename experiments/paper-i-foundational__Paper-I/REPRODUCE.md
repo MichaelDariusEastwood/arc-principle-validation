@@ -1,10 +1,10 @@
 # Reproduce: the ARC Principle research toolkit (Paper I)
 
-The toolkit computes the scaling exponent α in U = I × R^α from data points written into the script, and draws three figures. The result and its status are stated in the paper's folder, `papers/Paper-I-ARC-Principle/`.
+The toolkit fits power-law slopes to published data points written into the script (error against samples for OpenAI o1, against average tokens for DeepSeek-R1) and draws three figures. Paper I's current version reads these as slopes of error decay at inference, not as the exponent α of U = I × R^α; the result and its status are stated in the paper's folder, `papers/Paper-I-ARC-Principle/`.
 
 ## What is here
 
-- `scripts/arc_principle_research_toolkit.py`: estimates α by a two-point calculation and a power-law fit, runs a sensitivity analysis over token ratios and a falsification check, and writes a results file and three figures.
+- `scripts/arc_principle_research_toolkit.py`: estimates each slope by a two-point calculation and a power-law fit, runs a sensitivity analysis over token ratios and a falsification check, and writes a results file and three figures.
 - `results_paper_i_toolkit.txt`: an empty file; nothing in this folder says what wrote it.
 
 ## What a run needs
@@ -22,6 +22,7 @@ The toolkit computes the scaling exponent α in U = I × R^α from data points w
 - `arc_principle_results.json`, from its function `export_results_json`.
 - `arc_scaling_comparison.png`, `arc_sensitivity_analysis.png` and `arc_falsification_regions.png`, from its `main()`; where the figures cannot be drawn, it prints the error and goes on.
 - It also prints a LaTeX table of the results.
+- The toolkit also prints verdicts written into it in January 2026 (PRELIMINARILY SUPPORTED, ROBUST). They are not the paper's present reading: its current version calls these slopes of error against samples or average tokens, not the exponent of Law I, the ARC Principle, and leaves super-linear growth unresolved. The recorded file's summary carries the same old status.
 
 ## What the recorded files hold
 

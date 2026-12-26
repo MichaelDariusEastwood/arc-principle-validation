@@ -1,4 +1,4 @@
-# How to verify the priority record yourself, version 3
+# How to verify the priority record yourself, version 4
 
 Everything below can be checked by a stranger. If a step fails, the statement it supports fails.
 
@@ -7,11 +7,9 @@ Everything below can be checked by a stranger. If a step fails, the statement it
 ```
 01-dec8-2024-priority-anchor.eml      f0d1f38ffd8546152d9d9d28dc5ec083c16a35858f2c12b63e69db7ed50901ad
 02-apr30-2025-book-manuscript.eml     09f5b5e156ed96f8883eaf668495fd350898ce62be6294b8f788e0e2d6dcb664
-03-jan7-2026-bbc (original)           28ada54653d866fc308674cf417bb68015f494fa813f4d28ccec366c9a1ee7b3
-04-jan22-2026-bbc (original)          af863bfa2fc992efc84c656d216894721ef205443774c7804d26907f6fc06c72
 ```
 
-The two message files (01 and 02) are held privately and are sent to any verifier on request, through the contact page of the author's website: https://www.michaeldariuseastwood.com/contact/. Run `shasum -a 256` on the copy you receive and compare. The two BBC anchors are held as sealed sources; the evidence record describes them: https://www.michaeldariuseastwood.com/research/evidence-portal/
+The two message files (01 and 02) are held privately and are sent to any verifier on request, through the contact page of the author's website: https://www.michaeldariuseastwood.com/contact/. Run `shasum -a 256` on the copy you receive and compare.
 
 ## 2. Read the Bitcoin receipts
 
@@ -42,8 +40,11 @@ What the receipts prove: files with exactly these SHA-256 values existed when bl
 The message of 8 December 2024 carries times signed by the mail servers. Its Date field, 02:45:18 UTC, is covered by the sender's DKIM signature (signed at 02:45:30 UTC) and by Google's ARC set (sealed at 02:45:31 UTC with Google's own key). Both were verified on 8 October 2026 against the keys published in DNS. The header block, the check script, a guide and the full report have been public on OSF since 15 October 2026, at https://doi.org/10.17605/OSF.IO/QASRK:
 
 ```
+python3 -m pip install dkimpy==1.1.8
 python3 verify_headers.py HEADERS-2024-12-08.txt
 ```
+
+On 8 October 2026 it ended: `Summary: 3 valid, 0 invalid, 1 cannot be checked.` The one it cannot check is Google's internal signature, whose key Google has withdrawn.
 
 The report (VERIFY-REPORT.md) gives every signature, what it covers and its limits. Three points from it:
 
@@ -51,7 +52,7 @@ The report (VERIFY-REPORT.md) gives every signature, what it covers and its limi
 - The ARC set is Google's own record of its check at receipt, timed by Google's clock and sealed with Google's key. It is not an independent timestamping service.
 - Four of the five attachments are the manuscripts, public in the same OSF component with their SHA-256 values. The fifth is a question-and-answer file whose answers are not the author's words; it is available to verifiers on request.
 
-The message of 30 April 2025 has no published header block. Its date, 30 April 2025 at 13:37:05 +0100, is the Date field of the sender's copy, and its SHA-256 in step 1 identifies the exact bytes.
+The message of 30 April 2025 has no published header block. Its date, 30 April 2025 at 13:37:05 +0100, is the Date field of the sender's copy, and its SHA-256 in step 1 identifies the exact bytes. The manuscript it carried has been public on OSF since 5 October 2026 (https://doi.org/10.17605/OSF.IO/QASRK), SHA-256 735a975cca2c6ac803ea54b901e964f6ac996a093a29c4708e2668e942c7f148.
 
 ## 4. Confirm that the deposits came later
 
@@ -59,7 +60,7 @@ On OSF, each document's oldest file keeps every version under Revisions, with OS
 
 ## 5. Confirm the book
 
-Infinite Architects, ISBN 978-1806056200, was published in print on 2 January 2026 and as an ebook on 6 January 2026. It names 37 concepts.
+Infinite Architects, ISBN 978-1806056200, was published in paperback on 2 January 2026, the date Google Books gives for this ISBN (the printed interior reads 6 January 2026, the date first planned for print and ebook together, and is kept as printed), and as an ebook on 6 January 2026. It names 37 concepts.
 
 ## 6. Check the full ledger
 
@@ -76,7 +77,13 @@ python code/test_theorems_independent.py
 
 It runs Paper X's checks of its theorems. On 21 November 2026, at commit c5c46ff, it printed `104 passed` in about five seconds. No API keys and no model calls.
 
-*Version 3 · 21 November 2026 · none of this requires trusting the author.*
+*Version 4 · 26 December 2026 · none of this requires trusting the author.*
+
+## Changes from version 3 (21 November 2026)
+
+- Step 1 lists the two message files only. The two later messages it named bear on no date in these steps, and the address given for them has gone.
+- Step 3 gives the line that installs `dkimpy`, the result the check printed on 8 October 2026, and the public copy of the manuscript of 30 April 2025 with its hash.
+- Step 5 says where the paperback's date comes from and what the printed interior reads.
 
 ## Changes from version 2 (31 July 2026)
 

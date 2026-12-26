@@ -1,1 +1,1 @@
-These are the notes placed on the OSF project 6c5xb and its components. Each OSF copy equals the file here byte for byte.
+These are drafts, written in November 2026, of the notes for the OSF project 6c5xb and its components; `WIKI-HOME.md`, `00-START-HERE.md` and `folders/6c5xb/data/00-READ-ME.md` were brought up to date on 26 December 2026. The project's own notes have been rewritten since the drafts were made and are read on OSF (https://osf.io/6c5xb/files/osfstorage); the drafts for the papers' components were not placed there.

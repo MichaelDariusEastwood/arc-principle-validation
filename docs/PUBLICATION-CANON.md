@@ -1,6 +1,7 @@
 # Released research documents
 
-The canonical released documents live in this repository's `papers/` directory.
+The released documents are carried in this repository's `papers/` directory. The release
+published under each document's DOI is the record, and this copy follows it.
 Each document keeps one folder and one filename per format. Its Git history records
 each released version. Private working sources remain private.
 
@@ -11,8 +12,8 @@ the citation file carries that document's version and date.
 
 A document typeset in LaTeX also carries its LaTeX source package in the same folder, under the
 name the export gives it, `<Folder>-latex-source.tar.gz`: the source files, bibliography and
-figures of its PDF of record, with the working comments taken out. The folder README names the
-package's version and SHA-256, and each new version is committed onto the same file name. The
+figures of its PDF of record, with the working comments taken out. Each new version of the package
+is committed onto the same file name, so the file's git history holds every version. The
 release check selects a document whenever a file in its folder other than its README changes,
 so a package goes in with or after that document's export release, never before it. Working
 drafts and their notes remain private.
@@ -39,7 +40,27 @@ no study code and performs no experiment.
 Then run `python3 scripts/check_paper_records.py`. It confirms that `papers/README.md`
 states each document's manifest version and date, and that `docs/paper-pdf-sha256sums.txt`
 lists every paper PDF with its current hash. A release updates both records in the same
-pull request; the pull-request workflow runs this check as well.
+pull request.
+
+**Where the checks run.** The hosted workflows in `.github/workflows/` last completed on
+10 October 2026. Their jobs have not started since, so a failed mark on a commit made after that
+date is a job that did not start and not a check that failed. Until they start again, the same checks
+are run by hand before each merge, from the root of a clone:
+
+```
+python3 -m pip install -r scripts/requirements-documents.txt
+python3 -m unittest discover -s scripts -p 'test_document*.py'
+python3 scripts/check_document_release.py
+python3 scripts/check_document_release.py --changed-since origin/main
+python3 scripts/check_paper_records.py
+python3 .github/scripts/check_requirements.py
+```
+
+and, in `papers/Paper-X-Coupled-CoScaling-Correction/`, after `python3 -m pip install -r requirements.txt`:
+
+```
+python3 -m pytest -q code/test_theorems_independent.py
+```
 
 Published registrations remain frozen. A text correction requires a successor version
 approved and registered by the author. Historical files and licence grants retain their
@@ -48,8 +69,6 @@ matching files are carried to the website.
 
 ## Document metadata before release
 
-Before local checks, provide the document-only dependencies with `python3 -m pip install -r scripts/requirements-documents.txt` in the chosen environment. The hosted document workflow installs the same pinned dependencies.
+Before local checks, provide the document-only dependencies with `python3 -m pip install -r scripts/requirements-documents.txt` in the chosen environment.
 
-After exporting a document, apply its recorded metadata with `python3 scripts/document_pdf_metadata.py --slug <document-slug> --apply`. Check the citation identity first; a metadata revision must not relabel an old document. This tool refuses changes to existing content objects and preserves the original render dates. Record the resulting PDF hash in `papers/publication-manifest.json`, then run `python3 scripts/check_document_release.py`. Its default checks all current document exports; a lost HARI metadata record must be restored before release.
-
-The metadata-only HARI repair of 8 October 2026 keeps Paper 2.4 and Instruments 2.3 at their original visible dates. Both documents retain their working-draft status and outstanding review. The website and OSF must receive these canonical PDF bytes; neither mirror independently stamps or re-renders them.
+After exporting a document, apply its recorded metadata with `python3 scripts/document_pdf_metadata.py --slug <document-slug> --apply`. Check the citation identity first; a metadata revision must not relabel an old document. This tool refuses changes to existing content objects and preserves the original render dates. Record the resulting PDF hash in `papers/publication-manifest.json`, then run `python3 scripts/check_document_release.py`. Its default checks all current document exports.

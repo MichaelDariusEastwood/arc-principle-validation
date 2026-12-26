@@ -20,7 +20,7 @@ Most folders hold these files:
 
 **Where the code is.** Papers VIII and X keep their experiments with them: [`Paper-VIII-The-Load-Bearing-Proof/experiments/`](Paper-VIII-The-Load-Bearing-Proof/experiments/) and [`Paper-X-Coupled-CoScaling-Correction/`](Paper-X-Coupled-CoScaling-Correction/). Every other experiment lives in the top-level [`experiments/`](../experiments/) folder, one home per experiment, mapped in [`EXPERIMENTS-INDEX.md`](../EXPERIMENTS-INDEX.md). Where a paper's folder holds an `experiments/` folder with a note in it, the note links to that paper's home.
 
-**What is kept but not in use.** Superseded files sit in `_archive/` or `archive/` folders beside the files that replaced them, because nothing here is deleted. Three folders also hold the same edition under the document's earlier file name (`HRIH-Paper/`, `Paper-C-PNP/` and `Paper-XI-Convergence/`); the release manifest names the export of record. Paper X's `osf/` folder keeps the texts of its June 2026 deposit; its two Markdown files open with a note that says so.
+**What is kept but not in use.** Superseded files sit in `_archive/` or `archive/` folders beside the files that replaced them, because nothing here is deleted. Three folders also hold the same edition under the document's earlier file name (`HRIH-Paper/`, `Paper-C-PNP/` and `Paper-XI-Convergence/`); the release manifest names the export of record. Paper X's `osf/` folder keeps the texts written in June 2026 for its first OSF deposit; its two Markdown files open with a note that says so.
 
 ---
 
@@ -29,7 +29,7 @@ Most folders hold these files:
 | # | Paper | Version | First Published | Key Experiment | Results Location |
 |---|-------|---------|-----------------|----------------|-----------------|
 | I | [The ARC Equation: does intelligence compound when each step builds on the last, or merely accumulate?](Paper-I-ARC-Principle/) | v1.23 (revised 23 Nov 2026) | 17 Jan 2026 | Scaling toolkit validation | `Paper-I-ARC-Principle/results/` |
-| II | [Blinded cross-family replication and the retraction of a super-linear estimate](Paper-II-Experimental-Validation/) | v2.25 (revised 23 Nov 2026) | 22 Jan 2026 | Sequential depth against parallel sampling (6 models, 30 problems) | `Paper-II-Experimental-Validation/results/` and `../experiments/paper-ii-compute__Paper-II/results/` |
+| II | [Blinded cross-family replication and the retraction of a super-linear estimate](Paper-II-Experimental-Validation/) | v2.25 (revised 23 Nov 2026) | 22 Jan 2026 | Sequential depth against parallel sampling (one model in January 2026 and five in March 2026; up to 30 problems) | `Paper-II-Experimental-Validation/results/` and `../experiments/paper-ii-compute__Paper-II/results/` |
 | III | [The alignment scaling problem: do external AI safety approaches keep pace with recursive capability?](Paper-III-Alignment-Scaling-Problem/) | v1.25 (revised 18 Nov 2026) | 9 Feb 2026 | Alignment scaling runs v1 to v5 (in the March 2026 run, 6 models, each response scored by five or six distinct judges) | `../experiments/alignment-scaling__Papers-IV-a-b-c-d/results/` |
 | IV.a | [When an AI reasons longer, does its alignment improve, stall or decline?](Paper-IV-a-Baked-In-vs-Computed-Alignment/) | v1.13 (revised 15 Nov 2026) | 16 Mar 2026 | Shared v5 alignment experiment | `results/v5-final/` |
 | IV.b | [Do alignment gains level off as language models reason longer?](Paper-IV-b-Alignment-Saturation-at-Low-Depth/) | v1.13 (revised 15 Nov 2026) | 16 Mar 2026 | Shared v5 alignment experiment | `results/v5-final/` |

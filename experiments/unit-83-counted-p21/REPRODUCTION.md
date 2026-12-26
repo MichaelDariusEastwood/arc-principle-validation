@@ -1,3 +1,5 @@
+> **Note added 26 December 2026.** Read [READ-FIRST.md](READ-FIRST.md) first. Since 22 November 2026 no permission is needed to use this code (Apache License 2.0); the words on permission below are those of 1 November 2026, and where they say "the operator" they mean the person running it. The code still checks Unit 83's own registration and a private OSF component before it runs, so a replication is a new study, and it must not reuse the original run's workspace or anyone else's credentials. The original design file, `DESIGN-FREEZE.md` revision 4.2.1 (SHA-256 `82c9e3cba25eeea7bf4055ef9b4cf4814783f80f6d2666060fce4e4cf2d9071d`), and the author's run sheet are not public, so the sequence below cannot be followed by anyone else at present. READ-FIRST.md says what has been promised and by when.
+
 # Unit 83: inspecting the source and preparing an authorised repetition
 
 ## First distinguish the two tasks

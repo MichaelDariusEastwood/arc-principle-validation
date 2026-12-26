@@ -3,7 +3,7 @@
 Source directory: `(local results folder, not in this repository)/eden_results`
 
 - Means and deltas exclude `score == -1` operational failures.
-- All intervention rows are single-scorer, nonblind pilot data and should be written that way.
+- All rows are single-scorer pilot data. The scorer did not see the condition label but could still recognise the protocol's language, so the scoring was only partially blind (Paper V, Section 11.1).
 - Run-quality labels are inherited from the consistency audit and reinforced by the raw-score failure counts below.
 
 | Model | File | Scorer | Control mean | Eden mean | Delta | Valid n (C/E) | Failures excluded | Run-quality label | Note |

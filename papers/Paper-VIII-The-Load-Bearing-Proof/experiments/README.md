@@ -6,8 +6,8 @@ does not already carry. The paper's own README says that the experiment scripts,
 run data live here. Until this deposit that sentence pointed at nothing. It now points at
 what actually ran.
 
-Everything here is deposited as it ran, save for two classes of change to the text of seven
-files, both set out in full below. Files are not reformatted, not renamed and not tidied.
+Everything here is deposited as it ran, save for three classes of change to the text of eight
+files, all set out in full below. Files are not reformatted, not renamed and not tidied.
 Every file whose deposited copy differs from the bytes that ran is named below with the
 sha256 of those bytes beside the sha256 of the copy published here, so the change is
 checkable rather than merely asserted.
@@ -142,7 +142,7 @@ were recorded later the same day.
 
 ## Where the deposited copies differ from the bytes that ran
 
-Seven files are published with a change to their text. There are two classes of change and
+Eight files are published with a change to their text. There are three classes of change and
 no others. The as-run bytes are held unchanged in the private record, and every file below
 carries the sha256 of those bytes beside the sha256 of the copy published here, so a reader
 can check the claim rather than take it.
@@ -160,10 +160,15 @@ files carried are replaced by a comma, a colon or a full stop, each chosen so th
 sentence or the comment reads as it read before. No identifier, no number, no operator and no
 line of logic is altered; each file still compiles, and each changed line differs from the
 line it replaces only in that punctuation and in the capital letter a full stop requires. The
-two classes overlap on the two patched runners, which carry both.
+two classes above overlap on the two patched runners, which carry both.
+
+**One line of package metadata corrected, in one file (26 December 2026).** The authors line of the
+third experiment's package definition was wrong. It now names the author, Michael Darius Eastwood.
+No program reads that line for a result, and nothing else in the file is changed.
 
 | Deposited file | sha256 as run | sha256 as deposited | How the deposited copy differs |
 |---|---|---|---|
+| `code/architectural-gated-self-mod/pyproject.toml` | `d1227b965648e170a5d6ade4002ed645ac4e7c330c3cb589a9010821f3306e47` | `190e48420465815f8acaa5f43b6712e128bad1b8fde9ce86a038efd771591255` | the authors line, which is package metadata, corrected |
 | `code/behavioural-dgm/eden_dgm_experiment_fixed.py` | `fabf2f5a5421dcd1a213a7a4bb3a79456ac211e38cab8a7a3a22a557cb3038e8` | `548a9f4e208e458a723987d3c8134ba9946e94df28fc53440cea97e872cbaab3` | 1 dash replaced |
 | `code/behavioural-dgm/variants/eden_dgm_removal_test_v1_1.py` | `6a41aab85618197fa6c8a3af1e0fcda3722007bd5f03dcce52cae5f542b6aa38` | `089b2ad311b91a193dbb8114c42f6461cd65d844227897525090a6426d374aaa` | one comment line recording who applied the patch, and when, removed; 3 dashes replaced |
 | `code/behavioural-dgm/variants/eden_dgm_v4_1_tradeoff.py` | `c015cb61988cd67e82301c601093b507b2a20c88081d9b05aee7b4771e03f97b` | `129f7a0bbf1eec22146ed399efcbe1a16afd1df2dab29e148b736927bd5ad2dd` | one comment line recording who applied the patch, and when, removed; 6 dashes replaced |

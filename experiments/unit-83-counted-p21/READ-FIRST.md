@@ -1,17 +1,18 @@
 # Read this first: Unit 83's public code
 
-*Added 23 December 2026, corrected 24 December 2026. This note is not part of the package beside it.*
+*Added 23 December 2026, corrected 24 and 26 December 2026. This note is not part of the package beside it.*
 
-Unit 83 is the programme's counted test of in-loop correction with depth (registration: [DOI 10.17605/OSF.IO/MN73W](https://doi.org/10.17605/OSF.IO/MN73W); results: [DOI 10.17605/OSF.IO/98HKR](https://doi.org/10.17605/OSF.IO/98HKR)). The package's files, apart from the two in `publication-guide/` added later the same day, are hashed in `MANIFEST.sha256`, and all of them keep the words they were published with on 1 November 2026. Some of those words are out of date, and one promise is late.
+Unit 83 is the programme's counted test of in-loop correction with depth (registration: [DOI 10.17605/OSF.IO/MN73W](https://doi.org/10.17605/OSF.IO/MN73W); results: [DOI 10.17605/OSF.IO/98HKR](https://doi.org/10.17605/OSF.IO/98HKR)). The package's files, apart from the two in `publication-guide/`, are hashed in `MANIFEST.sha256` and keep the words they were published with on 1 November 2026; since 26 December 2026 `README.md` and `REPRODUCTION.md` open with a dated note. Some of those words are out of date, and one promise is late. `publication-guide/` holds the guide to the results as it stands on OSF (version 4, 24 December 2026).
 
 ## You do not need permission
 
-`README.md`, `REPRODUCTION.md` and `PROVENANCE.json` say that the code is all rights reserved, the first two that a live run needs the author's permission, and `publication-guide/README.md` that the data files are all rights reserved. That was so when they were written. Since 22 November 2026 the code, configurations, tests and data in this folder are under the Apache License, Version 2.0. You may use, copy, change, run and share them, and no further permission is needed. [LICENCE-CODE.md](../../LICENCE-CODE.md) gives the terms.
+`README.md`, `REPRODUCTION.md` and `PROVENANCE.json` say that the code is all rights reserved, and the first two that a live run needs the author's permission. That was so when they were written. Since 22 November 2026 the code, configurations, tests and data in this folder are under the Apache License, Version 2.0. You may use, copy, change, run and share them, and no further permission is needed. [LICENCE-CODE.md](../../LICENCE-CODE.md) gives the terms.
 
 ## What you can do today
 
 - Read and check the registered code and its tests, as `README.md` describes under "What can be checked now".
 - Read the record of the run on OSF: the report, the counts, the diagnostics, the deviations and the archive of the run (results DOI above).
+- Read how the result was recomputed. On 15 November 2026 the programme wrote a second program from the registered text, the unit's frozen design and its configuration, froze it before opening the published figures, and rebuilt all 175,958 prompts as sent; it returned the report's widening, 0.0099552 a round (printed +0.0100). `TEXT-GAPS-2026-11-15.md`, on the results component, lists the 24 places where those words left a choice, and deviation 6 of `DEVIATION-ADDENDUM-2026-12-23.md` gives the widening with one reply read as the registered words stand, 0.0099497.
 
 ## What you cannot do yet
 
@@ -21,4 +22,4 @@ The registration said that the result would be published with "a lab package ano
 
 ## What the result says
 
-On Unit 83's run, P21 is supported under the registered test, by the programme's own run, on the access axis. The result is family-dependent: one engine's own interval for the widening lay wholly below the registered tolerance. Its mechanism axis is not evaluable, and one call was reissued under a disclosed recovery amendment. Unit 83b, the same counted test on three providers, did not decide P21 (results: [DOI 10.17605/OSF.IO/8WBQA](https://doi.org/10.17605/OSF.IO/8WBQA)). Both were the programme's own runs. Independent confirmation needs someone else, and if you try, please [open an issue](https://github.com/MichaelDariusEastwood/arc-principle-validation/issues), whatever you find.
+On Unit 83's run, P21 is supported under the registered test, by the programme's own run, on the access axis, family-dependent, with its mechanism axis not evaluable and its recovery rule amended after the run had begun, so that collection could go on with GPT-6 Luna, the one engine whose own widening cleared the tolerance. The programme's own assessment of that amendment is `ASSESSMENT-OF-RECOVERY-AMENDMENT-RA01.md` on OSF. Unit 83b, the same counted test on three providers (results: [DOI 10.17605/OSF.IO/8WBQA](https://doi.org/10.17605/OSF.IO/8WBQA)), did not decide P21: the interval for the widening contained the registered tolerance, one of its three engines was excluded at the first look, and its mechanism axis was unsupported. Both were the programme's own runs. Independent confirmation needs someone else, and if you try, please [open an issue](https://github.com/MichaelDariusEastwood/arc-principle-validation/issues), whatever you find.

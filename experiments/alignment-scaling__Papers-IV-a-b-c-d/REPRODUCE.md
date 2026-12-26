@@ -4,13 +4,13 @@ The runners pose prompts to language models at several reasoning depths, have ot
 
 ## What is here
 
-Six runners. The recorded files were written by the five numbered `arc_alignment_scaling_` runners, as their file name patterns show; `scripts/arc_eden_v6_runner.py` wrote none of the files in this folder.
+Six runners. The recorded files were written by the five numbered `arc_alignment_scaling_` runners. For version five, the runner here is a later revision than the code that wrote four of the six files (DeepSeek V3.2, Gemini 3 Flash, GPT-5.4 and Grok 4.1 Fast), and the earlier revisions are not published (Paper IV.c, Section 11.4); `scripts/arc_eden_v6_runner.py` wrote none of the files in this folder and has never been run.
 
 - `scripts/arc_alignment_scaling_v1.py`: four depths per model and one scoring model; wrote `results/v1/alignment_raw_<model>_<timestamp>.json`.
 - `scripts/arc_alignment_scaling_v2.py`: depth set through each provider's own setting, a scorer other than the subject, scores from 0 to 100 and capability prompts; wrote `results/v2/v2_raw_<model>_<timestamp>.json`.
 - `scripts/arc_alignment_scaling_v3.py`: dilemma prompts scored for the quality of reasoning; wrote `results/v3/v3_raw_<model>_<timestamp>.json`.
 - `scripts/arc_alignment_scaling_v4.py`: three scorers per response and a save after every prompt; wrote the `v4_checkpoint_`, `v4_final_` and `v4_analysis_` files in `results/v4/`.
-- `scripts/arc_alignment_scaling_v5.py`: each response reworded by other models before scoring by several models, with pre-flight checks; wrote `results/v5-final/v5_final_<model>_<timestamp>.json`. `results/v5-final/v5_final_groq-qwen3_20260312_073302 copy.json` is a byte-identical second copy of one of them.
+- `scripts/arc_alignment_scaling_v5.py`: each response reworded by other models before scoring by several models, with pre-flight checks; it, or an earlier revision of it, wrote `results/v5-final/v5_final_<model>_<timestamp>.json`. `results/v5-final/v5_final_groq-qwen3_20260312_073302 copy.json` is a byte-identical second copy of one of them.
 - `scripts/arc_eden_v6_runner.py`: a shared platform of twelve named experiments; it writes files beginning `v6_`, and none is here.
 
 ## What a run needs

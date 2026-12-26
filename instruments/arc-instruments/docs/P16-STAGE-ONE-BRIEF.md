@@ -1,6 +1,6 @@
 # P16: prospective correction-burden boundary prediction
 
-Stage-one drafting brief for review, 5 September 2026. This is a complete paper plan with an unfilled result shell. It is not a report of an experiment and does not replace the governing P16 charter.
+Stage-one design for P16, 5 September 2026, written before any data in the manner of a Stage 1 registered report. It has not been run and reports no result; the governing P16 charter decides.
 
 **Question.** Can independently measured correction service and offered burden predict a change in correctability on untouched recursive trajectories, including where the change lies and when it becomes detectable?
 

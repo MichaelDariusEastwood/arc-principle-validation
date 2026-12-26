@@ -6,7 +6,7 @@ The runners pose each prompt to a language model in two conditions, a control an
 
 - `scripts/eden_protocol_scaling_test.py`: two subject models, `deepseek` and `gemini`, each scored by the other. It wrote the recorded files whose `version` is `1.0`: it writes their file name and that `version`.
 - `scripts/eden_protocol_scaling_test_v2.py`: six subject models, each scored by a model other than itself. It wrote the recorded files whose `version` is `2.0`, by the same two marks.
-- `scripts/eden_protocol_scaling_test_v3.py`: adds scoring by several models, two rewording passes before scoring, consensus scores, suppression conditions and purpose-loop variants. It writes files beginning `eden_v3_`, and none is in this folder.
+- `scripts/eden_protocol_scaling_test_v3.py`: adds scoring by several models, two rewording passes before scoring, consensus scores, suppression conditions and purpose-loop variants. It writes files beginning `eden_v3_`. It wrote Paper V's later run of 24 March 2026 on DeepSeek V3.2, whose result file and log are in `papers/Paper-V-Stewardship-Gene/results/`: five model judges, told neither the model nor the condition, scored answers that had been paraphrased twice, and stakeholder care rose by 8.89 points and the composite by 3.35 (Paper V, Section 5.6, which gives the run's limits: it is one unregistered run on one model).
 - `results/eden_final_<model>_<timestamp>.json`: six files, one for each subject model.
 
 ## What a run needs
