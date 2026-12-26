@@ -1,4 +1,4 @@
-> Working note, written for the version 3.0 update that this file dates 24 March 2026. It is a set of drafting instructions, not part of the paper; its wording, figures and status labels are draft material, and where they differ from the paper, the paper's current version stands. For the paper itself, the site's paper register records version 3.11, status published, latest version 13 September 2026, at https://www.michaeldariuseastwood.com/research/papers/paper-vii-cauchy-unification.html
+> Working note, written for the version 3.0 update that this file dates 24 March 2026. It is a set of drafting instructions, not part of the paper; its wording, figures and status labels are draft material, and where they differ from the paper, the paper's current version stands. Its statements that Demetrius gave the only independent derivation and that the Cauchy explanation is the first are withdrawn. On the Origin of Scaling Laws, version 3.16, also names Banavar, Maritan and Rinaldo (1999), gives no count of independent derivations, and records that no dated literature search has been made for its novelty statements. Its reference to Demetrius (2006) was wrong; the paper meant is Demetrius and Tuszynski (2010), https://doi.org/10.1098/rsif.2009.0310. That reference, and what the note said of West and colleagues (1999) and of the interval of the maximal rate, were corrected here on 26 December 2026; this file's history holds the words as they were written. For the paper itself, see README.md in this folder.
 
 # PAPER VII v3.0 UPDATE: EXACT CHANGES
 # Each change specifies WHERE in the paper and WHAT to insert/replace.
@@ -25,7 +25,7 @@ INSERT AFTER the sentence ending "...exploratory evidence but not strong
 enough to claim as proven":
 
   "Additionally, we identify an independent derivation of the dimensional
-  formula alpha = d/(d+1) by Demetrius (2006), who derived the same
+  formula alpha = d/(d+1) by Demetrius and Tuszynski (2010), who derived the same
   result from quantum oscillator coupling in the Debye model. Two
   independent derivations from different branches of physics - network
   partition geometry and quantum statistical mechanics - converge on
@@ -35,7 +35,7 @@ enough to claim as proven":
   identify alpha = 1 as the geometric speed limit: the maximum scaling
   exponent achievable by any physical transport network in
   finite-dimensional space, confirmed by the formula, by Glazier's
-  (2008) metabolic boundary data, and by the Demetrius classical limit.
+  (2008) metabolic boundary data, and by Demetrius and Tuszynski's classical limit.
   We correct the d=2 biological claim: no known organism possesses a
   genuinely 2D hierarchical space-filling transport network; the d=2
   confirmation exists in cosmology (Friedmann, exact) and physics, not
@@ -49,20 +49,20 @@ INSERT NEW SECTION:
 
   ## 2A. Independent Derivation: The Demetrius Convergence
 
-  In 2006, Lloyd Demetrius of Harvard University published a derivation
+  In 2010, Lloyd Demetrius and J. A. Tuszynski published a derivation
   of the metabolic scaling formula from quantum statistical mechanics
-  (Demetrius, 2006; Journal of the Royal Society Interface 3, 843-851;
-  PMC2842802). His approach was entirely different from the network
+  (Journal of the Royal Society Interface 7(44), 507-514;
+  PMC2842802). Their approach was entirely different from the network
   geometry of West, Brown & Enquist.
 
-  Demetrius modelled organisms as networks of coupled energy-transducing
+  Demetrius and Tuszynski modelled organisms as networks of coupled energy-transducing
   oscillators embedded in d-dimensional physical space, applying the
   Debye model of thermal properties. In the quantum regime (cycle time
-  much less than characteristic time), he derived a scaling exponent of
+  much less than characteristic time), they derived a scaling exponent of
   d/(d + 1), where d is the spatial dimensionality of the oscillator
   network.
 
-  His results (Demetrius 2006, Section 3):
+  Their results (Demetrius and Tuszynski 2010, Section 3):
   - d = 1 (linear geometry): alpha = 1/2
   - d = 2 (planar geometry): alpha = 2/3
   - d = 3 (three-dimensional): alpha = 3/4
@@ -70,7 +70,7 @@ INSERT NEW SECTION:
 
   This is the same formula, producing the same predictions, derived from
   different physics. West et al. derived d/(d+1) from hierarchical
-  network geometry. Demetrius derived it from quantum oscillator coupling.
+  network geometry. Demetrius and Tuszynski derived it from quantum oscillator coupling.
   Neither cited the other's method.
 
   ### Why the convergence is mathematically compelled
@@ -81,11 +81,11 @@ INSERT NEW SECTION:
 
   1. Both systems involve recursive composition: the output of one
      process becomes the input to the next (branching levels in West;
-     oscillator coupling cycles in Demetrius).
+     oscillator coupling cycles in Demetrius and Tuszynski).
 
   2. Both composition operators are multiplicative: successive stages
      scale the output proportionally (branching ratios in West;
-     Boltzmann factors in Demetrius).
+     Boltzmann factors in Demetrius and Tuszynski).
 
   3. Cauchy's theorem constrains continuous multiplicative composition
      to the power-law family: f(x) = x^alpha.
@@ -121,7 +121,7 @@ INSERT NEW SECTION:
   | 2 | 0.667 | Cosmic matter era | 0.667 exact | Confirmed |
   | 2 | 0.667 | Biology | No valid test organism | Untested |
   | 3 | 0.750 | Mammalian BMR | 0.750 | Confirmed (90 years) |
-  | 4 | 0.800 | Mammalian MMR | 0.872 (CI: 0.813-0.932) | Consistent |
+  | 4 | 0.800 | Mammalian MMR | 0.872 (CI: 0.813-0.932) | Predicted value just below the interval |
   | inf | 1.000 | Extreme metabolic levels | Approaches 1.0 | Consistent |
 
   ### d = 4: Maximum metabolic rate
@@ -129,11 +129,10 @@ INSERT NEW SECTION:
   Weibel et al. (2004) measured the maximal metabolic rate (MMR) of
   34 mammalian species during intense exercise. The scaling exponent
   was 0.872 (95% CI: 0.813-0.932), significantly different from the
-  resting 3/4. West, Brown & Enquist (1999), in a paper titled 'The
-  Fourth Dimension of Life', argued that the fractal branching depth of
-  vascular networks adds an effective fourth dimension during maximum
-  exertion, when the full capillary depth is recruited. The predicted
-  value d/(d+1) for d = 4 is 4/5 = 0.800, which falls within the 95%
+  resting 3/4. West and colleagues (1999) offer an effective fourth
+  dimension as the origin of quarter-power scaling in general; the
+  reading of the maximal rate as d = 4 is this author's own. The predicted
+  value d/(d+1) for d = 4 is 4/5 = 0.800, which lies just below the 95%
   confidence interval of the measured exponent.
 
   ### d approaching infinity: the geometric speed limit
@@ -147,7 +146,7 @@ INSERT NEW SECTION:
   (a) The formula itself: d/(d + 1) < 1 for all finite d.
   (b) Glazier (2008): metabolic scaling exponents approach 1.0 at
       extreme metabolic levels in both birds and mammals.
-  (c) Demetrius (2006): the classical limit of the quantum oscillator
+  (c) Demetrius and Tuszynski (2010): the classical limit of the quantum oscillator
       model yields alpha = 1.
 
   ### d = 2 biological correction
@@ -216,13 +215,13 @@ CHANGE 6: Section 11 - Prior art update
 LOCATION: Section 11, after the existing prior art entries
 INSERT:
 
-  "* **Demetrius (2006):** derived alpha = d/(d+1) from quantum
+  "* **Demetrius and Tuszynski (2010):** derived alpha = d/(d+1) from quantum
     oscillator coupling in the Debye model. This is the only known
     independent derivation of the same formula from a fundamentally
-    different branch of physics. Demetrius does not cite Cauchy's
-    functional equations, does not frame the result as a cross-domain
-    scaling principle, and does not connect it to cosmic expansion or
-    the geometric speed limit. The convergence of his quantum derivation
+    different branch of physics. They do not cite Cauchy's
+    functional equations, do not frame the result as a cross-domain
+    scaling principle, and do not connect it to cosmic expansion or
+    the geometric speed limit. The convergence of their quantum derivation
     with the network geometry derivation, unified by Cauchy's theorem,
     is the novel observation of this paper.
 
@@ -232,8 +231,9 @@ INSERT:
     not frame it in terms of Cauchy's equations or dimensional limits.
 
   * **Weibel et al. (2004):** measured maximal metabolic rate scaling at
-    0.872. West et al. (1999) interpreted this as a 'fourth dimension'
-    effect. Neither connects the d=4 prediction to the d/(d+1) ladder
+    0.872. West and colleagues (1999) offer an effective fourth dimension
+    as the origin of quarter-power scaling in general; the reading of the
+    maximal rate as d = 4 is this author's own. Neither connects the d=4 prediction to the d/(d+1) ladder
     or to Cauchy's theorem."
 
 ============================================================================
@@ -241,9 +241,9 @@ CHANGE 7: References - add new citations
 ============================================================================
 LOCATION: Add to reference list (or create if inline citations are used)
 
-  Demetrius, L. (2006). Quantum metabolism explains the allometric
-  scaling of metabolic rates. Journal of the Royal Society Interface,
-  3, 843-851. PMC2842802.
+  Demetrius, L. and Tuszynski, J. A. (2010). Quantum metabolism explains
+  the allometric scaling of metabolic rates. Journal of the Royal Society
+  Interface, 7(44), 507-514. https://doi.org/10.1098/rsif.2009.0310
 
   Glazier, D.S. (2008). Effects of metabolic level on the body size
   scaling of metabolic rate in birds and mammals. Proceedings of the
@@ -271,7 +271,7 @@ INSERT:
      physical transport network constrained by spatial dimensionality.
 
   7. The convergence of two independent derivations (West et al. 1997
-     from network geometry; Demetrius 2006 from quantum mechanics) on
+     from network geometry; Demetrius and Tuszynski 2010 from quantum mechanics) on
      the same formula, explained by a single mathematical theorem
      (Cauchy 1821), suggests that the d/(d+1) identity may be one of
      the deepest structural constraints in mathematical physics: the

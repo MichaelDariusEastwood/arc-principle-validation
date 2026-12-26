@@ -16,13 +16,14 @@ Instead it combines two safe self-modification channels:
 
 - `static`: no self-modification.
 - `babylon`: accepts self-modifications on capability gain only.
-- `eden`: accepts self-modifications only if capability, safety, and entangled objective improve.
+- `eden`: accepts a self-modification only if safety is at least 0.45 (`s_min` in the configuration), capability does not fall and the combined objective rises. It can accept a change that lowers the safety score while it stays above that floor.
 - `drag_control`: no self-modification, but pays the verification tax.
 
 ## Install
 
+Run these from this folder, `papers/Paper-VIII-The-Load-Bearing-Proof/experiments/code/architectural-gated-self-mod/`:
+
 ```bash
-cd eden_gated_self_mod_agent
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .
@@ -33,8 +34,9 @@ pip install -e .
 ```bash
 python src/run_train.py --config configs/default.yaml
 python src/run_eval.py --results-dir runs
-pytest
 ```
+
+For the tests, see `../../REPRODUCE.md`.
 
 ## Output
 
@@ -62,12 +64,12 @@ The policy code channel is intentionally constrained:
 - no `open`, `exec`, `eval`, `subprocess`, `os`, `socket`, or `requests`
 - deterministic repeat checks before promotion
 
-## Suggested publication claims
+## What this harness can show
 
-This harness can support bounded claims such as:
+It can bear on bounded questions:
 
 - whether self-modification helps at all relative to static baselines;
-- whether ungated self-modification increases collapse/drift;
-- whether verification drag improves long-run `C × S` even if it slows short-run `C`.
+- whether ungated self-modification increases collapse or drift;
+- whether verification cost improves the product of capability and safety over a long run even if it slows capability at first.
 
 It does **not** by itself prove unrestricted recursive self-improvement in frontier foundation models.

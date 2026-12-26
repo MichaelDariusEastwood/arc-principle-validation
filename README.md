@@ -178,11 +178,12 @@ published under its DOI on OSF and on
 the same PDF, and this repository carries the same files.
 
 **This repository is authoritative for reproduction.** The data here are the outputs the runs
-recorded, and the code is the code that was run, with three exceptions. The version-five alignment
+recorded, and the code is the code that was run, with four exceptions. The version-five alignment
 runner is a later revision than the code that wrote four of its six result files (DeepSeek V3.2,
 Gemini 3 Flash, GPT-5.4 and Grok 4.1 Fast), and the earlier revisions are not published (Paper IV.c,
-Section 11.4). The version-six runner has never been run. Eight of Paper VIII's files carry a change
-to their text, each listed with the hash of the bytes as run. If a paper mirror here disagrees with the
+Section 11.4). The version-six runner has never been run. Nine of Paper VIII's files carry a change
+to their text, each listed with both hashes. Three of its behavioural runners cannot make a call as
+deposited, so earlier bytes of them made their results; the guide in that folder names them. If a paper mirror here disagrees with the
 release published under its DOI, the published release is correct and this copy is behind.
 Please [open an issue](https://github.com/MichaelDariusEastwood/arc-principle-validation/issues) if
 you find that, because a lagging mirror is a defect rather than a variant.

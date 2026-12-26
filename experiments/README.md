@@ -53,8 +53,8 @@ names instead, so run those in a copy of their folder; the guides of Papers II a
 Papers VIII and X are the exceptions to the map above. Paper X's harness, real-model runs and records are in
 `papers/Paper-X-Coupled-CoScaling-Correction/`. Paper VIII's three experiments, the twelve run
 ledgers they wrote, the two tests and the results the paper folder did not already hold sit
-at `papers/Paper-VIII-The-Load-Bearing-Proof/experiments/`, because the paper's own README
-points there and the results those runs produced already live beside it. That folder carries
+at `papers/Paper-VIII-The-Load-Bearing-Proof/experiments/`, beside the results those runs
+produced. That folder carries
 its own README, its own `REPRODUCE.md`, and a `MANIFEST.sha256` with one line per file.
 Evidence tier: pilot, not replicated. The first experiment was scored by one blinded judge from another
 provider, the second by keywords and the third by deterministic measures.

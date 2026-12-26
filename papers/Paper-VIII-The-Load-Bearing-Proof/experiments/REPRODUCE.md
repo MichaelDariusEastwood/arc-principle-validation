@@ -9,7 +9,7 @@ code will run and do the wrong thing rather than stop.
 | Piece | Needs |
 |-------|-------|
 | architectural simulation and its tests | Python 3.11 or later, `torch>=2.2`, `numpy`, `scipy`, `pyyaml`, `matplotlib`, `pytest` |
-| behavioural runners | Python 3.11 or later, network access to the foundation and judge model endpoints, and a key for each. `certifi` is optional in the patched copies and required in the originals |
+| behavioural runners | Python 3.11 or later, network access to the foundation and judge model endpoints, and a key for each. `certifi` is required by `eden_dgm_experiment.py` and `eden_dgm_experiment_fixed.py` and optional in the v4 runner. The two copies of each patched runner hold the same program; neither is the runner as it stood before the patch |
 | weight experiment | Python 3.11 or later, an MLX or equivalent LoRA fine-tuning stack, and the Qwen 2.5 3B Instruct base model |
 
 No key is stored anywhere in this repository. Every runner reads its credentials from the
@@ -78,9 +78,12 @@ than replacing one with the other; a recorded corpus is evidence and is never ov
 
 ## Running a behavioural evolution
 
-Each runner takes its parameters on the command line. The patched copies write a
+Each runner takes its parameters on the command line. Both copies of the v4 runner write a
 `<output>.error.json` and exit non-zero on an uncaught exception rather than finishing
-silently, which is the only behavioural difference between them and the originals.
+silently. The two copies of each patched runner hold the same program; neither is the runner
+as it stood before the patch. `eden_dgm_v3_gpt54.py` and both copies of the removal test
+cannot make a call as deposited: their helper `_ssl_context()` calls itself (this folder's
+`README.md`).
 
 ```bash
 cd papers/Paper-VIII-The-Load-Bearing-Proof/experiments/code/behavioural-dgm

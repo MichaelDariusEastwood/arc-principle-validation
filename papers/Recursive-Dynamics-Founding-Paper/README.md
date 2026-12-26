@@ -13,7 +13,7 @@ From the abstract (version 3.8):
 
 ## Status and changes
 
-Version 3.8 brings the paper up to the registered runs of 6 and 7 December 2026 and the registrations of 17 December 2026 (Section 11), says what one of them does to the value two (Section 6) and makes the corrections recorded since version 3.7; Law IV, the ARC Persistence Law, and Law V, the ARC Embedding Law, were added on 24 September 2026 and registered as laws on 15 October 2026, each a law under test, their mathematics set out as conditional theorems; Appendix A lists every version and correction, with its date. Internally source-checked and read in rendered form; not independent peer review.
+Version 3.8 brings the paper up to the registered runs of 6 and 7 December 2026 and the registrations of 17 December 2026 (Section 11), says what one of them does to the value two (Section 6) and makes the corrections recorded since version 3.7; Law IV, the ARC Persistence Law, and Law V, the ARC Embedding Law, were added on 24 September 2026 and registered as laws on 15 October 2026, each a law under test, their mathematics set out as conditional theorems; Appendix A lists every version and correction, with its date. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
 The complete historical material and correction record remain in the lettered appendices.
 
@@ -26,4 +26,4 @@ The complete historical material and correction record remain in the lettered ap
 - [LaTeX source](Recursive-Dynamics-Founding-Paper-latex-source.tar.gz)
 - [OSF record](https://doi.org/10.17605/OSF.IO/HCPBU)
 
-These are the official document exports. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.
+The PDF here is byte for byte this version's file on OSF, which OSF's server dates: compare its SHA-256 in [`docs/paper-pdf-sha256sums.txt`](../../docs/paper-pdf-sha256sums.txt) with the one OSF shows. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.

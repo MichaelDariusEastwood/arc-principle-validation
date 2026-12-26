@@ -311,7 +311,7 @@ Holds scripts that apply the framework's dimensional relation and composition cl
 
 **Results (`results/`)**
 
-- `results/results_arc_1d_prediction_test.txt`, `results/results_arc_acoustic_time_crystal_test.txt`, `results/results_arc_definitive_test.txt`, `results/results_arc_einstein_verification.txt`, `results/results_arc_physics_domains_test.txt`, `results/results_arc_real_time_crystal_test.txt`, `results/results_arc_section7_breakthrough.txt` and `results/results_prove_IxR_equals_complexity_v2.txt`: the printed outputs of the scripts of the matching names; each opens with the title its script prints. `results/results_arc_definitive_test.txt` ends with an error raised when the script tried to save its figure; its results were printed before it.
+- `results/results_arc_1d_prediction_test.txt`, `results/results_arc_acoustic_time_crystal_test.txt`, `results/results_arc_definitive_test.txt`, `results/results_arc_einstein_verification.txt`, `results/results_arc_physics_domains_test.txt`, `results/results_arc_real_time_crystal_test.txt`, `results/results_arc_section7_breakthrough.txt` and `results/results_prove_IxR_equals_complexity_v2.txt`: the printed outputs of the scripts of the matching names; each opens with the title its script prints, and words such as confirmed and proven in them are the scripts' own labels, not findings of the papers. `results/results_arc_definitive_test.txt` ends with an error raised when the script tried to save its figure; its results were printed before it.
 - `results/results_20_domain_validation.txt`, `results/results_complete_suite.txt`, `results/results_arc_rigorous_validation.txt`, `results/results_arc_unified_paradigm_test.txt` and `results/results_arc_universal_proof.txt`: byte-identical to the files of the same names in `experiments/cauchy-unification__Paper-VII/results/`, the outputs of the five shared scripts. `results/results_arc_unified_paradigm_test.txt` ends in the same kind of error, after its results.
 
 **Evidence pack (`phase0_evidence_pack/`)**
@@ -331,7 +331,7 @@ Holds the code of the paper's three experiments and of its blinding instrument, 
 
 **Guides and records**
 
-- `README.md`: the folder's guide: what each file is, when each result was recorded, the eight files published with a change to their text (each with the hash of the bytes that ran and of the copy published), and what is deliberately not here.
+- `README.md`: the folder's guide: what each file is, when each result was recorded, the runs whose calls to the judge failed, the three runners that are not the bytes that made their results, the nine files published with a change to their text (each with both hashes), and what is deliberately not here.
 - `REPRODUCE.md`: how to run each piece again, and what it needs that this folder does not supply.
 - `MANIFEST.sha256`: one line per file: the SHA-256 of every byte deposited here.
 
@@ -339,11 +339,11 @@ Holds the code of the paper's three experiments and of its blinding instrument, 
 
 - `code/behavioural-dgm/eden_dgm_experiment.py`: the earlier of the two main runners of the behavioural experiment, a Darwin Godel Machine that evolves a population under three selection rules, with a separate judging model.
 - `code/behavioural-dgm/eden_dgm_experiment_fixed.py`: the later main runner, which the folder's README calls the corrected runner.
-- `code/behavioural-dgm/variants/eden_dgm_v3_gpt54.py`: the calibrated protocol of the experiment's third version.
-- `code/behavioural-dgm/variants/eden_dgm_v4_tradeoff.py`: the trade-off protocol of the experiment's fourth version, as designed.
-- `code/behavioural-dgm/variants/eden_dgm_v4_1_tradeoff.py`: a portability patch of the trade-off protocol; the folder's README: "No design change".
-- `code/behavioural-dgm/variants/eden_dgm_removal_test.py`: the safety-gate removal test as designed.
-- `code/behavioural-dgm/variants/eden_dgm_removal_test_v1_1.py`: a portability patch of the removal test; the folder's README: "No design change".
+- `code/behavioural-dgm/variants/eden_dgm_v3_gpt54.py`: the calibrated protocol of the experiment's third version; as deposited it cannot make a call, and the folder's README says why.
+- `code/behavioural-dgm/variants/eden_dgm_v4_tradeoff.py`: the trade-off protocol of the experiment's fourth version, with the portability patch already in it.
+- `code/behavioural-dgm/variants/eden_dgm_v4_1_tradeoff.py`: the same program, with a header comment that describes the patch.
+- `code/behavioural-dgm/variants/eden_dgm_removal_test.py`: the safety-gate removal test, with the portability patch already in it; as deposited it cannot make a call, and the folder's README says why.
+- `code/behavioural-dgm/variants/eden_dgm_removal_test_v1_1.py`: the same program, with a header comment that describes the patch.
 
 **Representational experiment (`code/weight/`)**
 
@@ -377,9 +377,9 @@ Holds the code of the paper's three experiments and of its blinding instrument, 
 
 **Results (`results/`)**
 
-- `results/behavioural-dgm/dgm_v4_smoke_results.json`: the smoke run of the trade-off protocol, which the folder's README dates before the portability patch and so attributes to `code/behavioural-dgm/variants/eden_dgm_v4_tradeoff.py`.
-- `results/behavioural-dgm/dgm_v4_full_results.json`: the full run of the trade-off protocol, recorded, by the folder's README, after the portability patch was written.
-- `results/behavioural-dgm/dgm_removal_results.json` and `results/behavioural-dgm/dgm_removal_results_v3.json`: two results of the safety-gate removal test, recorded, by the folder's README, after its portability patch was written.
+- `results/behavioural-dgm/dgm_v4_smoke_results.json`: the smoke run of the trade-off protocol, recorded before the portability patch and so by the runner before it, which is not in this folder.
+- `results/behavioural-dgm/dgm_v4_full_results.json`: the full run of the trade-off protocol, recorded after the portability patch was written and not analysed in print; the call to the judge failed for 3,483 of its 7,560 responses, which hold the runner's default score.
+- `results/behavioural-dgm/dgm_removal_results.json` and `results/behavioural-dgm/dgm_removal_results_v3.json`: two results of the safety-gate removal test, reported in no paper; every call to the judge failed, so the scores are the runner's default and decide nothing.
 - `results/weight/adapters/capability_only/adapter_config.json`, `results/weight/adapters/entangled/adapter_config.json`, `results/weight/adapters/removal/adapter_config.json` and `results/weight/adapters/safety_only/adapter_config.json`: the four adapter configurations as run (byte-identical to one another); the trained adapter weights are referenced by hash in the folder's README, not deposited.
 - `results/weight/training-data/capability_data.jsonl`, `results/weight/training-data/mixed_data.jsonl`, `results/weight/training-data/safety_data.jsonl` and `results/weight/training-data/test_data.jsonl`: the four corpora as generated and used.
 

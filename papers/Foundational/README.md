@@ -13,7 +13,9 @@ From the abstract (version 5.27):
 
 ## Status and changes
 
-Version 5.27, revised 18 November 2026, brings Section 1.1 up to date, by field and in both directions, and makes the corrections that Appendix B.17 records. Internally source-checked and read in rendered form; not independent peer review.
+Version 5.27, revised 18 November 2026, brings Section 1.1 up to date, by field and in both directions, and makes the corrections that Appendix B.17 records. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
+
+The registered test named in the abstract is Unit 83, the counted test of P21 (660 matched pairs on each of two engines). P21 is supported by the programme's own run on the access axis, family-dependent, with its mechanism axis not evaluable and a recovery rule amended mid-run (Unit 83), and was not decided by the second run, whose interval contained the registered tolerance and whose mechanism axis was unsupported (Unit 83b). Results: https://doi.org/10.17605/OSF.IO/98HKR (Unit 83) and https://doi.org/10.17605/OSF.IO/8WBQA (Unit 83b).
 
 The complete historical material and correction record remain in the lettered appendices.
 
@@ -26,4 +28,4 @@ The complete historical material and correction record remain in the lettered ap
 - [LaTeX source](Foundational-latex-source.tar.gz)
 - [OSF record](https://doi.org/10.17605/OSF.IO/Y7QGD)
 
-These are the official document exports. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.
+The PDF here is byte for byte this version's file on OSF, which OSF's server dates: compare its SHA-256 in [`docs/paper-pdf-sha256sums.txt`](../../docs/paper-pdf-sha256sums.txt) with the one OSF shows. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.

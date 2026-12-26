@@ -13,7 +13,7 @@ From the abstract (version 1.19):
 
 ## Status and changes
 
-Version 1.19 adds the misalignment magnitude weighted by capability, with how this paper’s criteria meet the two rungs of Law III, the ARC Ceiling, under each reading of its exponent; states Corollary 1 for every margin; adds the weakest-link rule for several uncoupled risks and the magnitude’s bound under level drift; writes the correction exponent 𝛽𝐶 ; and moves the text kept from earlier versions to a companion file. Internally source-checked and read in rendered form; not independent peer review.
+Version 1.19 adds the misalignment magnitude weighted by capability, with how this paper’s criteria meet the two rungs of Law III, the ARC Ceiling, under each reading of its exponent; states Corollary 1 for every margin; adds the weakest-link rule for several uncoupled risks and the magnitude’s bound under level drift; writes the correction exponent 𝛽𝐶 ; and moves the text kept from earlier versions to a companion file. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
 The correction record is in the lettered appendices, and the text kept from earlier versions is in the companion file.
 
@@ -28,7 +28,7 @@ From this folder, `python3 -m pip install -r requirements.txt`, then `make verif
 - [Text](Paper-X-Coupled-CoScaling-Correction.txt)
 - [Citation metadata](Paper-X-Coupled-CoScaling-Correction.cff)
 - [LaTeX source](Paper-X-Coupled-CoScaling-Correction-latex-source.tar.gz)
-- [Record of earlier versions](Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions.pdf)
+- [Record of earlier versions](Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions.pdf), the companion file: also as [HTML](Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions.html), [text](Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions.txt) and [LaTeX source](Paper-X-Coupled-CoScaling-Correction-record-of-earlier-versions-latex-source.tar.gz)
 - [OSF record](https://doi.org/10.17605/OSF.IO/BSE2Q)
 
-These are the official document exports. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.
+The PDF here is byte for byte this version's file on OSF, which OSF's server dates: compare its SHA-256 in [`docs/paper-pdf-sha256sums.txt`](../../docs/paper-pdf-sha256sums.txt) with the one OSF shows. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.
