@@ -66,7 +66,7 @@ Most folders hold these files:
 
 | Document | Version | First Published | What it is |
 |----------|---------|-----------------|------------|
-| [The HARI Treaty: What evidence should justify international safeguards for advanced AI?](HARI-Treaty-Paper/) | v2.6 (revised 2 Nov 2026) | 29 Sep 2026 | Draft Treaty on Hardware-Aligned Recursive Intelligence. Working draft; specialist and external review remain open (OSF DOI [10.17605/OSF.IO/WXPCE](https://doi.org/10.17605/OSF.IO/WXPCE)) |
+| [The HARI Treaty, the Draft Treaty on Hardware-Aligned Recursive Intelligence: What evidence should justify international safeguards for advanced AI?](HARI-Treaty-Paper/) | v2.7 (revised 26 Dec 2026) | 29 Sep 2026 | Draft Treaty on Hardware-Aligned Recursive Intelligence. Working draft; specialist and external review remain open (OSF DOI [10.17605/OSF.IO/WXPCE](https://doi.org/10.17605/OSF.IO/WXPCE)) |
 | [The HARI Treaty draft instruments](HARI-Treaty-Draft-Instruments/) | v2.5 (revised 2 Nov 2026) | 29 Sep 2026 | The Draft Treaty on Hardware-Aligned Recursive Intelligence. Working draft; its existing review remains open (OSF DOI [10.17605/OSF.IO/67MX8](https://doi.org/10.17605/OSF.IO/67MX8)) |
 
 ## Registration, register and working report
