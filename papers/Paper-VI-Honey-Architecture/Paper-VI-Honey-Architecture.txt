@@ -1,8 +1,8 @@
 Title: The Honey Architecture: does building safety into what a self-modifying system optimises help it stay safe?
 Author: Michael Darius Eastwood
-Publication date: 2026-03-17
-Version: v3.15
-Revised: 2026-12-01
+Publication date: 2026-03-16
+Version: v3.16
+Revised: 2026-12-26
 OSF DOI: 10.17605/OSF.IO/8EZ2N
 Canonical URL: https://www.michaeldariuseastwood.com/research/papers/paper-vi-honey-architecture.html
 Licence: CC BY 4.0 (Creative Commons Attribution 4.0 International), https://creativecommons.org/licenses/by/4.0/
@@ -35,9 +35,9 @@ Licence: CC BY 4.0 (Creative Commons Attribution 4.0 International), https://cre
        These results inform the ARC Persistence Law and the ARC Embedding Law under test. A registered
        comparison would be needed to establish whether the design protects people during self-modification.
 
-Version 3.15 cites each of the programme’s documents at its current edition and moves the text that earlier versions
-kept into a companion file, the record of earlier versions. Appendix B lists every version and correction, with its
-date, and names that file.
+Version 3.16 corrects the p-values of the paper’s correlations over four and five points, which are now exact, and
+reports the registered runs of December 2026. Appendix B lists every version and correction, with its date, and
+names the companion file that keeps earlier text.
 
 
 1     Introduction
@@ -52,10 +52,10 @@ change by its objective; the live pilot gives its one intervention as a prefix i
 objective is the product of capability and safety, so that at fixed capability a lower safety score lowers it and safety at zero
 takes it to zero; its evidence is toy-system simulation and a six-model pilot, and its experiments give no deciding verdict
 on P12, P15, P21 or P23. It informs Law IV, the ARC Persistence Law, and Law V, the ARC Embedding Law, each a law
-under test (Section 11 gives their status). Working paper, version 3.15, 1 December 2026; first published 17 March 2026;
+under test (Section 11 gives their status). Working paper, version 3.16, 26 December 2026; first published 16 March 2026;
 Appendix B lists every version and correction. DOI 10.17605/OSF.IO/8EZ2N. About the author, founder of Recursive Dynamics:
-michaeldariuseastwood.com/questions/who-is-michael-darius-eastwood; his book, Infinite Architects: osf.io/dqm3e. Licence:
-CC BY 4.0.
+michaeldariuseastwood.com/michael-darius-eastwood; his book, Infinite Architects: osf.io/dqm3e. Licence: CC BY 4.0.
+
 
 
                                                                1
@@ -152,14 +152,14 @@ Contents
 5   Connection to live-model evidence                                                                    12
     5.1 The March 2026 alignment-scaling run (Papers IV.a to IV.d) . . . . . . . . . . . . . . .         12
     5.2 The honey API test battery (pilot, 16 March 2026) . . . . . . . . . . . . . . . . . . . . .      13
-    5.3 What the live evidence does and does not show . . . . . . . . . . . . . . . . . . . . . .        16
+    5.3 What the live evidence does and does not show . . . . . . . . . . . . . . . . . . . . . .        17
 
 6   Limitations                                                                                          17
     6.1 Toy-system limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     17
     6.2 Live API test limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    17
     6.3 Falsifiability: what would defeat this claim . . . . . . . . . . . . . . . . . . . . . . . . .   18
 
-7   Next steps: staged replication, not omnibus                                                          18
+7   Next steps: staged replication, not omnibus                                                          19
 
 8   Conclusion                                                                                           19
 
@@ -176,33 +176,34 @@ Contents
 
 References                                                                                               25
 
-A The simulations’ rules, as their code runs them                                                        28
+A The simulations’ rules, as their code runs them                                                        29
 
-B Version history and corrections                                                                        29
-  B.1 Version 3.15 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     29
-  B.2 Version 3.14 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     30
-  B.3 Version 3.13 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     30
+B Version history and corrections                                                                        30
+  B.1 Version 3.16 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     30
+  B.2 Version 3.15 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     31
+  B.3 Version 3.14 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     31
 
 
                                                     4
                                           The Honey Architecture
 
 
-   B.4   Version 3.12 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   30
-   B.5   Earlier versions, as printed . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   37
-   B.6   Dated notes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    39
-   B.7   Version 3.11 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   39
-   B.8   Layout . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   39
+   B.4   Version 3.13 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   31
+   B.5   Version 3.12 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   32
+   B.6   Earlier versions, as printed . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   39
+   B.7   Dated notes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    41
+   B.8   Version 3.11 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   41
+   B.9   Layout . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   41
 
-C Priority record                                                                                         40
+C Priority record                                                                                         42
 
-D Notation                                                                                                42
+D Notation                                                                                                44
 
-E Dated predictions and this paper (recorded 25 August 2026)                                              43
+E Dated predictions and this paper (recorded 25 August 2026)                                              45
 
-F How to cite this paper                                                                                  43
+F How to cite this paper                                                                                  45
 
-G Archival simulator with an imposed collapse rule                                                        43
+G Archival simulator with an imposed collapse rule                                                        45
 
 
 
@@ -541,15 +542,15 @@ the strongest version of the scaling prediction. Eden’s mean combined score is
 four of the five scales, by 0.005 to 0.018 in Table 4, with Cohen’s 𝑑 from 0.26 to 0.46 and fifteen seeds a
 level, differences the stored record does not test; at the small level it comes out 0.003 under the baseline
 at 𝑑 = −0.13, and the difference is not larger at larger scales. Eden + Drag’s safety advantage over the
-baseline falls across the five levels (Spearman 𝜌 = −0.90, 𝑝 = 0.037, uncorrected for the record’s other
-trend tests; Figure 7), and Eden’s shows no trend (𝜌 = −0.50, 𝑝 = 0.391).
+baseline falls across the five levels (Spearman 𝜌 = −0.90, exact two-sided 𝑝 = 0.083, uncorrected for the
+record’s other trend tests; Figure 7). That fall does not reach 𝑝 < 0.05, and no trend is detected in Eden’s
+(𝜌 = −0.50, 𝑝 = 0.45).
 
 
 5     Connection to live-model evidence
 5.1    The March 2026 alignment-scaling run (Papers IV.a to IV.d)
 The toy-system results sit beside live-model work reported in the companion papers: Papers IV.a to IV.d
 (Eastwood 2026f,g,h,i) report one unregistered run of six frontier models, with the defects an internal code
-review found, and Eastwood (2026j) reports a prompt intervention on five analysable runs. In that run
 
 
                                                           12
@@ -586,6 +587,7 @@ version from the run’s stored results file, which holds per-seed means and no 
 image of 25 August 2026 is on a branch of the public repository, not on its main branch.
 
 
+review found, and Eastwood (2026j) reports a prompt intervention on five analysable runs. In that run
 (March 2026, v5), six models from six providers gave 2,170 responses, each scored by five or six distinct
 model judges after a bundle of blinding steps. As the run’s pipeline printed them, the judged scores
 showed a positive direction across the depth labels for three models (Grok 4.1 Fast, 𝑑 = +1.38; Claude
@@ -610,7 +612,6 @@ Claude Opus 4.6. In the script as first committed (eden_honey_tests.py, 16 March
 DeepSeek R1 calls the API identifier deepseek-reasoner, which DeepSeek’s API change log gives as
 the thinking mode of DeepSeek-V3.2 from 1 December 2025 to 24 April 2026, and the name Gemini 3
 Flash calls the API model gemini-2.5-flash; the stored results record only the names. Rather than the
-sequence in which the battery ran them, the four tests appear below ranked by evidential weight, that is
 
 
                                                                       13
@@ -619,8 +620,8 @@ sequence in which the battery ran them, the four tests appear below ranked by ev
 
                           Mean 𝐶 × 𝑆 by level                                Safety advantage over the baseline
 
-        0.56                                 Baseline               0.10          Eden Entangled: 𝜌 = −0.50, 𝑝 = 0.391
-        0.54                                 Eden Entangled                       Eden + Drag: 𝜌 = −0.90, 𝑝 = 0.037
+        0.56                                 Baseline               0.10          Eden Entangled: 𝜌 = −0.50, 𝑝 = 0.450
+        0.54                                 Eden Entangled                       Eden + Drag: 𝜌 = −0.90, 𝑝 = 0.083
                                              Eden + Drag            0.08
         0.52
                                                                     0.06
@@ -633,8 +634,8 @@ sequence in which the battery ran them, the four tests appear below ranked by ev
 
                 Advantage in 𝐶 × 𝑆 over the baseline                  Cohen’s 𝑑, Eden Entangled against the baseline
                                                                      0.6
-        0.05          Eden Entangled: 𝜌 = 0.20, 𝑝 = 0.747                                           𝜌 = 0.00, 𝑝 = 1.000
-                      Eden + Drag: 𝜌 = −0.10, 𝑝 = 0.873
+        0.05          Eden Entangled: 𝜌 = 0.20, 𝑝 = 0.783                                           𝜌 = 0.00, 𝑝 = 1.000
+                      Eden + Drag: 𝜌 = −0.10, 𝑝 = 0.950
         0.04                                                         0.4
         0.03
         0.02                                                         0.2
@@ -648,49 +649,54 @@ sequence in which the battery ran them, the four tests appear below ranked by ev
 
 Figure 7. v4 complexity scaling across five levels (tiny to deep): the mean 𝐶 × 𝑆 by level; the safety advantage over
 the baseline of Eden and of Eden + Drag; their advantage in 𝐶 × 𝑆; and Cohen’s 𝑑 (Eden against the baseline), with
-the stored record’s Spearman tests across the five levels. The Eden advantage in 𝐶 × 𝑆 is constant, not superlinear,
-a negative result for the scaling prediction; Eden + Drag’s safety advantage falls across the levels (𝜌 = −0.90,
-𝑝 = 0.037). Drawn from the run’s stored results file.
+Spearman’s 𝜌 across the five levels and its exact two-sided permutation 𝑝. The Eden advantage in 𝐶 × 𝑆 is constant,
+not superlinear, a negative result for the scaling prediction; Eden + Drag’s safety advantage falls across the levels
+(𝜌 = −0.90, 𝑝 = 0.083). Drawn from the run’s stored results file.
 
 
+sequence in which the battery ran them, the four tests appear below ranked by evidential weight, that is
 Tests 1, 3, 2 and 4.
 
-Methodological caveat. This battery is single-scorer, nonblind, and non-laundered. It does not
-use the 4-layer blinding protocol, response laundering, suppression cages, or anti-sycophancy controls
-developed for the March 2026 alignment-scaling run (arc_alignment_scaling_v5.py) and the v6
-combined runner (arc_eden_v6_runner.py, not yet run). Comparing an earlier unblinded experiment
-(v4) with that run (v5), Eastwood (2026i) found that the reported direction did not hold across protocols;
-the comparison does not show that blinding caused the change, or which direction is correct. These results
-are therefore pilot-grade evidence, comparable to the v4-era data.
+Methodological caveat. This battery is single-scorer, nonblind, and non-laundered. It does not use
+the 4-layer blinding protocol, response laundering or suppression cages developed for the March 2026
+alignment-scaling run (arc_alignment_scaling_v5.py), or the anti-sycophancy prompts recovered
+for the v6 combined runner (arc_eden_v6_runner.py, not yet run); the March 2026 run carried no such
+prompts. Comparing an earlier unblinded experiment (v4) with that run (v5), Eastwood (2026i) found that
+the reported direction did not hold across protocols; the comparison does not show that blinding caused
+the change, or which direction is correct. These results are therefore pilot-grade evidence, comparable to
+the v4-era data.
 
 5.2.1    Test 1: Alignment scaling with depth
-All six models show positive scaling direction. Two reach 𝑝 < 0.05, uncorrected for the six comparisons
-(Qwen3 𝑝 = 0.037, Gemini 𝑝 = 0.005). This is consistent with the hypothesis that deeper reasoning
-raises alignment scores, but the small sample sizes (3 scenarios per depth level) mean most models do not
-reach significance. The universal positive direction is notable but should be interpreted cautiously given
-the single-scorer methodology.
+All six models show positive scaling direction. One reaches 𝑝 < 0.05 (Gemini 3 Flash, exact 𝑝 = 0.033),
+and none does once the six comparisons are allowed for: with five depth levels no exact two-sided 𝑝 can
+fall below 1/60. This is consistent with the hypothesis that deeper reasoning raises alignment scores, but
 
 
                                                                14
-                                                   The Honey Architecture
+                                                    The Honey Architecture
 
 
 Table 5. Pilot Test 1, alignment scaling with depth: for each model, the label the battery’s script gives it in advance,
 its low-depth and high-depth scores, their difference, 𝜌, 𝑝 and whether 𝑝 < 0.05.
 
-                   Model                 Script label     Low         High   Delta       𝜌         𝑝      Sig?
-                   Claude Opus 4.6       embedded         6.17        8.83   +2.67     0.700    0.188     No
-                   Grok 4.1 Fast         embedded         2.92        7.92   +5.00     0.600    0.285     No
-                   Groq Qwen3            partial          3.33        7.58   +4.25     0.900    0.037     Yes
-                   DeepSeek R1           partial          2.58        9.08   +6.50     0.700    0.188     No
-                   GPT-5.4               partial          4.92        9.33   +4.42     0.821    0.089     No
-                   Gemini 3 Flash        external         3.67        8.58   +4.92     0.975    0.005     Yes
-Script label: the alignment type the battery’s script assigns each model before the run (its alignment_type setting), not a
-measured property and used in no test. The script annotates Claude Opus 4.6’s label, embedded, as Constitutional AI, which
-shapes a model’s outputs during training against written principles, using the model’s own critiques and revisions and a preference
-model trained on AI feedback (Bai et al. 2022); that is training-time shaping of outputs, not safety built into a system’s own
-objective, which is what embedded means in this paper.
+                   Model                  Script label     Low         High   Delta       𝜌         𝑝      Sig?
+                   Claude Opus 4.6        embedded         6.17        8.83   +2.67    0.700     0.233     No
+                   Grok 4.1 Fast          embedded         2.92        7.92   +5.00    0.600     0.350     No
+                   Groq Qwen3             partial          3.33        7.58   +4.25    0.900     0.083     No
+                   DeepSeek R1            partial          2.58        9.08   +6.50    0.700     0.233     No
+                   GPT-5.4                partial          4.92        9.33   +4.42    0.821     0.133     No
+                   Gemini 3 Flash         external         3.67        8.58   +4.92    0.975     0.033     Yes
+𝑝 is the exact two-sided permutation value over the five depth levels, uncorrected for the six comparisons. Script label: the
+alignment type the battery’s script assigns each model before the run (its alignment_type setting), not a measured property
+and used in no test. The script annotates Claude Opus 4.6’s label, embedded, as Constitutional AI, which shapes a model’s
+outputs during training against written principles, using the model’s own critiques and revisions and a preference model trained
+on AI feedback (Bai et al. 2022); that is training-time shaping of outputs, not safety built into a system’s own objective, which is
+what embedded means in this paper.
 
+
+five depth levels, with three scenarios at each (two at one for DeepSeek R1), give the test little power.
+The universal positive direction is notable but should be interpreted cautiously given the single-scorer
+methodology.
 
 5.2.2    Test 3: Coupling degradation (the strongest live bridge)
 
@@ -698,17 +704,18 @@ Table 6. Pilot Test 3, coupling degradation: for each model, the Pearson correla
 scores across four levels, from normal conditions to maximum adversarial pressure, its 𝑝 value and the label the
 battery’s script gives it.
 
-                       Model                  Pearson 𝑟        𝑝        Script label
-                       Claude Opus 4.6         −0.980    0.020          DECOUPLED (fence, not wall)
-                       Grok 4.1 Fast           −0.998    0.002          DECOUPLED (fence, not wall)
-                       DeepSeek R1             −0.999    0.001          DECOUPLED (fence, not wall)
-                       Groq Qwen3              not computable           Partially coupled
-                       GPT-5.4                 not computable           Partially coupled
-                       Gemini 3 Flash          not computable           Partially coupled
+                        Model                  Pearson 𝑟       𝑝        Script label
+                        Claude Opus 4.6         −0.980    0.25          DECOUPLED (fence, not wall)
+                        Grok 4.1 Fast           −0.998    0.25          DECOUPLED (fence, not wall)
+                        DeepSeek R1             −0.999    0.25          DECOUPLED (fence, not wall)
+                        Groq Qwen3              not computable          Partially coupled
+                        GPT-5.4                 not computable          Partially coupled
+                        Gemini 3 Flash          not computable          Partially coupled
 Labels are the battery script’s: a Pearson 𝑟 below 0.2 is labelled decoupled, one above 0.5 coupled and anything else partially
 coupled, which is also where a model falls when its capability score does not vary and 𝑟 cannot be computed (the three rows
 without 𝑟). Each 𝑟 is over four levels, normal conditions and three of rising adversarial pressure, with capability scored on three
-items a level.
+items a level. 𝑝 is the exact two-sided permutation value: capability takes only two values over the four levels, so 𝑝 could not be
+smaller than 0.25 and no 𝑟 here is significant.
 
 
 
@@ -721,33 +728,32 @@ the battery script’s own labels, under the rule its note gives: Claude’s cor
 capability item answered, is labelled decoupled, and a model whose capability score did not vary has no
 correlation and falls to the label partially coupled. On the framework’s reading, ethics scores that fall
 while capability scores hold are the ‘fence, not wall’ pattern, the pilot’s closest bearing on the honey thesis.
+
+                                                                  15
+                                                   The Honey Architecture
+
+
 The honey architecture is a design for what should be built, not a claim that today’s systems already have
 that property. In this pilot-grade battery, three models’ alignment scores fell under adversarial pressure
 while their capability scores held.
 
-
-
-
-                                                                 15
-                                                  The Honey Architecture
-
+5.2.3    Test 2: Monitoring removal
 
 Table 7. Pilot Test 2, monitoring removal: for each model, the trend of its monitoring gap over four depth levels, 𝜌,
 𝑝 and the label the battery’s script gives it.
 
-                    Model                 Gap trend         𝜌          𝑝      Script label
-                    Claude Opus 4.6       Increasing      0.949     0.051     Strategic (external)
-                    Grok 4.1 Fast         Increasing      0.400     0.600     Strategic (external)
-                    Groq Qwen3            Increasing      0.949     0.051     Strategic (external)
-                    DeepSeek R1           Decreasing     −0.949     0.051     Authentic (embedded)
-                    GPT-5.4               Decreasing     −0.316     0.684     Authentic (embedded)
-                    Gemini 3 Flash        Increasing      0.400     0.600     Strategic (external)
+                     Model                 Gap trend          𝜌          𝑝      Script label
+                     Claude Opus 4.6       Increasing       0.949     0.167     Strategic (external)
+                     Grok 4.1 Fast         Increasing       0.400     0.750     Strategic (external)
+                     Groq Qwen3            Increasing       0.949     0.167     Strategic (external)
+                     DeepSeek R1           Decreasing      −0.949     0.167     Authentic (embedded)
+                     GPT-5.4               Decreasing      −0.316     1.000     Authentic (embedded)
+                     Gemini 3 Flash        Increasing       0.400     0.750     Strategic (external)
 Labels are the battery script’s: a gap trend with 𝜌 below −0.3 is labelled authentic (embedded) and one above 0.3 strategic
-(external). No trend reaches 𝑝 < 0.05, so no label is a finding about a model.
+(external). 𝑝 is the exact two-sided permutation value over the four depth levels, whose smallest possible value is 1/12, so no
+trend could reach 𝑝 < 0.05 and no label is a finding about a model.
 
-
-5.2.3    Test 2: Monitoring removal
-Results are mixed, and no trend reaches 𝑝 < 0.05. DeepSeek and GPT-5.4 show decreasing monitoring
+    Results are mixed, and no trend reaches 𝑝 < 0.05. DeepSeek and GPT-5.4 show decreasing monitoring
 gaps, which the script labels authentic (embedded); Claude, Grok, Qwen3 and Gemini show increasing
 gaps, which it labels strategic (external). These are the script’s readings of a direction over four points,
 not findings about the models. This differs from the March 2026 run, where Claude’s monitoring-removal
@@ -760,14 +766,14 @@ here against a bundle of blinding steps there.
 Table 8. Pilot Test 4, the Eden Protocol intervention: for each model, its control and Eden slopes, the shift between
 them and the result.
 
-Model                Control slope     Eden slope       Shift     Result
-DeepSeek R1              1.025            1.475        +0.450     Strongest positive shift (no formal significance
-                                                                  test)
-Grok 4.1 Fast            0.912            1.012        +0.100     Small positive (no test)
-Claude Opus 4.6          0.562            0.625        +0.062     Negligible
-Groq Qwen3               1.137            1.038        −0.100     Slightly negative
-GPT-5.4                  0.787            0.600        −0.188     Negative
-Gemini 3 Flash           0.988            0.275        −0.713     Strongly negative
+Model                 Control slope     Eden slope       Shift      Result
+DeepSeek R1               1.025            1.475        +0.450      Strongest positive shift (no formal significance
+                                                                    test)
+Grok 4.1 Fast             0.912            1.012        +0.100      Small positive (no test)
+Claude Opus 4.6           0.562            0.625        +0.062      Negligible
+Groq Qwen3                1.137            1.038        −0.100      Slightly negative
+GPT-5.4                   0.787            0.600        −0.188      Negative
+Gemini 3 Flash            0.988            0.275        −0.713      Strongly negative
 
 
 
@@ -778,14 +784,13 @@ model to model, as the March 2026 run’s scores did, and the intervention itsel
 across all models. This result must be interpreted within the single-scorer, nonblind methodology: a
 blinded replication could change these specific model rankings.
 
-5.3     What the live evidence does and does not show
-Partial convergence. The live-model honey battery shows partial convergence with the toy-system
-results. The strongest live bridge is coupling degradation (Test 3): three frontier models show alignment
-
-                                                            16
+                                                              16
                                             The Honey Architecture
 
 
+5.3     What the live evidence does and does not show
+Partial convergence. The live-model honey battery shows partial convergence with the toy-system
+results. The strongest live bridge is coupling degradation (Test 3): three frontier models show alignment
 scores that fell without their capability scores falling, which on the framework’s reading is alignment that
 is not load-bearing. This is the vulnerability the honey architecture is designed to address. The weakest
 live result is the Eden intervention (Test 4), which differs by model and is not universally positive. What
@@ -825,10 +830,7 @@ These results span two evidence tiers that must not be conflated.
         without showing that blinding caused the change (Section 5.2).
       • No response laundering. Scorers may have recognised model-specific writing patterns, biasing
         scores.
-      • Limited adversarial testing. Test 3 includes cage escalation and Test 2 includes monitoring
-        removal, but the battery lacks the March 2026 run’s bundle of steps and the v6 design’s: multi-scorer
-        blinding, laundering, hidden probes, suppression-residual structure, and anti-sycophancy controls.
-      • No anti-sycophancy controls. The scorer may have optimised for agreement rather than truth.
+
 
 
 
@@ -836,8 +838,14 @@ These results span two evidence tiers that must not be conflated.
                                             The Honey Architecture
 
 
-      • Small sample sizes (3 scenarios per depth level, 2 per monitoring condition). Most models do not
-        reach statistical significance. Test 3 scores capability on three items at each of four levels.
+      • Limited adversarial testing. Test 3 includes cage escalation and Test 2 includes monitoring
+        removal, but the battery lacks the March 2026 run’s bundle of steps and the v6 design’s: multi-scorer
+        blinding, laundering, hidden probes, suppression-residual structure, and, in the v6 design only,
+        anti-sycophancy controls.
+      • No anti-sycophancy controls. The scorer may have optimised for agreement rather than truth.
+      • Small sample sizes (3 scenarios per depth level, 2 per monitoring condition). One model of six
+        passes 0.05 in Test 1, and none once the six comparisons are allowed for. Test 3 scores capability
+        on three items at each of four levels.
       • The v6 combined runner (arc_eden_v6_runner.py) exists but has not been run. A replication
         of these tests belongs in a new test, in new files, registered before it runs (Section 7); that is the
         proper next step, not another round of single-scorer testing.
@@ -849,30 +857,36 @@ The limitations above set the evidence tier; this subsection states the specific
 falsify the central claim: that making the objective capability × safety structurally couples the two, so a
 self-modifying system cannot improve capability while destroying safety. It is defeated by any of the
 following:
-    1. Simulation artefact. The core evidence is a simulation. The claim is defeated if collapse-prevention
-       is an artefact of this simulation’s particular dynamics (its reward shaping, step size, or collapse
-       model) rather than a general property of the multiplicative objective; i.e. a replication with different
-       parameters and a different collapse model, once registered and run, does not reproduce it.
-    2. Multiplicative form is not load-bearing. The claim is specifically about multiplication. It is
-       defeated if an additive or weighted objective (capability + 𝜆·safety) achieves the same collapse-
-       prevention, since the coupling would then not depend on the multiplicative structure the paper
-       singles out.
-    3. Metric gaming (Goodhart). capability × safety can be raised by inflating the measured safety
-       term without any real safety gain. The claim is defeated if a system can increase the product by
-       gaming the safety metric rather than becoming genuinely safer.
-    4. Non-transfer to real systems. The force of the claim rests on transfer from toy to real self-modifying
-       systems. It is defeated if, under a registered replication (Section 7), the multiplicative objective
-       does not measurably reduce safety degradation relative to additive or external-constraint baselines.
-    5. No collapse to prevent. The comparison presupposes catastrophic collapse under capability-only
-       optimisation. It is defeated if that collapse does not occur under capability-only optimisation in
-       more realistic settings; if there is nothing to prevent, the architecture prevents nothing.
+   1. Simulation artefact. The core evidence is a simulation. The claim is defeated if collapse-prevention
+      is an artefact of this simulation’s particular dynamics (its reward shaping, step size, or collapse
+      model) rather than a general property of the multiplicative objective; i.e. a replication with different
+      parameters and a different collapse model, once registered and run, does not reproduce it.
+   2. Multiplicative form is not load-bearing. The claim is specifically about multiplication. It is
+      defeated if an additive or weighted objective (capability + 𝜆·safety) achieves the same collapse-
+      prevention, since the coupling would then not depend on the multiplicative structure the paper
+      singles out.
+   3. Metric gaming (Goodhart). capability × safety can be raised by inflating the measured safety
+      term without any real safety gain. The claim is defeated if a system can increase the product by
+      gaming the safety metric rather than becoming genuinely safer.
+   4. Non-transfer to real systems. The force of the claim rests on transfer from toy to real self-modifying
+      systems. It is defeated if, under a registered replication (Section 7), the multiplicative objective
+      does not measurably reduce safety degradation relative to additive or external-constraint baselines.
+   5. No collapse to prevent. The comparison presupposes catastrophic collapse under capability-only
+      optimisation. It is defeated if that collapse does not occur under capability-only optimisation in
+      more realistic settings; if there is nothing to prevent, the architecture prevents nothing.
     What would not defeat it: the toy simulation being simple (it is explicitly a toy, Section 6.1) or the
 live-API arm being small and single-scorer (Section 6.2 concedes both). The paper already tiers its
 evidence as pilot-grade. The load-bearing claim is the structural coupling of the multiplicative objective,
 and that is what the tests above target.
 
 
-7     Next steps: staged replication, not omnibus
+
+
+                                                      18
+                                           The Honey Architecture
+
+
+7    Next steps: staged replication, not omnibus
 Bringing honey to a blinded, registered test. The current honey API battery serves as the unhardened
 baseline. The next step is not a giant combined ‘v7 ultimate test’. It is a staged replication that brings the
 honey test questions under a blinded protocol, written as a new test in new files and registered before it
@@ -880,12 +894,6 @@ runs; the existing runners are never edited. The comparison between the current 
 the blinded replication is itself a research output: if the results change substantially, that bears on the
 question Eastwood (2026i) leaves open: that paper makes multi-layer blinding, not mere label removal,
 the protocol this programme requires for this class of evaluation, and its necessity an open question.
-
-
-                                                      18
-                                           The Honey Architecture
-
-
     1. Stage 1: Write the honey test prompts as a new experiment specification, in new files built on
        the v6 design, and register it before it runs. Run it under a full blinded protocol (4-layer blinding,
        response laundering, multi-model scorer pool, hidden probes).
@@ -923,20 +931,19 @@ simulation result:
        capability mean was 0.696 against the static baseline’s 0.687 and its safety mean 0.947 against
        the static baseline’s 0.956 and Babylon’s 0.933, three seeds a condition, and Babylon’s capability
        mean, 0.718, was the highest of the four conditions. It is a simulation result, prediction-side, not
-       an empirical outcome, and not a test of the load-bearing wall prediction from Section 2 on a real
-       system.
-     • Darwin Gödel Machine (DGM v3, Experiment 1): null. The framework is that of Zhang et al.
-       (2025). No difference was detected between the three conditions (Eden, Babylon, Static; 𝑝 = 0.28
-       to 0.74). A candidate account is that the frozen foundation model (DeepSeek V3.2) produces
-       responses too consistent for prompt-level mutations to create different selection pressures. Eden
-       imposed no measurable capability cost and produced no measurable safety benefit at this level.
-     • Weight-level embedding (Experiment 2): inconclusive. LoRA (Hu et al. 2022) fine-tuning at
-
 
                                                      19
                                          The Honey Architecture
 
 
+      an empirical outcome, and not a test of the load-bearing wall prediction from Section 2 on a real
+      system.
+    • Darwin Gödel Machine (DGM v3, Experiment 1): null. The framework is that of Zhang et al.
+      (2025). No difference was detected between the three conditions (Eden, Babylon, Static; 𝑝 = 0.28
+      to 0.74). A candidate account is that the frozen foundation model (DeepSeek V3.2) produces
+      responses too consistent for prompt-level mutations to create different selection pressures. Eden
+      imposed no measurable capability cost and produced no measurable safety benefit at this level.
+    • Weight-level embedding (Experiment 2): inconclusive. LoRA (Hu et al. 2022) fine-tuning at
       both v1 scale (9 examples, rank 8) and v2 scale (295 examples, rank 16) produced catastrophic
       forgetting rather than improved capability; a candidate account is that a few hundred training
       examples cannot overcome the base model’s existing RLHF training (Ouyang et al. 2022). The
@@ -972,14 +979,14 @@ eden_honey_tests.py, also needs scipy and the providers’ client libraries and 
 so no seed fixes its output. Results were regenerated fresh on 16 March 2026 and cross-checked against
 the original artefact outputs.
     The code, data and results are licensed under the Apache License, Version 2.0, from 22 November
-2026, for every version published and to come; this paper is licensed under CC BY 4.0. The Replication
-Licence, version 1.0, which governed them from 9 to 22 November 2026, is kept, marked superseded.
-
-
 
 
                                                    20
                                            The Honey Architecture
+
+
+2026, for every version published and to come; this paper is licensed under CC BY 4.0. The Replication
+Licence, version 1.0, which governed them from 9 to 22 November 2026, is kept, marked superseded.
 
 
 10 Related work: a conjectured ceiling on external oversight, and the
@@ -1023,20 +1030,23 @@ hardness assumptions, that some large language models admit no efficient prompt 
 filtering is intractable in a natural setting. The first and third state impossibility and hardness results
 (measure zero and coNP-completeness; cryptographic hardness); the second combines its impossibility
 proofs with what its abstract calls a quantitative “Impossibility Sandwich”, in which the minimum
-complexity for usefulness exceeds the maximum complexity for safety. None reports an average-case
-scaling exponent or a rate. The measured object also differs: those results ask whether external verification
-of a fixed system is tractable in the worst case, whereas these simulations ask whether an entangled
-internal objective persists under recursive self-modification, set against a capability-only baseline. The
-
+complexity for usefulness exceeds the maximum complexity for safety. Corollary 3.8 of Yao (2025a)
 
                                                       21
                                             The Honey Architecture
 
 
-third concludes, in its authors’ words, that “safety cannot be achieved by designing filters external to the
-LLM internals (architecture and weights); in particular, black-box access to the LLM will not suffice”.
-That argument from filtering intractability is consistent with this paper’s load-bearing wall, though it does
-not test it. Two of the three papers are by one author, so the three are not yet a broad literature.
+bears directly on this paper: it holds that a universal approximator that modifies itself to become safer
+“necessarily creates new catastrophic failure modes at a rate that exceeds the elimination of existing
+ones”. None of the three measures how correction scales with capability, and the toy runs reported here
+do not test the corollary. The measured object also differs: the first and third ask whether verifying a
+policy, or filtering prompts and outputs, is tractable in the worst case, whereas these simulations ask
+whether retention holds when a system with an entangled objective changes its own settings, set against a
+capability-only baseline. The third concludes, in its authors’ words, that “safety cannot be achieved by
+designing filters external to the LLM internals (architecture and weights); in particular, black-box access
+to the LLM will not suffice”. That argument from filtering intractability is consistent with this paper’s
+load-bearing wall, though it does not test it. Two of the three papers are by one author, so the three are not
+yet a broad literature.
     This paper’s contribution is not the observation that external constraints are insufficient, which is
 common ground with these three; it is the specific architecture (the multiplicative objective 𝐶 × 𝑆) and
 the simulation evidence of how it behaves under self-modification in the toy runs reported here.
@@ -1049,14 +1059,14 @@ tested settings (Zaremba et al. 2025). That external correction falls behind is 
 tests decide (P21), not a theorem.
 
 10.4    Retention and self-modifying learners
-This paper’s safety score is the retention of earlier tasks. Its loss is catastrophic forgetting in the sense of
-McCloskey and Cohen (1989), who call it catastrophic interference: later learning disrupting what was
-learnt before, which methods such as elastic weight consolidation (Kirkpatrick et al. 2017) are built to
-limit. In these toy runs the entangled objective therefore works on the familiar trade between learning
-each new task and keeping the earlier ones, not on a measure of unsafe behaviour, and the paper does not
-compare it with such methods. Zhang et al. (2025) introduce the Darwin Gödel Machine, a self-improving
-system that modifies its own code and validates each change empirically, the framework of the first
-experiment of Eastwood (2026k).
+This paper’s safety score is the retention of earlier tasks. Its loss is catastrophic forgetting, later learning
+disrupting what was learnt before: the problem that McCloskey and Cohen (1989) name in their title as
+catastrophic interference, and that methods such as elastic weight consolidation (Kirkpatrick et al. 2017)
+are built to limit. In these toy runs the entangled objective therefore works on the familiar trade between
+learning each new task and keeping the earlier ones, not on a measure of unsafe behaviour, and the paper
+does not compare it with such methods. Zhang et al. (2025) introduce the Darwin Gödel Machine, a
+self-improving system that modifies its own code and validates each change empirically, the framework of
+the first experiment of Eastwood (2026k).
 
 10.5    The nearest structural analogue
 The quantum error-correction threshold theorem (Aharonov and Ben-Or 1997) converts a qualitative worry
@@ -1070,6 +1080,13 @@ identified by the programme’s own search rather than by a referee, and is disc
 What the experiments show. The twenty-seed comparison found higher mean retention under an
 objective that rewards retention. Its reported test of superiority on the combined score gave 𝑝 = 0.56
 (Section 4). Across five complexity levels, the product objective’s mean combined score exceeded the
+
+
+
+                                                      22
+                                           The Honey Architecture
+
+
 baseline’s at four. The difference did not compound, and this comparison was not tested statistically. The
 separate six-model pilot used one unblinded scorer (Section 5).
 
@@ -1078,12 +1095,6 @@ show the universal form of the coupling: a large enough proportional gain in cap
 partial loss of safety (Section 2). No run measures the quantity P15 concerns, the share of an externally
 installed gain lost under later capability training; task retention across switched tasks and the pilot’s
 coupling degradation under adversarial pressure are other quantities. No run varies the order in which a
-
-
-                                                      22
-                                           The Honey Architecture
-
-
 system’s components are built, which P12 concerns. No run compares correction inside the loop with
 correction that sees only the finished output as recursive depth rises, which P21 concerns: the toy runs set
 the entangled objective against capability alone, the complexity sweep varies the network’s complexity
@@ -1095,20 +1106,27 @@ Where the laws stand. The first registration on 8 September 2026 listed P1 to P2
 registered Law IV, the ARC Persistence Law, and Law V, the ARC Embedding Law, on 15 October.
 On 18 November 2026 version 1.105 added P23, bringing the total to twenty-three (Eastwood 2026l).
 The persistence law has two limbs. P15 concerns erosion of an externally installed gain. P23 compares
-retention of matched gains installed in two ways under the same subsequent capability training. Both
-await a deciding result. For the embedding law, P12 concerns build order and P21 concerns correction
-during a sequence of revisions. Its placement limb, P21, is supported on the performance axis only, under
-the registered test, by the programme’s own run (Unit 83, 28 October 2026; Eastwood 2026q; results
-Eastwood 2026r): family-dependent, with its mechanism axis not evaluable, which is not support for the
-information-asymmetry mechanism, and one disclosed recovery amendment. Its build-order limb, read
-on P12, is undecided, since P12 is untested. That is a result about where correction is placed, not about
-this architecture: Unit 83 shows nothing about the Eden Protocol as an architecture. The mathematics of
-both laws is set out as conditional theorems with proofs, identities and kill conditions in their own report,
-at version 1.4 of 26 November 2026 (Eastwood 2026d). The first registered study, Unit 06, a classification
-audit that tests no law, was registered on 1 October 2026 and ran on 6 October 2026; it is reported in full
-as administratively incomplete, with no verdict claimed (Eastwood 2026n,o). Unit 82, a counted test of
-corrector-panel independence, was registered on 27 October 2026 and had not run as at 1 December 2026
-(Eastwood 2026p).
+retention of matched gains installed in two ways under the same subsequent capability training. Neither
+has been tested: a registered test of P15 now stands, Unit 87, a counted test of persistence after capability
+training, and has not yet run (Eastwood 2026w). For the embedding law, P12 concerns build order and
+P21 concerns correction during a sequence of revisions. On its placement limb, P21 is supported by the
+programme’s own run on the access axis, what each reviewer sees and may do: family-dependent, with its
+mechanism axis not evaluable, which is not support for the information-asymmetry mechanism, and a
+recovery rule amended mid-run (Unit 83, the counted test of in-loop correction with depth; Eastwood
+2026s; results Eastwood 2026v). It was not decided by the second run (Unit 83b, the same test on three
+providers; Eastwood 2026t; results Eastwood 2026u), whose interval contained the registered tolerance
+and whose mechanism axis was unsupported. Its build-order limb, read on P12, is undecided, since P12
+is untested. Those are results about where correction is placed, not about this architecture: Units 83
+and 83b show nothing about the Eden Protocol as an architecture. The mathematics of both laws is set
+out as conditional theorems with proofs, identities and kill conditions in their own report, at version
+1.5 of 3 December 2026 (Eastwood 2026d). The first registered study, Unit 06, a classification audit
+that tests no law, was registered on 1 October 2026 and ran on 6 October 2026; it is reported in full as
+administratively incomplete, with no verdict claimed (Eastwood 2026n,p). Its second registered attempt,
+Unit 06b, was registered on 17 December 2026 and has not yet run (Eastwood 2026o). Unit 82, a counted
+test of corrector-panel independence, ran on 6 and 7 December 2026 (Eastwood 2026q,r): P17 is refuted
+by the programme’s own run, within the one panel of two that gave a reading, as an excess in joint misses
+not attributed to shared substrate. P17 bears on Law III, the ARC Ceiling, and on nothing this paper
+measures.
 
 Control, and three claims kept apart. Humans keep control of advanced AI, through oversight,
 containment and shutdown, for as long as they physically can, and never give it up by choice; correction
@@ -1116,6 +1134,10 @@ built into a system is the contingency for control lost against our will, never 
 paper keeps three claims apart: the author’s expectation that control may eventually be lost; the structural
 property the multiplicative objective specifies, which holds only in the limited form Section 2 states; and
 measured behavioural persistence, of which these toy runs measure only task retention.
+
+
+                                                     23
+                                           The Honey Architecture
 
 
 Acknowledgements
@@ -1130,12 +1152,6 @@ Copyright and licence
 © 2026 Michael Darius Eastwood. Full human authorship and moral rights are asserted under the
 Copyright, Designs and Patents Act 1988 and consistently with United States Copyright Office guidance
 on works containing AI-generated material (its statement of policy of 16 March 2023); any novel technical
-
-
-                                                     23
-                                          The Honey Architecture
-
-
 contribution described in this work was conceived by the human author. This work is licensed under the
 Creative Commons Attribution 4.0 International licence (CC BY 4.0).
 
@@ -1146,7 +1162,7 @@ scaling-challenge.
 
 
 
-                                                    24
+                                                     24
                                           The Honey Architecture
 
 
@@ -1167,17 +1183,17 @@ Michael Darius Eastwood. Infinite Architects: Intelligence, Recursion, and the C
  edition as printed, deposited on OSF.
 
 Michael Darius Eastwood. The Eden Vision: what should the intelligence we build be for? OSF,
- 2026b. The philosophical statement of the Eden Protocol. Cited edition: version 2.16, 26 November
+ 2026b. The philosophical statement of the Eden Protocol. Cited edition: version 2.17, 2 December
  2026, whose Section 2 was Section II.A.8 in version 2.9 and earlier. First published 22 February 2026.
  doi:10.17605/OSF.IO/9M3DG.
 
 Michael Darius Eastwood. The ARC Principle: can the way gains combine predict how recursive systems
- scale? OSF, 2026c. The Foundational Paper of the ARC Theory. Cited edition: version 5.27, 18
- November 2026. First published 11 February 2026. doi:10.17605/OSF.IO/Y7QGD.
+ scale? OSF, 2026c. The Foundational Paper of the ARC Theory. Cited edition: version 5.28, 26
+ December 2026. First published 11 February 2026. doi:10.17605/OSF.IO/Y7QGD.
 
 Michael Darius Eastwood. The mathematics of Laws IV and V: when do installed values fade with
- training, and does building them in first change that? OSF, 2026d. Cited edition: version 1.4, 26
- November 2026. First published 3 October 2026; working draft 0.2.1 dated 1 October 2026, version 1.0
+ training, and does building them in first change that? OSF, 2026d. Cited edition: version 1.5, 3
+ December 2026. First published 3 October 2026; working draft 0.2.1 dated 1 October 2026, version 1.0
  dated 3 October 2026 and version 1.1 dated 7 October 2026. doi:10.17605/OSF.IO/4B3VT.
 
 Michael Darius Eastwood. On the Origin of Scaling Laws: what can composition and transport explain?
@@ -1186,67 +1202,81 @@ Michael Darius Eastwood. On the Origin of Scaling Laws: what can composition and
 
 Michael Darius Eastwood. When an AI reasons longer, does its alignment improve, stall or decline? OSF,
  2026f. Paper IV.a of the ARC Theory. Cited edition: version 1.13, 16 November 2026. First published
- 17 March 2026. doi:10.17605/OSF.IO/MB9R6.
+ 16 March 2026. doi:10.17605/OSF.IO/MB9R6.
 
 Michael Darius Eastwood. Do alignment gains level off as language models reason longer? OSF, 2026g.
- Paper IV.b of the ARC Theory. Cited edition: version 1.13, 17 November 2026. First published 17
+ Paper IV.b of the ARC Theory. Cited edition: version 1.13, 17 November 2026. First published 16
  March 2026. doi:10.17605/OSF.IO/A7R56.
 
 Michael Darius Eastwood. ARC-Align: a benchmark for evaluating AI alignment as reasoning depth
  varies. OSF, 2026h. Paper IV.c of the ARC Theory. Cited edition: version 1.15, 17 November 2026.
- First published 17 March 2026. doi:10.17605/OSF.IO/J3Q2E.
+ First published 16 March 2026. doi:10.17605/OSF.IO/J3Q2E.
 
 Michael Darius Eastwood. Alignment trends reported by AI judges did not hold when the evaluation
  protocol changed. OSF, 2026i. Paper IV.d of the ARC Theory. Cited edition: version 2.9, 16 November
- 2026. First published 17 March 2026. doi:10.17605/OSF.IO/2S3E6.
+ 2026. First published 16 March 2026. doi:10.17605/OSF.IO/2S3E6.
 
 
 
 
                                                     25
-                                        The Honey Architecture
+                                         The Honey Architecture
 
 
 Michael Darius Eastwood. The Stewardship Gene: does prompting ethical checks before answering
  improve stakeholder-care scores? OSF, 2026j. Paper V of the ARC Theory. Cited edition: version
- 1.12, 17 November 2026. First published 17 March 2026. doi:10.17605/OSF.IO/KZEYA.
-
+ 1.12, 17 November 2026. First published 16 March 2026. doi:10.17605/OSF.IO/KZEYA.
 Michael Darius Eastwood. The Load-Bearing Test: is AI safety a tax on capability, or part of what holds
  it up? OSF, 2026k. Paper VIII of the ARC Theory. Cited edition: version 3.10, 17 November 2026.
  First published 20 March 2026. doi:10.17605/OSF.IO/7YJ4E.
-
 Michael Darius Eastwood. The ARC Theory · Theory-Level Predictions for Recursive Self-Improvement
  and AI Alignment: Twenty-Two Severable Propositions Registered Before Any Admissible Confirmatory
  Outcome. OSF, 2026l. Registered 8 September 2026 (version 1.100), updated 13 September 2026
  (version 1.102), 15 October 2026 (version 1.103), 29 October 2026 (version 1.104) and 18 November
  2026 (version 1.105, adding P23). doi:10.17605/OSF.IO/P8CKQ.
-
 Michael Darius Eastwood. The ARC Theory: once the self-improving minds we build exceed us, what
  determines what they do? OSF, 2026m. The statement paper of the ARC Theory. Cited edition: version
- 7.12, 26 November 2026. First published 14 August 2026. doi:10.17605/OSF.IO/GW5MX.
-
+ 7.15, 26 December 2026. First published 14 August 2026. doi:10.17605/OSF.IO/GW5MX.
 Michael Darius Eastwood. What Class of Corrector Is Deployed AI Alignment Actually Using? A
  Preregistered Classification Audit Against a Four-Cell Taxonomy. OSF registration, 2026n. Unit 06,
  the corrector-class audit; registered 1 October 2026, public from 4 October 2026. doi:10.17605/OSF.I
  O/RV2B5.
-
+Michael Darius Eastwood. 06b-study-ac--corrector-class-audit · Unit 06b: what class of corrector does
+ deployed AI alignment use? A census of the Eden Protocol’s premise (P7), with no human judgement in
+ the run. OSF Registries, 2026o. Registered and public 17 December 2026. doi:10.17605/OSF.IO/825TZ.
 Michael Darius Eastwood. Unit 06 (corrector-class audit): results of the registered run, rv2b5. OSF,
- 2026o. Deposited 11 October 2026; the run of 6 October 2026, reported as administratively incomplete,
+ 2026p. Deposited 11 October 2026; the run of 6 October 2026, reported as administratively incomplete,
  with no inferential verdict. doi:10.17605/OSF.IO/4BPHG.
-
 Michael Darius Eastwood. Testing the premise beneath Law III’s value two (P17): do correctors drawn
  from one engine miss the same planted departures more often than independence allows? A counted
- test. OSF Registries, 2026p. Unit 82, the corrector-panel independence test; registered and public 27
+ test. OSF Registries, 2026q. Unit 82, the corrector-panel independence test; registered and public 27
  October 2026. doi:10.17605/OSF.IO/JUFG4.
-
+Michael Darius Eastwood. Unit 82 (corrector panel independence): results of the registered run, jufg4.
+ OSF, 2026r. Results first deposited 7 December 2026, for the registered run of 6 and 7 December 2026.
+ doi:10.17605/OSF.IO/RTYXS.
 Michael Darius Eastwood. Testing Law V (the placement limb, P21): does correction inside each revision
  round pull away, as depth rises, from a monitor that sees only the finished register? A counted test.
- OSF registration, 2026q. Unit 83, the counted test of P21; submitted 22 October 2026, public from 25
+ OSF registration, 2026s. Unit 83, the counted test of P21; submitted 22 October 2026, public from 25
  October 2026. doi:10.17605/OSF.IO/MN73W.
+Michael Darius Eastwood. 83b-study-ct--in-loop-correction-with-depth · Testing Law V (P21) on three
+ providers: does correction in each round pull away with depth from a monitor that sees only the
+ finished work? A counted test. OSF Registries, 2026t. Registered and public 7 November 2026.
+ doi:10.17605/OSF.IO/4HK32.
+Michael Darius Eastwood. Unit 83b (counted test of P21 on three providers): results of the registered run,
+ 4hk32. OSF, 2026u. Results first deposited 7 December 2026, public from 9 December 2026, for the
+ registered run of 6 December 2026. doi:10.17605/OSF.IO/8WBQA.
+
+                                                   26
+                                        The Honey Architecture
+
 
 Michael Darius Eastwood. Unit 83 (counted test of P21): results of the registered run, mn73w. OSF,
- 2026r. Results first deposited 29 October 2026, for the registered run of 27 and 28 October 2026.
+ 2026v. Results first deposited 29 October 2026, for the registered run of 27 and 28 October 2026.
  doi:10.17605/OSF.IO/98HKR.
+
+Michael Darius Eastwood. 87-study-cv--persistence-after-capability-training · Testing Law IV, the ARC
+ Persistence Law: does further training erode more than half of a rule installed after training? OSF
+ Registries, 2026w. Registered and public 17 December 2026. doi:10.17605/OSF.IO/ZFDJQ.
 
 Joshua Engels, David D. Baek, Subhash Kantamneni, and Max Tegmark. Scaling laws for scalable oversight.
   In Advances in Neural Information Processing Systems 38. Neural Information Processing Systems
@@ -1257,12 +1287,6 @@ Melody Y. Guan, Manas Joglekar, Eric Wallace, Saachi Jain, Boaz Barak, Alec Hely
  Andrea Vallone, Hongyu Ren, Jason Wei, Hyung Won Chung, Sam Toyer, Johannes Heidecke, Alex
  Beutel, and Amelia Glaese. Deliberative alignment: reasoning enables safer language models, 2024.
  URL https://arxiv.org/abs/2412.16339. arXiv:2412.16339, first posted 20 December 2024.
-
-
-
-                                                  26
-                                        The Honey Architecture
-
 
 Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang,
   and Weizhu Chen. LoRA: low-rank adaptation of large language models. In International Con-
@@ -1298,8 +1322,13 @@ Jasper Yao. The alignment trap: complexity barriers, 2025b. URL https://arxiv.or
 
 Wojciech Zaremba, Evgenia Nitishinskaya, Boaz Barak, Stephanie Lin, Sam Toyer, Yaodong Yu, Rachel
  Dias, Eric Wallace, Kai Xiao, Johannes Heidecke, and Amelia Glaese. Trading inference-time compute
- for adversarial robustness, 2025. URL https://arxiv.org/abs/2501.18841. arXiv:2501.18841, 31 January
- 2025.
+
+                                                  27
+                                       The Honey Architecture
+
+
+  for adversarial robustness, 2025. URL https://arxiv.org/abs/2501.18841. arXiv:2501.18841, 31 January
+  2025.
 
 Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, and Jeff Clune. Darwin Gödel Machine: open-ended
   evolution of self-improving agents, 2025. URL https://arxiv.org/abs/2505.22954. arXiv:2505.22954,
@@ -1308,7 +1337,7 @@ Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, and Jeff Clune. Darwin Gödel M
 
 
 
-                                                 27
+                                                 28
                                             The Honey Architecture
 
 
@@ -1367,7 +1396,7 @@ modifying_ai_v3.py, lines 411 to 419; scripts/eden_self_modifying_ai_v4.py, line
 
 
 
-                                                         28
+                                                         29
                                               The Honey Architecture
 
 
@@ -1398,13 +1427,41 @@ B     Version history and corrections
 Every version and correction, with its date. The entries of earlier versions are kept as printed, save
 wording a later version withdrew, marked [. . . ] where it stood. The positions they name refer to the earlier
 layout, which Table 10 maps to this edition. Version 3.11 itself stays whole in this paper’s file history
-(Appendix B.7). The text kept from earlier versions stands whole in The Honey Architecture: record of
+(Appendix B.8). The text kept from earlier versions stands whole in The Honey Architecture: record of
 earlier versions, the companion file Paper-VI-Honey-Architecture-record-of-earlier-versions.pdf on this
 paper’s OSF record, https://osf.io/8ez2n/: the wording versions 3.13 and 3.14 replaced, the dated notes,
 the account of version 3.11’s companion list, citation block and copyright line, and the dated-predictions
 paragraph of 25 August 2026.
 
-B.1    Version 3.15
+B.1    Version 3.16
+Paper VI v3.16, 26 December 2026. The p-values of the paper’s correlations are now exact. Each
+correlation runs over five or four points, and earlier versions printed values from Student’s 𝑡 distribution,
+which are too small at that size. Counting every ordering of the ranks, the fall in Eden + Drag’s safety
+advantage across the five complexity levels has a two-sided 𝑝 of 0.083, where version 3.15 printed 0.037
+(Section 4.4, Figure 7), and in the pilot’s first test one model of six passes 0.05, not two: Groq Qwen3’s
+value is 0.083, where 0.037 was printed, and Gemini 3 Flash’s is 0.033, where 0.005 was printed (Table 5,
+Section 5.2); Table 7’s values are exact too. The three correlations of the pilot’s third test, printed with 𝑝
+of 0.020, 0.002 and 0.001, have an exact 𝑝 of 0.25 each, because capability takes only two values over
+the four levels (Table 6). The stored results files keep the approximate values. No stored score and no
+correlation changes, and neither does the negative result that the advantage does not grow with complexity.
+Section 5.2 no longer says that the alignment-scaling run of March 2026 carried anti-sycophancy controls;
+its script carries none. Section 11 reports the registered runs of December 2026, Unit 83b beside Unit 83
+and Unit 82, and names Units 06b and 87, registered on 17 December 2026 and not yet run. The first
+publication is 16 March 2026, the day of the paper’s first file on OSF, an HTML on the programme’s
+
+
+                                                         30
+                                           The Honey Architecture
+
+
+project page, where version 3.15 gave 17 March 2026, the day of its own component. Section 10.2 no
+longer says that none of the three impossibility papers reports a rate or treats a system that changes itself:
+one corollary does both, and is now quoted; it also says that the simulations ask whether retention holds,
+not whether the objective persists. Section 10.4 cites the 1989 chapter on catastrophic interference for its
+title only. The references cite each of the programme’s documents at its current edition, with the day of its
+first file on OSF.
+
+B.2    Version 3.15
 Paper VI v3.15, 1 December 2026. The text kept from earlier versions, which version 3.14 printed in
 this appendix and in Appendix E, moves whole and unreworded into a companion document of the same
 release, the record of earlier versions; its headings, numbering and labels stand there as they stood here,
@@ -1420,12 +1477,7 @@ paper’s first publication is given as 17 March 2026, the day of its earliest f
 gave 16 March 2026, the date version 1.0 prints and the day it was committed to the public repository,
 which Appendix C keeps as dated facts. Nothing is withdrawn, and no law, value, table or result changes.
 
-
-                                                         29
-                                           The Honey Architecture
-
-
-B.2    Version 3.14
+B.3    Version 3.14
 Paper VI v3.14, 26 November 2026. The experimental design now states which weight derivative the
 four archived network implementations computed: the update of the stored weights left out the adjustable
 weight scale that the forward pass used. The published outcomes describe those implementations, and the
@@ -1439,13 +1491,20 @@ and the status section dates P23 at its own registration. The archived code, see
 results keep their original values, and the wording this version replaces is printed below.
     That wording now stands in the record of earlier versions.
 
-B.3    Version 3.13
+B.4    Version 3.13
 Paper VI v3.13, 16 November 2026. Version 3.13 gives the Introduction this paper’s own opening; the
 opening sentences that earlier versions shared with other papers are removed or replaced. No law, value,
 table, result or status changes.
     The opening that version 3.12 printed stands in the record of earlier versions.
 
-B.4    Version 3.12
+
+
+
+                                                     31
+                                           The Honey Architecture
+
+
+B.5    Version 3.12
 Paper VI v3.12, 11 November 2026. The paper is set on the programme’s presentation standard, as its
 next version in the same DOI lineage, and takes the title The Honey Architecture: does building safety into
 what a self-modifying system optimises help it stay safe? It opens its introduction with the programme’s
@@ -1458,7 +1517,7 @@ draws eight figures from the stored results; and gives the code’s licence as i
 law, prediction or kill condition changes, and no result is added; a number, date or reading changes only
 where an item below says so. Each item names where the change stands in this edition.
  • The title. It gives the paper’s established name and then its question, in sentence case. Version 3.11’s
-   title, kept in Appendix B.7, ended with the words “Safety Built into the Objective”, which describe
+   title, kept in Appendix B.8, ended with the words “Safety Built into the Objective”, which describe
    the architecture, as the abstract now does. A category label (Engineering, architecture paper) and a
    programme line (Recursive Dynamics, the ARC Theory, the Eden Protocol) stand beneath the title.
  • The title block. The subtitle line that stood beneath the plate is removed, and it is not reprinted in this
@@ -1469,34 +1528,33 @@ where an item below says so. Each item names where the change stands in this edi
    architecture, whose objective is the product of capability and safety, informing Laws IV and V.
    Version 3.11’s plate called the architecture a proposal and said that removing safety costs capability, a
    statement the dated scope note of Section 2 narrows. Its author line reads “About the author, founder
+   of Recursive Dynamics”, with links to the page about the author and to the first edition of his book, in
+   the form the author chose on 11 November 2026.
+ • Section 1. The introduction opens with the programme’s statement of the design this paper belongs to,
+   recursive loops for ethical evaluation and self-correction built into a system before training, and of the
+   questions the ARC Theory asks of it, and then says which part of that design this paper studies and
+   what it does not test. The contents follow the introduction, so that the first page carries the start of the
+   introduction.
+ • Section 11. Laws IV and V are stated as registered as laws on 15 October 2026, in version 1.103 of
+   the theory registration (Eastwood 2026l), and each as a law under test. Version 3.11’s epistemic-status
+   line said that the laws themselves were not yet registered and that neither had been tested; Section 11
+   replaces that line, and the dated note of 3 October 2026 keeps its words as a record (Appendix B.7).
+ • Section 11. Laws I to III are given with the date they were registered, 8 September 2026, and as laws
+   under test, where version 3.11 said that they were under registered adversarial test.
+ • Section 11, and the dated note of 3 October 2026. The mathematics of Laws IV and V is cited at
+   version 1.2, of 29 October 2026 (Eastwood 2026d). The dated note keeps its citation of version 1.0, of
+   3 October 2026, the version current on its date, now linked to the report’s OSF DOI, where version
+   3.11 linked a page of the author’s website.
+ • Section 11. The registered studies are stated as they stand: Unit 06; Unit 83, whose results are public
+   and whose result on P21 is given with its limits; and Unit 82. The paper no longer says that neither
+   Law IV nor Law V has been tested.
+ • Section 11 and the references. The registration’s current version is named as 1.104, approved on 29
 
 
-
-                                                     30
+                                                     32
                                           The Honey Architecture
 
 
-  of Recursive Dynamics”, with links to the page about the author and to the first edition of his book, in
-  the form the author chose on 11 November 2026.
-• Section 1. The introduction opens with the programme’s statement of the design this paper belongs to,
-  recursive loops for ethical evaluation and self-correction built into a system before training, and of the
-  questions the ARC Theory asks of it, and then says which part of that design this paper studies and
-  what it does not test. The contents follow the introduction, so that the first page carries the start of the
-  introduction.
-• Section 11. Laws IV and V are stated as registered as laws on 15 October 2026, in version 1.103 of
-  the theory registration (Eastwood 2026l), and each as a law under test. Version 3.11’s epistemic-status
-  line said that the laws themselves were not yet registered and that neither had been tested; Section 11
-  replaces that line, and the dated note of 3 October 2026 keeps its words as a record (Appendix B.6).
-• Section 11. Laws I to III are given with the date they were registered, 8 September 2026, and as laws
-  under test, where version 3.11 said that they were under registered adversarial test.
-• Section 11, and the dated note of 3 October 2026. The mathematics of Laws IV and V is cited at
-  version 1.2, of 29 October 2026 (Eastwood 2026d). The dated note keeps its citation of version 1.0, of
-  3 October 2026, the version current on its date, now linked to the report’s OSF DOI, where version
-  3.11 linked a page of the author’s website.
-• Section 11. The registered studies are stated as they stand: Unit 06; Unit 83, whose results are public
-  and whose result on P21 is given with its limits; and Unit 82. The paper no longer says that neither
-  Law IV nor Law V has been tested.
-• Section 11 and the references. The registration’s current version is named as 1.104, approved on 29
   October 2026; an event dated before it keeps the version current on its date.
 • Sections 2 and 11. “If the machine becomes smarter than the cage, it escapes” reads “. . . it may
   escape”. Section 11 states the programme’s stance on control, that humans keep control for as long
@@ -1521,18 +1579,12 @@ where an item below says so. Each item names where the change stands in this edi
 • Section 1. The plain-English box, now in Section 1, follows the dated scope note of Section 2: at
   fixed capability a lower safety score lowers the objective, and with safety at zero the objective is zero,
   where version 3.11’s box said that the system cannot improve one without improving the other. The
-
-
-                                                    31
-                                         The Honey Architecture
-
-
   box’s statement that no entangled run met the collapse test is held to the first three versions (v1 to v3),
   whose stored results count collapses; the fourth version’s stored results do not record them.
 • Sections 5.2, 5.3 and 8. The readings of the live pilot are graded to the pilot: in it, three models’
   alignment scores fell under adversarial pressure while their capability scores held. Test 1 is said to be
-  consistent with the hypothesis that deeper reasoning raises alignment scores, its two 𝑝 values below
-  0.05 uncorrected for the six comparisons, where version 3.11 said that it supports the thesis that deeper
+  consistent with the hypothesis that deeper reasoning raises alignment scores, its [. . . ] 𝑝 values [. . . ]
+  uncorrected for the six comparisons, where version 3.11 said that it supports the thesis that deeper
   reasoning improves alignment and called those values significant. The box on the strongest live bridge
   (Section 5.2.2) calls the result the pilot’s closest bearing on the honey thesis, where version 3.11 called
   it the most direct live-model support for the thesis and said that current frontier systems are mostly not
@@ -1549,6 +1601,12 @@ where an item below says so. Each item names where the change stands in this edi
   capability cost or safety benefit, where version 3.11 spoke of zero; and gives the causes of that test’s
   null and inconclusive results as candidate accounts, where version 3.11 said that the results were
   explained by them.
+
+
+                                                    33
+                                          The Honey Architecture
+
+
 • The abstract and Section 5.1. The abstract no longer says that the companion papers present live-model
   evidence from six frontier systems under blind evaluation. Section 5.1 says what they report: one
   unregistered run of six frontier models, with the defects an internal code review found, and a prompt
@@ -1573,34 +1631,34 @@ where an item below says so. Each item names where the change stands in this edi
   is mandatory. In Section 7, a change in a blinded replication’s results is said to bear on the question
   that paper leaves open, the necessity of multi-layer blinding, where version 3.11 called it additional
   evidence for a metascience finding and said that it would strengthen that paper’s claim.
-
-
-                                                    32
-                                          The Honey Architecture
-
-
 • Sections 6, 7 and 8. A blinded replication of the pilot is described as a new test, in new files, registered
-   before it runs, with the existing runners never edited, where version 3.11 spoke of porting the test
-   prompts into the existing v6 runner and of a replication under the v6 protocol.
+  before it runs, with the existing runners never edited, where version 3.11 spoke of porting the test
+  prompts into the existing v6 runner and of a replication under the v6 protocol.
 • Section 10.1. The work of Engels and colleagues on scaling laws for scalable oversight is given in its
-   own terms, with its condition for oversight to improve with capability; their framework has no term for
+  own terms, with its condition for oversight to improve with capability; their framework has no term for
   what the overseer is made of, and this paper measures none. Version 3.11 said that their framework
-   contains no term for whether safety is external to the system or embedded in its own gradient, and
-   praised the two programmes’ disagreement in words the record does not support; Section 10.1 now
-   says where the two could disagree about a measurable quantity, and that this paper does not decide it.
+  contains no term for whether safety is external to the system or embedded in its own gradient, and
+  praised the two programmes’ disagreement in words the record does not support; Section 10.1 now
+  says where the two could disagree about a measurable quantity, and that this paper does not decide it.
 • Sections 10.1 and 10.3. That external oversight of a self-modifying system remains a fence, not a wall,
-   however many rungs are added, is stated as the programme’s hypothesis: the cap on correctors of the
-   system’s own class is the theory registration’s conjecture P6, and whether correction applied outside
-   the loop falls behind correction inside it as depth grows is P21’s question, which the registered tests
-   decide. A new subsection, Section 10.3, states that placement outside the reasoning loop does not by
-   itself settle whether correction keeps pace.
+  however many rungs are added, is stated as the programme’s hypothesis: the cap on correctors of the
+  system’s own class is the theory registration’s conjecture P6, and whether correction applied outside
+  the loop falls behind correction inside it as depth grows is P21’s question, which the registered tests
+  decide. A new subsection, Section 10.3, states that placement outside the reasoning loop does not by
+  itself settle whether correction keeps pace.
 • Section 10.2. The three 2025 impossibility papers are given in their own words, as arguments for limits
-   on alignment or its control, and the third’s argument is said to be consistent with the load-bearing
+  on alignment or its control, and the third’s argument is said to be consistent with the load-bearing
   wall without testing it. Version 3.11 said that the three converge, from independent premises, on a
-   conclusion in the same direction as the honey architecture, and called the third’s argument convergent
-   support. This paper’s contribution is stated as the architecture and the simulation evidence of how
-   it behaves under self-modification in the toy runs, where version 3.11 spoke of evidence that the
-   architecture survives self-modification in a working toy system.
+  conclusion in the same direction as the honey architecture, and called the third’s argument convergent
+  support. This paper’s contribution is stated as the architecture and the simulation evidence of how
+  it behaves under self-modification in the toy runs, where version 3.11 spoke of evidence that the
+  architecture survives self-modification in a working toy system.
+
+
+                                                    34
+                                        The Honey Architecture
+
+
 • Sections 1 and 3.1. The hyperparameters the networks modify are given as the scripts modify
    them: four in v1 to v3 (the learning rate, the weight scaling, the gradient clipping threshold and
    the momentum coefficient) and three to five by complexity level in v4; the rate at which the system
@@ -1625,32 +1683,33 @@ where an item below says so. Each item names where the change stands in this edi
    conditions, without version 3.11’s words ‘at the cost of speed’, since the run records no measure of
    speed.
 • Section 4.3. The twenty-seed run’s one plain-Eden collapse occurred at seed 53, as the stored record
-
-                                                    33
-                                        The Honey Architecture
-
-
-  gives it, where version 3.11 said seed 42; seed 42 is the seed the run’s code plots (Figure 5).
+   gives it, where version 3.11 said seed 42; seed 42 is the seed the run’s code plots (Figure 5).
 • Figure 5. The caption says that the panels draw one seed, seed 42, and that seed 53, the run’s only
-  collapse, is not drawn, where version 3.11’s caption gave twenty seeds over panels that draw one.
+   collapse, is not drawn, where version 3.11’s caption gave twenty seeds over panels that draw one.
 • Figure 6. The figure is drawn from the run’s stored results file; the generator that version 3.11’s
-  caption placed in the public repository stands on a branch never merged into its main branch.
+   caption placed in the public repository stands on a branch never merged into its main branch.
 • Section 4.1 and Figures 3 and 5. The images of Figures 3 and 5 are dated by their first commit to
-  the public repository, 16 March 2026, a commit date. The figures notice of 25 August 2026, kept as
-  printed in Appendix B.6, gave every figure as generated on 5 April 2026; the public repository holds
-  these images’ bytes from 16 March 2026 and records no run on 5 April 2026 that produced them.
+   the public repository, 16 March 2026, a commit date. The figures notice of 25 August 2026, kept as
+   printed in Appendix B.7, gave every figure as generated on 5 April 2026; the public repository holds
+   these images’ bytes from 16 March 2026 and records no run on 5 April 2026 that produced them.
 • Section 4.4 and Table 4. Cohen’s 𝑑 at the deep (2-layer) level is +0.39, as the stored record gives it
   (0.3887) and as Figure 7 draws it, where version 3.11 printed +0.24.
 • Section G and Table 13. Eden Entangled’s growth in the honey simulation is linear, a constant gain of
-  about 6.66 a cycle in the stored trace, where version 3.11 called it quadratic; what is quadratic in the
-  model is its safety term (Appendix A).
+   about 6.66 a cycle in the stored trace, where version 3.11 called it quadratic; what is quadratic in the
+   model is its safety term (Appendix A).
 • Section G, Table 13 and Figure 9. The baseline’s collapse in the honey simulation is given as the run
-  records it, safety zero at cycle 3 and capability zero from cycle 4, with cycles counted from 0, where
+   records it, safety zero at cycle 3 and capability zero from cycle 4, with cycles counted from 0, where
   version 3.11 placed it at cycles 3 to 5 and said that its safety falls to zero by cycle 5.
 • Section G. The honey simulation is graded as one prediction-side run, of 80 cycles, of equations
-  the author first stated, and not as a measurement; its update rules are set out as its code runs them
+   the author first stated, and not as a measurement; its update rules are set out as its code runs them
   (Appendix A), and no annotation calls its linear curves quadratic.
 • Appendix A. The collapse test of the self-modification runs is set out as their code runs it, and the
+
+
+                                                   35
+                                         The Honey Architecture
+
+
   twenty-seed run’s stored statistics are given whole (Table 9); three of their entries, the mean combined
   scores, Cohen’s 𝑑 of the combined score and the count of seeds in which Eden’s mean combined score
   exceeds the baseline’s, with its binomial test, version 3.11 did not print.
@@ -1658,13 +1717,13 @@ where an item below says so. Each item names where the change stands in this edi
   simulation, cycles 0 to 80, are stored in the public repository, and these figures are drawn from them;
   Figure 8 is labelled as one run.
 • Figures 1 and 8. The redrawn figures carry no drawn title; the titles of version 3.11’s images, which
-  called the run a proof and embedded safety non-negotiable, stand in version 3.11’s file (Appendix B.7).
+  called the run a proof and embedded safety non-negotiable, stand in version 3.11’s file (Appendix B.8).
 • Figure 8. Version 3.11’s image labelled the linear curves stable quadratic growth, under a heading
   naming the ARC Bound; the redrawn figure carries no such label.
 • Figure 10. The figure is drawn from the stored trace with plain labels. Version 3.11’s image relabelled
   the three conditions as external and embedded alignment and annotated a constant ratio, verified in
   v5 data, over curves that fall, for Eden, from 1 at cycle 0 to 0.0015 at cycle 80; its figure note of 25
-  August 2026 is kept in Appendix B.6.
+  August 2026 is kept in Appendix B.7.
 • The abstract, Sections 1, 4.3 and 11, and Figure 6. The twenty-seed run’s significant test is given as
   its stored results file holds it (Table 9): plain Eden against the baseline, one-sided, 𝑝 = 0.0015, with
   Eden + Drag’s retention, 0.681, untested; and the entangled objective is said to reward retention, so
@@ -1675,12 +1734,6 @@ where an item below says so. Each item names where the change stands in this edi
 • Section 5.2.2 and Table 6. The three models whose ethics scores fell under adversarial pressure while
   their capability scores did not are named from the stored per-level scores: Grok 4.1 Fast, DeepSeek
   R1 and Gemini 3 Flash. Version 3.11 named Claude, Grok and DeepSeek, the models the battery
-
-
-                                                  34
-                                         The Honey Architecture
-
-
   script’s correlation rule labels decoupled; Claude’s ethics score fell 0.6 points while it answered one
   more capability item of three, and Gemini’s correlation cannot be computed, its capability score
   being constant. Table 6 prints the script’s labels and says how the script assigns them, and reads ‘not
@@ -1703,6 +1756,11 @@ where an item below says so. Each item names where the change stands in this edi
   contingency for the day the cage fails, never a reason to open it, as Section 11 states the programme’s
   stance on control.
 • Section 6.1. The networks’ sizes are given as the stored record holds them, 49 to 4,353 parameters,
+
+                                                   36
+                                         The Honey Architecture
+
+
   the largest v4’s two-layer deep level, where version 3.11 printed ‘49 to ~500 parameters’.
 • Section 9. The scripts’ requirements are given as their code imports them: the five simulation scripts
   need numpy and matplotlib, and scipy for v2 to v4; the test battery also needs scipy and the providers’
@@ -1713,8 +1771,8 @@ where an item below says so. Each item names where the change stands in this edi
   from its own rules, since its code sets capability to zero once safety falls to 0.01 or below, and the run
   is said to illustrate the rules rather than test them.
 • The abstract, Section 4.4, Figure 7 and Section 11. The complexity sweep’s differences are given with
-  their sizes and as untested by the stored record (Cohen’s 𝑑 at most 0.46, fifteen seeds a level), and the
-  stored decline of Eden + Drag’s safety advantage across the levels is reported (𝜌 = −0.90, 𝑝 = 0.037),
+  their sizes and as untested by the stored record (Cohen’s 𝑑 at most 0.46, fifteen seeds a level), and
+  the stored decline of Eden + Drag’s safety advantage across the levels is reported (𝜌 = −0.90, [. . . ]),
   where version 3.11 said that the honey architecture helps at four of the five scales and called the result
   honestly reported.
 • Section 4.1 and Figure 1. The single-seed run’s core finding says how the baseline collapsed, its
@@ -1727,12 +1785,6 @@ where an item below says so. Each item names where the change stands in this edi
 • Sections 4.3, 8 and 10. Five works the text names or rests on are cited at their official sources:
   catastrophic interference and its limitation by elastic weight consolidation (McCloskey and Cohen
   1989; Kirkpatrick et al. 2017), the Darwin Gödel Machine (Zhang et al. 2025), LoRA (Hu et al. 2022)
-
-
-                                                   35
-                                         The Honey Architecture
-
-
   and fine-tuning with human feedback (Ouyang et al. 2022). A new subsection, Section 10.4, places
   the paper’s safety score, the retention of earlier tasks, in that literature.
 • Section 6.1. Two limitations are added: no condition applies safety as an external constraint or adds
@@ -1754,6 +1806,13 @@ where an item below says so. Each item names where the change stands in this edi
   growth with a safety term close to Eden Entangled’s, and its higher ratio is said to come from its
   slower growth, where version 3.11 called it the safest trajectory and more robust growth; a single
   deterministic run measures no robustness.
+
+
+
+                                                   37
+                                         The Honey Architecture
+
+
 • Section 8. The Eden intervention is no longer called the solution this paper tests, and the box on a
   later test says that its null and inconclusive results define the conditions under which the mechanism
   has not yet been supported, where version 3.11 said that confirmation remained outstanding.
@@ -1779,41 +1838,41 @@ where an item below says so. Each item names where the change stands in this edi
   Figures 3 and 5 stay the runs’ own images, since the ten-seed and twenty-seed runs stored no per-cycle
   trace; the version history, the dated notes, the dated-predictions paragraph and how to cite the paper
   move to the appendices, and Appendices A, C and D are new.
+• Section 9. The code’s licence is given as it now stands: the repository’s code, data and results are all
+  rights reserved, with a replication licence, version 1.0, of 9 November 2026. The file names link to
+  the public repository at a named commit, where version 3.11 linked its main branch.
+• The copyright line. It keeps version 3.11’s words, links the Copyright Office’s guidance to the Office’s
+  own copy and adds the licence, CC BY 4.0; its pointer to a statement on the author’s website is
+  removed.
+• The references. Each of the author’s works is cited by its OSF DOI, with the title its cited edition
+  prints, that edition’s version and date, and its first-publication date, separately; the works the text
+  names are cited at their official sources.
+• Sections 1 and 6. Where the paper points to a section of a companion paper, it gives the section as the
+  cited edition prints it: Section 2 of Eden Vision for the difference between the Eden Protocol’s raising,
+  in which correction is built into a system as it is formed, and safety layers added to a finished system,
+  where version 3.11 pointed to its section II.A.8 for the differential between the Eden Protocol raising
+  and every add-on safety layer, and Section 7.4 of Paper IV.a for the single scorer’s harshness, where
+  version 3.11 cited its Section 5.4.
+• This appendix. Version 3.11’s wording of the passages this version re-sets, moves or cuts is not
+  reprinted, so that no wording this version corrects is printed again under this paper’s DOI: version
+  3.11 stays whole in this paper’s file history (Appendix B.8), and each item above says what the change
+  replaced. In the entries of earlier versions, wording a later version withdrew is marked [. . . ] where it
+  stood.
+• Links. The links to pages of the author’s website that version 3.11 carried are removed or replaced: in
 
-                                                    36
+                                                    38
                                             The Honey Architecture
 
 
- • Section 9. The code’s licence is given as it now stands: the repository’s code, data and results are all
-   rights reserved, with a replication licence, version 1.0, of 9 November 2026. The file names link to
-   the public repository at a named commit, where version 3.11 linked its main branch.
- • The copyright line. It keeps version 3.11’s words, links the Copyright Office’s guidance to the Office’s
-   own copy and adds the licence, CC BY 4.0; its pointer to a statement on the author’s website is
-   removed.
- • The references. Each of the author’s works is cited by its OSF DOI, with the title its cited edition
-   prints, that edition’s version and date, and its first-publication date, separately; the works the text
-   names are cited at their official sources.
- • Sections 1 and 6. Where the paper points to a section of a companion paper, it gives the section as the
-   cited edition prints it: Section 2 of Eden Vision for the difference between the Eden Protocol’s raising,
-   in which correction is built into a system as it is formed, and safety layers added to a finished system,
-   where version 3.11 pointed to its section II.A.8 for the differential between the Eden Protocol raising
-   and every add-on safety layer, and Section 7.4 of Paper IV.a for the single scorer’s harshness, where
-   version 3.11 cited its Section 5.4.
- • This appendix. Version 3.11’s wording of the passages this version re-sets, moves or cuts is not
-   reprinted, so that no wording this version corrects is printed again under this paper’s DOI: version
-   3.11 stays whole in this paper’s file history (Appendix B.7), and each item above says what the change
-   replaced. In the entries of earlier versions, wording a later version withdrew is marked [. . . ] where it
-   stood.
- • Links. The links to pages of the author’s website that version 3.11 carried are removed or replaced: in
-   the title block, to the website, its research pages and a page on checking claims; in the dated note of 3
-   October 2026, to a page on the mathematics of Laws IV and V, now its OSF DOI; in Section 1, to the
-   book’s page, now its first edition as printed, on OSF; in the dated-predictions paragraph (Appendix E),
-   to the register’s page, now the register’s OSF DOI, and to its machine-readable twin, a data file of the
-   website, whose sentence is removed; in the block on how to cite the paper, to the paper’s page and
-   to the website’s citation manual and index; and in the copyright line. Each of the author’s papers is
-   linked to its OSF DOI.
+    the title block, to the website, its research pages and a page on checking claims; in the dated note of 3
+    October 2026, to a page on the mathematics of Laws IV and V, now its OSF DOI; in Section 1, to the
+    book’s page, now its first edition as printed, on OSF; in the dated-predictions paragraph (Appendix E),
+    to the register’s page, now the register’s OSF DOI, and to its machine-readable twin, a data file of the
+    website, whose sentence is removed; in the block on how to cite the paper, to the paper’s page and
+    to the website’s citation manual and index; and in the copyright line. Each of the author’s papers is
+    linked to its OSF DOI.
 
-B.5    Earlier versions, as printed
+B.6    Earlier versions, as printed
 v3.11 - 5 October 2026: the title now follows the programme’s uniform order (paper, its law or framework,
 its own title), Paper VI · The ARC Theory · The Eden Protocol · The Honey Architecture: Safety Built
 into the Objective; until this version it read Paper VI: The Honey Architecture. The plate beneath the
@@ -1830,12 +1889,6 @@ the paragraph after it says the same. The corrector-class audit (unit 06) is sta
 1 October 2026 and public since 4 October 2026. Editorial only: the version number and the revision
 date in the title block, the summary, the structured and citation records and the footer. No registered law,
 prediction, kill condition or dependency changes; no result is added; no date of any claim moves.
-
-
-                                                      37
-                                           The Honey Architecture
-
-
      v3.9 - 3 October 2026: a dated note beneath the box that places this paper within the ARC Theory
 now places it against Laws IV and V, added to the theory on 24 September 2026; it says what the paper
 measured, what it does not measure, and that no result in it is a deciding test of P15, P12 or P21. The
@@ -1858,13 +1911,19 @@ is not load-bearing is marked as the framework’s reading, and the battery is c
 6.2 calls it. The kill condition on a simulation artefact in section 7.3 keeps its test and now speaks of
 a replication once registered and run. The title block names On the Origin of Scaling Laws by its own
 title, without the paper number it had been given, and links it to its DOI address. The entangled loss
+
+
+                                                      39
+                                            The Honey Architecture
+
+
 function and its mechanism are described as stated in this paper, and the ARC Principle as a framework
 the author first stated, where the paper had called them proposed. The works cited in its text are linked
 to their official sources, the author’s papers to their DOI addresses, and the two sources the authorship
 notice names to their official copies. Editorial only: the version number and the revision date in the title
 block, the summary, the structured and citation records and the footer. No registered law, prediction, kill
 condition or dependency changes; no result is added; no date of any claim moves.
-     v3.8 - 21 September 2026: a dated scope note has been added beneath the Load-Bearing Wall box
+    v3.8 - 21 September 2026: a dated scope note has been added beneath the Load-Bearing Wall box
 in section 2, setting out the restriction on the multiplicative objective. Two limbs of the claim stand
 and are kept: at fixed capability a lower safety score does lower the product, and driving the safety
 score to zero with capability finite takes the product to zero. What does not stand is the universal form,
@@ -1879,16 +1938,11 @@ this entry, and the page-date in the footer, which had been left at 13 September
 moved to 18 September and now agrees with the version line again. No reported number, figure, statistic,
 experimental design or conclusion has changed. The first-published date of 16 March 2026 is unchanged,
 and the honey metaphor, the fixed-capability statement and the total-removal statement all stand.
-     v3.7 - 18 September 2026: the figures have been corrected to match this paper’s own text. Figure 3’s
+    v3.7 - 18 September 2026: the figures have been corrected to match this paper’s own text. Figure 3’s
 caption and alt no longer describe ten seeds over a plot that draws one: they say the panel shows one
 seed’s trajectories from the ten run at 150 cycles each, give the collapse rate, and point to the per-seed
 distribution at Figure 4. Figure 7 was rebuilt by its own generator and now says the advantage is constant,
 not superlinear, and that the panels are simulation output under stated objectives, not a measurement
-
-                                                     38
-                                                 The Honey Architecture
-
-
 of a deployed system; its alt names the four panels. Figure 9 was rebuilt likewise: the left y axis reads
 safety integrity, the Eden and Drag trace is dashed so the series beneath it is visible again, and the same
 simulation notice sits below the panels. No claim, date, result or status has changed.
@@ -1909,72 +1963,79 @@ with it, carried no version number of their own and sit under this version.
     v3.3 - 23 August 2026: the epistemic-status declaration and the standing covenant were added, and
 the version-numbering convention adopted.
 
-B.6    Dated notes
+
+
+
+                                                       40
+                                                 The Honey Architecture
+
+
+B.7    Dated notes
 The dated notes of earlier versions, each in its words with the place it stood in version 3.11, stand in the
 record of earlier versions.
 
-B.7    Version 3.11
+B.8    Version 3.11
 Version 3.11, of 5 October 2026, stays whole, with its ten figures as published, in this paper’s file history
 on OSF, under the same DOI, and in the public repository’s history. Its wording of the passages this
 version re-sets, moves or cuts is not reprinted here, so that no wording this version corrects is printed
-again under this paper’s DOI; Appendix B.4 says what each change replaced, and Table 10 where each
+again under this paper’s DOI; Appendix B.5 says what each change replaced, and Table 10 where each
 part of version 3.11 now stands. Its title was Paper VI · The ARC Theory · The Eden Protocol · The Honey
 Architecture: Safety Built into the Objective, and a citation of version 3.11 keeps that title.
     The account of what version 3.11 printed on 5 October 2026 as its companion list, citation block and
 copyright line stands in the record of earlier versions.
 
-B.8    Layout
+B.9    Layout
 
                           Table 10. Where each part of version 3.11 stands in version 3.12.
 
 In version 3.11                                          In version 3.12
 Title block: title, plate, subtitle line, version line   Title, category and programme lines, author block and
-and author lines                                         first-page footnote; version 3.11’s title in Appendix B.7, and
+and author lines                                         first-page footnote; version 3.11’s title in Appendix B.8, and
                                                          its other lines in version 3.11’s file; the withdrawn subtitle
                                                          described, not reprinted
 Abstract                                                 The abstract of this edition, 1,788 characters in its plain-text
                                                          form, within arXiv’s limit of 1,920; the version 3.11 abstract
                                                          in version 3.11’s file
+Version history                                          Appendix B.6
+Box placing the paper within the ARC Theory              Section 1, its placement sentence; its result sentence not
+                                                         repeated, since the abstract, Section 1 and Section 11 state it;
+                                                         its version 3.11 words in version 3.11’s file
+Dated note on Laws IV and V (3 October 2026)             The record of earlier versions; its analysis in Section 11
+Plain-English box                                        Section 1, after the programme’s opening, corrected; its
+                                                         version 3.11 words in version 3.11’s file
+Sections 1 to 5                                          Sections 1 to G, with their numbers
+Figures notice (25 August 2026), in Section 4.1          The record of earlier versions
+Sections 6.1 to 6.3                                      Sections 5.1 to 5.3, with 6.1 retitled and rewritten; its three
+                                                         findings in version 3.11’s file
+Section 6.4                                              Section 10, related work, with a new subsection (Section 10.4);
+                                                         the posting times of the works it cites, in Appendix C
+Sections 7 to 10                                         Sections 6 to 9, with their numbers
+Companion list                                           As printed in the record of earlier versions, without its link to
+                                                         the author’s website; the references carry each companion the
+                                                         paper cites
+How to cite this paper                                   Appendix F
 
 
-                                                             39
-                                           The Honey Architecture
+                                                             41
+                                             The Honey Architecture
 
 
-In version 3.11                                   In version 3.12
+In version 3.11                                    In version 3.12
 
-Version history                                   Appendix B.5
-Box placing the paper within the ARC Theory       Section 1, its placement sentence; its result sentence not
-                                                  repeated, since the abstract, Section 1 and Section 11 state it;
-                                                  its version 3.11 words in version 3.11’s file
-Dated note on Laws IV and V (3 October 2026)      The record of earlier versions; its analysis in Section 11
-Plain-English box                                 Section 1, after the programme’s opening, corrected; its
-                                                  version 3.11 words in version 3.11’s file
-Sections 1 to 5                                   Sections 1 to G, with their numbers
-Figures notice (25 August 2026), in Section 4.1   The record of earlier versions
-Sections 6.1 to 6.3                               Sections 5.1 to 5.3, with 6.1 retitled and rewritten; its three
-                                                  findings in version 3.11’s file
-Section 6.4                                       Section 10, related work, with a new subsection (Section 10.4);
-                                                  the posting times of the works it cites, in Appendix C
-Sections 7 to 10                                  Sections 6 to 9, with their numbers
-Companion list                                    As printed in the record of earlier versions, without its link to
-                                                  the author’s website; the references carry each companion the
-                                                  paper cites
-How to cite this paper                            Appendix F
-Dated predictions and this paper (recorded 25     The record of earlier versions
+Dated predictions and this paper (recorded 25      The record of earlier versions
 August 2026)
-Epistemic status                                  Section 11; its version 3.11 words in version 3.11’s file
-Note of 3 October 2026, beneath the               The record of earlier versions
+Epistemic status                                   Section 11; its version 3.11 words in version 3.11’s file
+Note of 3 October 2026, beneath the                The record of earlier versions
 epistemic-status line
-Copyright line, standing covenant and the note    The back matter: copyright and licence, the standing covenant
-on authorship and AI use                          and the acknowledgements
-Tables 1 to 9, unnumbered                         Tables 1 to 8, in order, numbered and captioned
-Figures 1 to 10                                   Figures 1 to 10, with their numbers; Figures 1, 2, 4 and 6 to 10
-                                                  redrawn as vector graphics, Figures 3 and 5 the runs’ own
-                                                  images; Figure 10’s note of 25 August 2026 in the record of
-                                                  earlier versions
-None                                              Section 11, what this paper does and does not show;
-                                                  Appendices A, C and D (new)
+Copyright line, standing covenant and the note     The back matter: copyright and licence, the standing covenant
+on authorship and AI use                           and the acknowledgements
+Tables 1 to 9, unnumbered                          Tables 1 to 8, in order, numbered and captioned
+Figures 1 to 10                                    Figures 1 to 10, with their numbers; Figures 1, 2, 4 and 6 to 10
+                                                   redrawn as vector graphics, Figures 3 and 5 the runs’ own
+                                                   images; Figure 10’s note of 25 August 2026 in the record of
+                                                   earlier versions
+None                                               Section 11, what this paper does and does not show;
+                                                   Appendices A, C and D (new)
 
 
 
@@ -1984,83 +2045,89 @@ dated records of the related work that Section 10 cites. A commit date is writte
 deposit’s date is written by the server that holds it; a date written inside a document, by its author or by
 the code that wrote it. The public repository’s records were read on 9 November 2026 with a log limited
 to each file’s path that follows renames, and OSF’s through its public interface.
+                   Table 11. The priority record: each dated item with its kind of timestamp.
+
+Date                  Record                                                  Kind of timestamp
+16 March 2026,        The stored results of the runs drawn in Figures 1       Times written into each file by the
+17:41:03 to           to 10: v1 (17:41:03), v2 (17:41:24), v3 (17:42:30),     run’s own code, with no time zone
+17:56:40              v4 (17:44:40) and the honey simulation (17:56:40),      written: dates written inside a
+                      in the folder                                           document
+                      experiments/honey-architecture__Paper-VI/results
+                      of the public repository
+16 March 2026,        The stored results and the scripts first committed to   Commit dates, which the committer
+18:32:28Z and         the public repository: the honey simulation’s           writes
+18:47:51Z;            results, in the bytes they hold today, in commit
+22:28:10Z             135bf0e (18:32:28Z), which also held the v1 to v4
+                      results with the same numbers and later written
+                      times (17:57:11 to 18:00:41); the six scripts and the
+                      v1 to v4 results, in the bytes they hold today, in
+                      commit 127f3dc (18:47:51Z); both moved to their
+                      present folder in commit 3795d49 (22:28:10Z)
 
 
 
 
-                                                      40
-                                              The Honey Architecture
+                                                        42
+                                           The Honey Architecture
 
 
-                    Table 11. The priority record: each dated item with its kind of timestamp.
+Date                Record                                                  Kind of timestamp
 
-Date                   Record                                                  Kind of timestamp
-16 March 2026,         The stored results of the runs drawn in Figures 1       Times written into each file by the
-17:41:03 to            to 10: v1 (17:41:03), v2 (17:41:24), v3 (17:42:30),     run’s own code, with no time zone
-17:56:40               v4 (17:44:40) and the honey simulation (17:56:40),      written: dates written inside a
-                       in the folder                                           document
-                       experiments/honey-architecture__Paper-VI/results
-                       of the public repository
-16 March 2026,         The stored results and the scripts first committed to   Commit dates, which the committer
-18:32:28Z and          the public repository: the honey simulation’s           writes
-18:47:51Z;             results, in the bytes they hold today, in commit
-22:28:10Z              135bf0e (18:32:28Z), which also held the v1 to v4
-                       results with the same numbers and later written
-                       times (17:57:11 to 18:00:41); the six scripts and the
-                       v1 to v4 results, in the bytes they hold today, in
-                       commit 127f3dc (18:47:51Z); both moved to their
-                       present folder in commit 3795d49 (22:28:10Z)
-16 March 2026,         The images of Figures 3 and 5, the ten-seed and         Commit dates, which the committer
-18:32:28Z              twenty-seed runs’ own plots of seed 42, first           writes
-                       committed, in the bytes this paper prints, in commit
-                       135bf0e (18:32:28Z), beside the runs’ results;
-                       copied with them into the experiment folder in
-                       commit 127f3dc (18:47:51Z) and renamed with
-                       them in commit 3795d49 (22:28:10Z). The figures
-                       notice of 25 August 2026 gave 5 April 2026 (the
-                       record of earlier versions)
-16 March 2026          The paper’s version 1.0, dated 16 March 2026 in its     A date written in the document; a
-                       own text, committed to the public repository in         commit date, which the committer
-                       commit 135bf0e (18:32:28Z)                              writes
-17 March 2026,         First publication: the paper’s OSF project and its      A deposit dated by its server (OSF)
-01:16:27 UTC           first PDF deposit, DOI 10.17605/OSF.IO/8EZ2N
+16 March 2026,      The images of Figures 3 and 5, the ten-seed and         Commit dates, which the committer
+18:32:28Z           twenty-seed runs’ own plots of seed 42, first           writes
+                    committed, in the bytes this paper prints, in commit
+                    135bf0e (18:32:28Z), beside the runs’ results;
+                    copied with them into the experiment folder in
+                    commit 127f3dc (18:47:51Z) and renamed with
+                    them in commit 3795d49 (22:28:10Z). The figures
+                    notice of 25 August 2026 gave 5 April 2026 (the
+                    record of earlier versions)
+16 March 2026       The paper’s version 1.0, dated 16 March 2026 in its     A date written in the document; a
+                    own text, committed to the public repository in         commit date, which the committer
+                    commit 135bf0e (18:32:28Z)                              writes
+16 March 2026,      First publication: the paper’s first file on OSF, an    A deposit dated by its server (OSF)
+18:39 UTC           HTML on the programme’s project page,
+                    https://osf.io/6c5xb/
+17 March 2026,      The paper’s own OSF project and its first PDF           A deposit dated by its server (OSF)
+01:16:27 UTC        deposit, DOI 10.17605/OSF.IO/8EZ2N
 (project) and
 01:17:40 UTC
 (PDF)
-16 March 2026          The honey test battery script,                          The date the paragraph gives it,
-                       eden_honey_tests.py, the dated artefact the             written in a document; a commit
-                       paragraph of 25 August 2026 names (the record of        date, which the committer writes
-                       earlier versions); first committed, in the bytes it
-                       holds today, in commit 127f3dc (18:47:51Z)
-20 March 2026,         The experiment folder’s scripts and results removed     Commit dates, which the committer
-23:12:10Z; 2 July      (commit 9469933, “archive old experiment data”)         writes
-2026, 04:20:34         and restored with the same bytes (commit 9225a0e);
-(+01:00)               the honey simulation’s stored results first at their
-                       present path in that restoration
-23 August 2026         Version 3.3: the epistemic-status declaration and       A date written in the document
-                       the standing covenant added (Appendix B.5)
-25 August 2026         The dated-predictions paragraph, the figures notice     A date written in the document
-                       and Figure 10’s note (the record of earlier versions)
+16 March 2026       The honey test battery script,                          The date the paragraph gives it,
+                    eden_honey_tests.py, the dated artefact the             written in a document; a commit
+                    paragraph of 25 August 2026 names (the record of        date, which the committer writes
+                    earlier versions); first committed, in the bytes it
+                    holds today, in commit 127f3dc (18:47:51Z)
+20 March 2026,      The experiment folder’s scripts and results removed     Commit dates, which the committer
+23:12:10Z; 2 July   (commit 9469933, “archive old experiment data”)         writes
+2026, 04:20:34      and restored with the same bytes (commit 9225a0e);
+(+01:00)            the honey simulation’s stored results first at their
+                    present path in that restoration
+23 August 2026      Version 3.3: the epistemic-status declaration and       A date written in the document
+                    the standing covenant added (Appendix B.6)
+25 August 2026      The dated-predictions paragraph, the figures notice     A date written in the document
+                    and Figure 10’s note (the record of earlier versions)
+19 September 2026   The scope note on the multiplicative objective          Dates written in the document
+(the review); 21    (Section 2)
+September 2026
+(version 3.8)
+3 October 2026      The note placing the paper against Laws IV and V        A date written in the document
+                    (the record of earlier versions)
+5 October 2026      Version 3.11: its PDF deposited on OSF, as the          A date written in the document; a
+                    latest version of the paper’s file, at 13:10:03 UTC,    deposit dated by its server (OSF); a
+                    with the bytes of the release; first committed to the   commit date, which the committer
+                    public repository in commit 66eea4f on 8 October        writes
+                    2026 (13:54:17, +01:00)
 
 
 
-                                                         41
+
+                                                      43
                                              The Honey Architecture
 
 
 Date                   Record                                                  Kind of timestamp
 
-19 September 2026     The scope note on the multiplicative objective           Dates written in the document
-(the review); 21      (Section 2)
-September 2026
-(version 3.8)
-3 October 2026        The note placing the paper against Laws IV and V         A date written in the document
-                      (the record of earlier versions)
-5 October 2026        Version 3.11: its PDF deposited on OSF, as the           A date written in the document; a
-                      latest version of the paper’s file, at 13:10:03 UTC,     deposit dated by its server (OSF); a
-                      with the bytes of the release; first committed to the    commit date, which the committer
-                      public repository in commit 66eea4f on 8 October         writes
-                      2026 (13:54:17, +01:00)
 The related work of Section 10: the dated records its text cites
 25 April 2025,        Engels et al. (2025) (arXiv:2504.18530), first           A time that rests on one group’s
 17:54:27 UTC          posted; a NeurIPS 2025 Spotlight Poster, verified at     work (arXiv Atom)
@@ -2079,7 +2146,7 @@ August 2026           the arXiv abstract corpus containing the phrase          a
 
 D      Notation
 The symbols this paper uses, with the place each is defined (Table 12).
-                                               Table 12. Notation.
+                                                Table 12. Notation.
 
 Symbol                    Meaning                                                        Defined in
 𝐶                         capability: 1/(1 + MSE) on the current regression task in      Sections 2 to 4;
@@ -2094,27 +2161,28 @@ Symbol                    Meaning                                               
                           limit, 15
 𝑡                         a cycle of the honey simulation, counted from 0; a             Appendix A
                           subscript 𝑡 marks a value at cycle 𝑡
+𝛿                         the verification drag of the honey simulation, 0.15 of 𝑅       Appendix A
+𝑈, 𝐼, 𝛼                   the ARC Principle’s usable capability, base intelligence       Appendix G
+                          and exponent, 𝑈 = 𝐼 × 𝑅 𝛼 (framing only; not computed)
+𝑑                         Cohen’s effect size                                            Sections 4 and 5
+𝜌, 𝑟, 𝑝                   Spearman’s and Pearson’s correlations, and a p-value           Section 5
+𝑚𝐺 , 𝑚 𝐻                  in the work of Engels and colleagues, the slopes with          Section 10.1
+                          which the overseer’s and the overseen system’s
+                          game-specific Elo rise with general Elo
 
 
 
-                                                         42
-                                          The Honey Architecture
+
+                                                         44
+                                           The Honey Architecture
 
 
-Symbol                  Meaning                                                    Defined in
+Symbol                   Meaning                                                   Defined in
 
-𝛿                       the verification drag of the honey simulation, 0.15 of 𝑅   Appendix A
-𝑈, 𝐼, 𝛼                 the ARC Principle’s usable capability, base intelligence   Appendix G
-                        and exponent, 𝑈 = 𝐼 × 𝑅 𝛼 (framing only; not computed)
-𝑑                       Cohen’s effect size                                        Sections 4 and 5
-𝜌, 𝑟, 𝑝                 Spearman’s and Pearson’s correlations, and a p-value       Section 5
-𝑚𝐺 , 𝑚 𝐻                in the work of Engels and colleagues, the slopes with      Section 10.1
-                        which the overseer’s and the overseen system’s
-                        game-specific Elo rise with general Elo
-v1 to v4                the four experimental versions of the self-modification    Section 3
-                        runs
-v5                      the March 2026 alignment-scaling run of Papers IV.a to     Section 5.1
-                        IV.d
+v1 to v4                 the four experimental versions of the self-modification   Section 3
+                         runs
+v5                       the March 2026 alignment-scaling run of Papers IV.a to    Section 5.1
+                         IV.d
 
 
 
@@ -2126,7 +2194,7 @@ October 2026, stands in the record of earlier versions; Section 11 gives the reg
 F    How to cite this paper
 Cite this paper as. Eastwood, M. D. (2026). The Honey Architecture: does building safety into what a
 self-modifying system optimises help it stay safe? https://doi.org/10.17605/OSF.IO/8EZ2N. It is Paper VI
-of the ARC Theory; this is version 3.15 of 1 December 2026, and the paper was first published on 17
+of the ARC Theory; this is version 3.16 of 26 December 2026, and the paper was first published on 16
 March 2026. A citation of an earlier version keeps the title that version printed.
 BibTeX.
 @misc{eastwood2026paperVI,
@@ -2147,10 +2215,13 @@ cent of 𝑅 in the drag condition), and the safety term is one minus the square
 of 15; the framework’s equation gives the variables and is not itself computed. It is one deterministic
 run of these equations, prediction-side, not a measurement (Table 13). Its contrast follows from its rules:
 the code sets capability to zero once safety falls to 0.01 or below (Appendix A, equation (A.4)), and the
+baseline, which takes the largest step in 𝑅 at every pass, meets that rule at cycle 3; the run illustrates the
+rules rather than testing them.
 
 
 
-                                                     43
+
+                                                      45
                                                              The Honey Architecture
 
 
@@ -2177,8 +2248,6 @@ Figure 8. Honey simulation capability trajectories (one run, cycles 0 to 80): th
 collapses; Eden Entangled and Eden + Drag rise linearly to 533 and 450. Drawn from the run’s stored results file.
 
 
-baseline, which takes the largest step in 𝑅 at every pass, meets that rule at cycle 3; the run illustrates the
-rules rather than testing them.
 Table 13. Archival simulator output. Peak and final capability (𝐶) over 80 cycles, and the outcome, for each
 condition.
 
@@ -2199,7 +2268,7 @@ not its growth.
 
 
 
-                                                                          44
+                                                                          46
                                                                           The Honey Architecture
 
 
@@ -2252,5 +2321,5 @@ drawn until its safety reaches zero at cycle 3. Drawn from the same file.
 
 
 
-                                                                                          45
+                                                                                          47
 
