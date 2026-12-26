@@ -199,7 +199,9 @@ From a clone: `shasum -a 256 -c docs/paper-pdf-sha256sums.txt` checks the papers
 `papers/Paper-VIII-The-Load-Bearing-Proof/experiments/`, checks the code and records there; and
 `make all` in `papers/Paper-X-Coupled-CoScaling-Correction/` installs four Python packages and checks
 that the paper's numerical harness matches its closed-form theorems, offline and in under a minute.
-None of these tests a model.
+`python3 scripts/check_documents.py`, run from the root with Python alone, checks the documents: that
+every path they name exists, every hash list verifies, and the index's counts and the studies'
+verdicts are the current ones. None of these tests a model.
 
 **By re-collecting from live models.** Reproducing a collection from scratch needs Python 3
 (3.11 or later for Papers VIII and X) and access to the relevant providers, plus the associated cost. Each experiment that

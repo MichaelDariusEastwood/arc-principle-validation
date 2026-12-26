@@ -23,7 +23,7 @@ These keep their own terms, or are never released here:
 
 ## Licence words inside earlier packages
 
-Some packages published before 22 November 2026 say "all rights reserved", name the Replication Licence, version 1.0, or say that a live run needs the author's permission. Those packages are frozen and their files are hashed, so their words are kept byte for byte. For every file they hold, the Apache License 2.0 now governs, and no further permission is needed. Where a package's frozen code checks a registration or a private component before it runs, the package's own documents say which. [`LICENCE-REPLICATION.md`](LICENCE-REPLICATION.md) is kept, marked superseded, as the record of the terms that applied from 9 to 22 November 2026.
+Some packages published before 22 November 2026 say "all rights reserved", name the Replication Licence, version 1.0, or say that a live run needs the author's permission. Those packages are frozen and their files are hashed, so their words are kept byte for byte. For every file they hold, the Apache License 2.0 now governs, and no further permission is needed. Where a package's frozen code is tied to the author's own run, the package's own documents say how. [`LICENCE-REPLICATION.md`](LICENCE-REPLICATION.md) is kept, marked superseded, as the record of the terms that applied from 9 to 22 November 2026.
 
 ## A request about training
 

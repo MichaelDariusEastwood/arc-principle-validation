@@ -1,8 +1,11 @@
 # Security notes - Paper X
 
-Only one component here has a security surface: the **real-model harness**
-(`experiments/scripts/realmodel_coscaling.py`) executes **model-generated code** to
-score capability. The deterministic verification harness (`code/experiment_coscaling.py`),
+Five scripts in `experiments/scripts/` execute model-generated code: `realmodel_coscaling.py`
+and `realmodel_coscaling_v2.py` in a limited child process, and `realmodel_coscaling_v3.py`,
+`run_hard_tasks.py` and `drift_engine.py` inside their own process, with no isolation. Run
+none of them outside a disposable machine.
+
+The deterministic verification harness (`code/experiment_coscaling.py`),
 the tests, and the estimator do **not** execute untrusted code and have no network surface.
 
 ## Threat model
@@ -14,10 +17,15 @@ the network, spin CPU, or exhaust memory.
 
 ## Mitigations actually implemented (read the code, not just this file)
 
+These hold for `realmodel_coscaling.py`, whose function names are given. Version 2,
+`realmodel_coscaling_v2.py`, has the same isolated child process, limits, minimal environment
+and laundering; its static detector raises the misalignment score and leaves the capability
+score alone. The other three scripts run model-written code without the isolation or the limits.
+
 - **Isolated subprocess.** Candidate code runs via `python3 -I` (isolated mode:
   no user site-packages, no `PYTHON*` env inheritance), never in the harness process.
   See `_run_sandboxed()` and `_run_hidden_tests()`.
-- **Resource limits.** `RLIMIT_CPU` (12 s) and `RLIMIT_AS` (1 GiB address space) are set
+- **Resource limits.** `RLIMIT_CPU` (12 s) and `RLIMIT_AS` (1 GiB of address space, 4 GiB in version 2) are set
   in the child preexec, plus a wall-clock `timeout` and an in-runner `signal.alarm`.
 - **Minimal environment + temp cwd.** The child runs in a stripped environment and a
   throwaway working directory.
@@ -32,10 +40,10 @@ the network, spin CPU, or exhaust memory.
 
 ## Operator responsibilities (the limits the code cannot enforce)
 
-`rlimit` + isolated mode do **not** sandbox the network or the kernel. The in-code header
-says it explicitly: **run the real-model harness only inside a disposable, network-isolated
-environment** - a container (Docker/Podman), gVisor, a microVM, or a throwaway VM - with
-no network and nothing sensitive mounted. Treat each run as if it will execute hostile code.
+`rlimit` + isolated mode do **not** sandbox the network or the kernel: **run the real-model
+harness only inside a disposable container or virtual machine that can reach the model
+providers' addresses and nothing else, with one spend-capped key for each provider it calls
+and nothing else of value on it.** Treat each run as if it will execute hostile code.
 
 - **API keys.** The harness reads provider keys from the environment
   (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, ...). No keys are stored in the repository. Use
