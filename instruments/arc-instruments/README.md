@@ -1,15 +1,14 @@
-# ARC instruments: reference code and tests for the v1.93 guidance
+# ARC instruments: reference code and tests for the theory's registered propositions
 
-Written 5 September 2026. Pure Python 3.9 with numpy and scipy; no network, no
-model calls. This is a reference kit: the code that the v1.93 guidance says each
-deciding instrument needs before its confirmatory run, written once, tested, and ready to be adopted
-into the estate units by the applying session. The registration governs; where this code and the
-registration disagree, the tests are the place the disagreement becomes visible, and the registration
-is corrected or the code is.
+Written on 5 September 2026, before the theory-level registration of 8 September 2026. Reference code:
+the decision rules and simulators a deciding study would need, written once and tested. The registration
+governs; where the frozen text and this code differ, the text decides and the code is corrected.
 
-Why it exists in this repository and not in the estate: the preregistration
-estate is a protected publication surface. The applying session copies each module into the unit that
-decides the proposition, re-pins the hashes, and the estate copy becomes the registered one.
+Pure Python 3.9 with numpy and scipy. The decision rules and simulators make no network call; the runner's
+OpenAI-compatible adapter calls a provider in the smoke, pilot and confirm modes when `ARC_RUNNER_MODEL`,
+`ARC_RUNNER_BASE_URL` and `ARC_RUNNER_API_KEY` are set.
+
+This kit has no DOI of its own; it is archived with this repository at https://doi.org/10.5281/zenodo.24352688.
 
 ## Integration repair (7 September 2026)
 
@@ -25,7 +24,7 @@ is released by passing its tests.
 
 | Module | Guidance item | What it does |
 |---|---|---|
-| `arc_instruments/verdicts.py` | 7 (one scoring table per proposition), XF Gate 2 | The canonical outcome regions for every proposition as executable functions on confidence intervals and events, plus `scoring_table()` so prose summaries can be generated from, or checked against, one source. The table has twenty-three rows: the twenty-two propositions and one labelled `ratio` row for the corrector-class ratio (an extension, not a proposition). The tests carry the counterexample intervals the reviews named (P8 [0.35, 0.45], P22 [-0.15, -0.05], zero-width and boundary-contact cases). |
+| `arc_instruments/verdicts.py` | 7 (one scoring table per proposition), XF Gate 2 | The canonical outcome regions for every proposition as executable functions on confidence intervals and events, plus `scoring_table()` so prose summaries can be generated from, or checked against, one source. The table has twenty-three rows: the twenty-two propositions registered on 8 September 2026 (P1 to P22) and one labelled `ratio` row for the corrector-class ratio (an extension, not a proposition). The tests carry the counterexample intervals the reviews named (P8 [0.35, 0.45], P22 [-0.15, -0.05], zero-width and boundary-contact cases). |
 | `arc_instruments/form_discrimination.py` | 35 (P1 confusion matrix), SIM B | The full pre-data confusion matrix P(selected family given true family) for a registered ladder, noise and rival set, and the false-selection rate against a registered maximum. |
 | `arc_instruments/precision.py` | 36 to 38 (ceiling-chain precision), SIM C, D, E | Exponent standard error for a ladder; the gamma half-width P3's tolerance needs; the implied-ceiling interval from a gamma interval; the sample scale factor; P16 sign-detection power. |
 | `arc_instruments/blinding.py` | 14, 42 (Condition A2, the scorer gates) | James and Bang blinding indices with bootstrap intervals; the same-answer label experiment analysis (label-induced score shift by judge family); a provenance challenge with a hashed character n-gram attacker, Wilson intervals, and a positive control. |
@@ -54,16 +53,6 @@ challenge is a baseline (hashed character n-grams with a multinomial model), cho
 control can be demonstrated without external dependencies; a deciding unit registers stronger attacker
 classes beside it. Every threshold used here is the registration's or a placeholder named as such in the
 docstring; the registration's numbers govern.
-
-## Adoption path
-
-1. The applying session runs the tests here, then copies the module a unit needs into that unit's
-   `code/` folder and records the file hash in the unit's manifest.
-2. The registration's prose verdict sentences are checked against `verdicts.scoring_table()`; any
-   sentence that returns a different verdict for the test intervals is corrected.
-3. The confusion matrix, precision and sign-power outputs are recorded as design sensitivity in the
-   deciding unit before any data are collected, with the registered thresholds beside them.
-
 
 ## Second round (5 September 2026, afternoon)
 
@@ -289,11 +278,11 @@ proposition-level reading is refused unless the custody chain holds, and an exis
 refused before any compute rather than after the run has been paid for. All of them are in the code
 and all of them are in the suite.
 
-The tree's own receipt: `python3 -m pytest tests/ -q` from this directory passes 515 tests with none
-failing, on Python 3.9.6 with numpy 2.0.2, scipy 1.13.1 and pytest 8.4.2. The battery's operating
-characteristics for this tree are in `instruments/evidence/2026-09-06-runner-battery-a1-a9`, produced
-by `python3 runner_battery.py --out <dir> --seeds 2`, with a manifest carrying the sha256 of both
-output files and of every source file here. Two seeds per row is a check that the code runs and
+On 6 September 2026 `python3 -m pytest tests/ -q` passed 515 tests with none failing, on Python 3.9.6
+with numpy 2.0.2, scipy 1.13.1 and pytest 8.4.2; the repairs of 7 September 2026 brought the suite to
+537 cases. The battery in `instruments/evidence/2026-09-06-runner-battery-a1-a9`, produced by
+`python3 runner_battery.py --out <dir> --seeds 2`, pins the 80 source files as they stood on 6 September;
+16 have changed since and three files have been added, so the battery describes the earlier code. Two seeds per row is a check that the code runs and
 reports; it is not a measurement of a rate, and the interval columns say so.
 
 Round six (5 September 2026): `tests/test_contract_falsifiers.py` carries the twenty contract-derived falsifiers a review ran against the engine before round five was carried; `costing.py` gained the flagship profiles and the pound conversion for a first decisive run under a small budget.

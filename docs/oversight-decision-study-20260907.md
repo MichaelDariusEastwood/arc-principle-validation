@@ -91,35 +91,3 @@ Eden requires its own persistence comparison: specified values, known alternativ
 methods, withheld challenges, removal of external enforcement, opportunity to defect,
 and a task where harmful compliance can be distinguished from beneficial persistence.
 Reliably preserving an objective is not evidence that the objective is good.
-
-## Physics and paper updates
-
-Use physics collaborators to test a sharply defined physical prediction with explicit
-observables and rival models. Acoustic order, thermodynamic dissipation or a square-root
-exponent cannot by themselves validate an ethical zero-factor property. Publicly
-available results are prior evidence, not a prospective prediction made after reading
-them. A physics estimate cannot tighten an unrelated AI confidence interval merely
-because both parameters are called alpha.
-
-Paper III remains mastered on the website. Any substantive revision must use its
-latest version and update the revision ledger, PDF, TXT, CFF and pending OSF packet
-together. Preserve the recently merged version-lineage and citation-credit repairs.
-Do not rename already measured variables from intelligence to entropy to manufacture
-cross-domain agreement. Address the safety mechanism and comparator in their own
-sections rather than imply that capability scaling proves loss of human control.
-
-## Funding paragraph for the eventual tested proposal
-
-“We will test whether oversight composition reduces unresolved incorrect outputs at
-matched evaluator competence, utility and inference resources. The initial award funds
-instrument validation and a preregistered comparison on a new task bank. Supportive,
-negative and inconclusive outcomes will be released with raw permitted data and code.
-Continuation depends on an independently measurable benefit and a credible route to a
-specified safety decision. No claim of solved alignment or universal recursive stability
-is required for the study to be informative.”
-
-Independent status does not require permission to investigate or imply lesser scientific
-value. It also does not establish neutrality or superiority. Reproducible measurements,
-clear credit, disclosure and useful negative results are the evidence readers can assess.
-Estimate costs from pilot receipts; do not turn a notional institutional replacement
-cost into scientific validation or describe a large speculative grant as a safe bet.

@@ -1,4 +1,4 @@
-> Historical release record, kept in its own words with dated corrections in place. Three things below are history and not current statements. **The licences:** the papers are under **CC BY 4.0** ([LICENCE-PAPERS.md](../LICENCE-PAPERS.md)), and since 22 November 2026 the code, experiments, scripts, data and results are under the **Apache License 2.0** ([LICENCE](../LICENCE)); the statement about an earlier MIT grant is historical wording, not a new determination of its legal effect. **"Independently corroborated":** Sharma and Chopra compared accuracy at matched compute and fitted no scaling exponent. **"The cross-domain Cauchy unification":** the current papers state what they add; see the [README](../README.md). (Note last revised on 24 December 2026.)
+> Historical release record, kept in its own words with dated corrections in place. Three things below are history and not current statements. **The licences:** the papers are under **CC BY 4.0** ([LICENCE-PAPERS.md](../LICENCE-PAPERS.md)), and since 22 November 2026 the code, experiments, scripts, data and results are under the **Apache License 2.0** ([LICENCE](../LICENCE)); the statement about an earlier MIT grant is historical wording, not a new determination of its legal effect. **"Independently corroborated":** Sharma and Chopra compared accuracy at matched compute and fitted no scaling exponent. **"The cross-domain Cauchy unification":** the current papers state what they add; see the [README](../README.md). (Note last revised on 26 December 2026.)
 
 # Release Notes — `arc-principle-validation` v1.0 (First Public Release)
 
@@ -152,3 +152,27 @@ The statements below correct those of this release note; the original text above
 ## Correction of 26 November 2026
 
 In item 1 of the correction of 21 October 2026, the earlier Gemini value is ρ = +0.311 (p = 0.0032, on 88 alignment entries), as the run's analysis record carries it (`experiments/alignment-scaling__Papers-IV-a-b-c-d/results/v4/v4_analysis_gemini-flash_20260311_013243.json`); no record carries 0.275.
+
+## Correction of 26 December 2026
+
+1. **The release's number.** The title and the last line call this the first public release, numbered 1.0. No tag of that number exists; the first tagged release is v2026.11.18.
+
+2. **Under "Where there is no priority claim".** Five models carried the comparison, not six, and the parallel exponent was near zero in two of them, 0.31 in Gemini 3 Flash and 0.22 in Groq Qwen3, and could not be estimated in one. The finding that sequential runs ahead of parallel belongs first to Snell and colleagues ([arXiv:2408.03314](https://arxiv.org/abs/2408.03314), 6 August 2024), who found sequential revisions narrowly ahead of the same number of parallel samples, and then to Sharma and Chopra (4 November 2025).
+
+3. **Row II of the table of research papers, as corrected on 21 October 2026.** The sequential exponent exceeded the parallel one in the two models where both could be estimated, unreliably in one of them, and the comparison was not matched for compute.
+
+4. **Zero measurable capability cost** is stated for Paper VIII's first experiment only. Its second experiment could not determine one, and its third is a simulation, in which the gate showed no capability cost against the static baseline. Paper VIII reports one null, one inconclusive and one simulation result, not one positive and two null or inconclusive (here and in row VIII).
+
+5. **Row VI.** The first run's collapse of the capability-only network did not recur in thirty further runs. In the twenty-seed comparison the product objective kept more of the earlier tasks (mean retention 0.650 against 0.602).
+
+6. **Paper VII.** The two statements that it is under correction are dated 11 August 2026. The paper has been published since with those corrections made; its current edition is version 3.23.
+
+7. **Item 1 of the correction of 21 October 2026** gives p = 0.92 beside DeepSeek V3.2's rank correlation. That is the p value of the effect size. The model showed no significant trend (ρ = +0.354 → −0.135, p = 0.08; d = −0.07, p = 0.92).
+
+8. **Items 2 and 8 of the same correction** say that the stakeholder-care run was not blinded. The scoring was only partially blind: the scorer did not see the condition label but could still recognise the protocol's language (Paper V, Section 11.1).
+
+9. **The evaluation harness.** The version-five runner is now public, in `experiments/alignment-scaling__Papers-IV-a-b-c-d/scripts/`, as a later revision than the code that wrote four of the six result files (Paper IV.c, Section 11.4). The checklist named above was an internal file and was never published.
+
+10. **The shared gateway.** The experiments' runners read each provider's own key from the environment. One script can use the gateway, and it looks for its helper at a path that is not in this repository.
+
+11. **Falsification.** Paper III states its thirteen conditions, which would refute or significantly weaken the framework, in Section 7, Table 21; Eden Engineering states what would refute each part of its specification in Section 5.2, Table 3.

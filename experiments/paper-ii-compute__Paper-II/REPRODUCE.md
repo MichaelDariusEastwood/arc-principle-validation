@@ -8,7 +8,7 @@ The runners pose problems to language models at increasing reasoning depth (the 
 - `scripts/arc_paper_ii_validation_v1_deepseek.py`: a single-model runner with fixed token budgets and sample counts.
 - `scripts/arc_validation_deepseek.py`: the same budgets and counts, with a gateway option. It imports its gateway helper from `archive.validation.eden_gateway`, a path that is not in this repository, and stops if that import fails; `experiments/shared/eden_gateway.py` defines the names it imports.
 - `results/arc_deepseek_results_20260121_175028.json` has the file name that both single-model runners write; the recorded files do not say which of the two wrote it.
-- `scripts/regenerate_figure_15.py`: redraws `figures/figure_15_complete_summary.png` from values written into the script.
+- `scripts/regenerate_figure_15.py`: redraws `figures/figure_15_complete_summary.png` from values written into the script. `figures/` holds the figures of earlier versions of Paper II, kept as dated history, and figure 15 is one the paper has retired: they show the early single-model estimate, retracted on 17 March 2026, as a result. [`figures/README.md`](figures/README.md) gives their status, and the paper's current PDF carries its present figures.
 
 ## What a run needs
 
@@ -35,14 +35,14 @@ The runners pose problems to language models at increasing reasoning depth (the 
 
 - v2 runner: `arc_paper_ii_<model>.json` for each model and `arc_paper_ii_combined.json`, in `--output-dir`.
 - Single-model runners: `arc_deepseek_results_<timestamp>.json`, in the directory they are run from.
-- Figure script: `../figures/figure_15_complete_summary.png`, a path relative to the directory it is run from.
+- Figure script: run it from `scripts/`. It overwrites the recorded `../figures/figure_15_complete_summary.png` and then stops with a SameFileError, because its last step copies the file onto itself.
 
 ## What the recorded files hold
 
 - `results/arc_paper_ii_<model>.json`: `model` `deepseek`, `gemini`, `grok-4-fast`, `groq-qwen3` or `openai`; `n_problems` `18` (`deepseek`, `gemini`, `grok-4-fast`) or `30` (`groq-qwen3`, `openai`), split into `n_tier1` and `n_tier2`; the depth labels are the keys of `sequential` (`minimal`, `standard`, `deep`, `exhaustive`, `extreme`; for `deepseek`, `thorough` in place of `deep` and `maximum` added; for `openai`, `low` added and no `extreme`); the sample counts are the keys of `parallel` (`1`, `3`, `5`, `9`); `timestamp` `2026-03-11` to `2026-03-12`. `results/arc_paper_ii_combined.json` holds the `groq-qwen3` entry only.
-- `results/arc_deepseek_results_20260121_175028.json`: `model` `deepseek-reasoner`; `num_problems` `12`; `experiment_date` `2026-01-21`; token budgets `512`, `1024`, `2048` and `4096` (the `budget` of each `sequential` entry); sample counts `1`, `2` and `4` (the `N` of each `parallel` entry).
-- Each depth entry records its trial count in `n`. The `--repeats` value, the seeds and the provider model identifiers behind the `model` labels are not recorded in this folder.
+- `results/arc_deepseek_results_20260121_175028.json`: `model` `deepseek-reasoner`; `num_problems` `12`; `experiment_date` `2026-01-21`; token budgets `512`, `1024`, `2048` and `4096` (the `budget` of each `sequential` entry); sample counts `1`, `2` and `4` (the `N` of each `parallel` entry). Its `seq_endpoint_alpha`, 2.24, is the early estimate the author retracted on 17 March 2026, when it did not replicate in the blinded cross-family study whose capability files are listed above, and the verdict written in its notes falls with it. In the March files the verdict block is written by the runner from a point estimate; it reads as support for `deepseek` (3.05) and `openai` (1.47), and the paper adopts neither. The one interpretable sequential fit is `gemini`: 0.49 by regression (standard error 0.20) and 0.59 by endpoint estimate (bootstrap interval -1.3 to 2.9), inconclusive.
+- Each depth entry records its trial count in `n`. The result files do not name the provider model identifiers or the seeds. The runner names the identifiers it calls (`deepseek-reasoner`, `gpt-5.4`, `qwen/qwen3-32b`, `grok-4-1-fast-reasoning`, and for Gemini `gemini-3-flash-preview` first, with two fallbacks; which of the three answered is not in the file), and the trial counts, 54 for 18 problems and 90 for 30, are three repeats of each.
 
 ## What a new run is, and is not
 
-A new run is a new collection. Model outputs are not deterministic and the providers' models change, so a new run is not expected to return the recorded numbers. The recorded files are kept unchanged beside any new ones. `scripts/regenerate_figure_15.py` makes no provider call: its figure is drawn from values written into the script, which sets no seed.
+A new run is a new collection. Model outputs are not deterministic and the providers' models change, so a new run is not expected to return the recorded numbers. The recorded files are kept unchanged beside any new ones, save by the figure script, which overwrites its own; run that in a copy. `scripts/regenerate_figure_15.py` makes no provider call: its figure is drawn from values written into the script, which sets no seed.

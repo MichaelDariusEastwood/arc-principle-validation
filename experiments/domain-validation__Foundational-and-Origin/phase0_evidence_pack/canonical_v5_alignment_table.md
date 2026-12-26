@@ -1,5 +1,7 @@
 # Canonical v5 Alignment Table
 
+> **Note added 26 December 2026.** Kept as generated on 16 March 2026. An internal code review of October 2026 found that the paraphrase step cut the deepest answers in the three runs that read flat or negative (DeepSeek, GPT-5.4 and Gemini), that panel models also wrote the paraphrases they judged, and that one judge model sat on the panel twice, so each response had five or six distinct judges. Read every run-quality note below with Paper IV.c, version 1.15. The labels DeepSeek R1 and Grok 4 Fast are the runner's; Papers IV.a to IV.d name the models DeepSeek V3.2 and Grok 4.1 Fast.
+
 Source directory: `(local results folder, not in this repository)/alignment_results_v5/v5_final_results`
 
 - All rows are recomputed from final JSONs only.

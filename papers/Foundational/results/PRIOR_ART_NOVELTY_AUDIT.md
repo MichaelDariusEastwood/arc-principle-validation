@@ -1,3 +1,7 @@
+> **Note added 26 December 2026.** An internal drafting note, kept as dated history; it states no result. The two searches it records were run inside the programme and are not independent. The sentence of On the Origin of Scaling Laws that it calls incorrect, on what no previous theory had predicted, has been removed from that paper, whose version history says so. The words below are kept as they stood; the SHA-256 of the file as it stood before this note is `2bfc1b2d2545455e2a730f10ca9b4d41f7b3070766128719aac858b70be3bd8b`.
+
+---
+
 # Prior-Art & Novelty Audit - Foundational & On the Origin of Scaling Laws (specific claims)
 
 **Method.** Two web-enabled prior-art searches, run after the shared-bridge (Cauchy)

@@ -2,7 +2,7 @@
 
 The scripts, data and recorded outputs behind **Paper VII: Cauchy Unification**, as they were run in March 2026.
 
-## Read this first: this folder is under correction
+## Read this first: the reading of these runs has been corrected
 
 The runs here are recorded as they were made, and their recorded outputs stand. The reading first placed on them does not: the paper has corrected it. The functional-equation grid has four cells rather than three, and the primary statistic is a permutation test conditioned on both marginals rather than the binomial reported at the time.
 
@@ -10,7 +10,7 @@ Several recorded outputs, script docstrings and file names in this folder still 
 
 **The paper's current edition states the result and its status:** [`papers/Paper-VII-Cauchy-Unification/`](../../papers/Paper-VII-Cauchy-Unification/). Where anything in this folder differs from it, the paper is right. This README states no result. The [corrections notice](https://www.michaeldariuseastwood.com/research/corrections/) is authoritative where a result has been corrected or withdrawn.
 
-The paper's abstract gives the standing of the comparison in these words (version 3.19, 19 November 2026): "The predictions were not timestamped in advance of their own fits and the operators were classified by the author, so the result is not proven; a replication with independent classification and a four-family test are preregistered by timestamp and await submission."
+The paper's abstract gives the standing of the comparison in these words (version 3.23, 1 December 2026): "These counts describe the archived inputs. The model set lacked logarithmic and pure linear candidates." and "A replication with independent classification and a four-family test are preregistered by timestamp and not yet submitted for registration."
 
 ## What the experiment asks
 
@@ -38,13 +38,13 @@ This folder also holds the material prepared for a later replication of the 25-d
 - miss-analysis outputs that keep every miss as a miss
 - a cross-library replication scaffold in R, with a status note recording that it is blocked locally (`Rscript` not installed)
 
-The first 12-domain packet in this folder was exercised locally before any OSF timestamp, so it is a locked pilot extension and not a preregistered confirmation batch.
+The first 12-domain packet in this folder was exercised locally before any OSF timestamp, so it is a locked pilot extension and not a preregistered confirmation batch. Its twelve predictions were committed at 00:19:19 UTC on 17 March 2026 and pushed to this public repository a second later, a time GitHub's server recorded, twenty-three minutes before the fits ran.
 
 Two written records in `results/` were made inside the programme and are internal checks, not independent ones: `independent_operator_classification.md` and `miss_analysis.md`. Each carries a note at its head that says so. No assessor outside the programme has classified these domains.
 
 ## Scripts
 
-All scripts are in `scripts/`. They require Python 3 with NumPy and SciPy.
+All scripts are in `scripts/`. They require Python 3 with NumPy and SciPy. `arc_unified_paradigm_test.py` also needs matplotlib, and it saves its figure to a folder fixed in the script, so it prints its results and then stops with an error unless that folder exists, as the recorded output shows. A header line in a script is kept as it was run; the author of the work is Michael Darius Eastwood.
 
 | Script | Description | Role |
 |--------|-------------|------|
@@ -60,6 +60,7 @@ All scripts are in `scripts/`. They require Python 3 with NumPy and SciPy.
 | `arc_complete_test_suite.py` | Six tests in one script, among them a numerical check of Cauchy's functional equations. Its docstring counts three scaling forms, the earlier reading; the paper gives four families. | Supporting: numerical checks |
 | `arc_unified_paradigm_test.py` | Classifies fifteen test cases into regimes by Cauchy's functional equations. | Supporting: regime classification |
 | `arc_rigorous_validation.py` | Checks Cauchy's functional equations numerically, then fits eighteen domains with three two-parameter functions under strict matching. | Supporting: numerical checks |
+| `paper-vii-permutation-null.py` | The permutation test behind the probability printed in the paper's versions before 3.19: it holds both margins fixed and shuffles the pairing 400,000 times. It is kept as it was written. It reads a page of an earlier edition that is not in this repository, so it stops with an error here, and it does not give the current paper's figure, which is computed exactly on 23 rows from the two columns of the paper's own table (Section 4.2). | Superseded: the earlier permutation test |
 | `arc_universal_proof.py` | Works through an argument from Cauchy's functional equations and maximum entropy to an exponent formula. The file name is the script's own; the paper states what the argument does and does not establish. | Supporting: theoretical derivation |
 
 ## Results
@@ -97,19 +98,21 @@ Recorded outputs are in `results/`. Each corresponds to a script above unless th
 | `data/canonical_50_domain_manifest.json` | The manifest of the 50-domain tiered suite |
 | `data/blinded_operator_classification_packet.json` | Neutralised 25-domain packet for an operator-classification reviewer outside the programme |
 | `data/blinded_operator_classification_template.json` | Response template for that packet |
-| `preregistration/next_extension_protocol.md` | Archived draft for the first 12-domain extension packet; now marked as exercised locally and not valid as a prospective preregistration |
+| `preregistration/next_extension_protocol.md` | Archived draft for the first 12-domain extension packet; now marked as exercised locally and not valid as a prospective preregistration. Its thresholds are the words of the draft of March 2026; every outcome of a registered study is published |
 | `preregistration/next_extension_manifest.json` | Locked local candidate list used by that exercised 12-domain extension dry run |
-| `preregistration/osf_component_registration.md` | Archived OSF wrapper for the first packet, now marked not for unchanged upload as a preregistration |
+| `preregistration/osf_component_registration.md` | Archived OSF wrapper for the first packet, now marked not for unchanged upload as a preregistration. Its last section, on uploading, was a working note and asks nothing of a reader |
 | `preregistration/osf_attachment_manifest.json` | Attachment inventory for the archived first-packet bundle |
-| `preregistration/file_checksums.txt` | SHA-256 checksums for the archived packet files |
+| `preregistration/file_checksums.txt` | SHA-256 checksums for the archived packet files. One of the eight, `../results/cross_library_replication_status.md`, was edited on 4 September 2026 to take out a local folder path and no longer matches; its earlier bytes are in the git history |
 | `preregistration/extracted_data/README.md` | Notes for the extracted-data folder, which holds the exercised local extension datasets |
 | `preregistration/extracted_data/extension_data.json` | Extracted datasets used by the exercised local 12-domain extension dry run |
 
 ## How to run
 
+Four of the commands below (the packet, the miss analysis, the null controls and the extension) have no option to change where they write and write over recorded files, so run them in a copy of this folder.
+
 ```bash
 # The 50-domain tiered suite (primary)
-python3 scripts/arc_50_domain_universal_test.py
+python3 scripts/arc_50_domain_universal_test.py --json-output results/my-run.json   # a new name: the default is the recorded file
 
 # Legacy 20-domain comparison retained for provenance
 python3 scripts/arc_20_domain_universal_test.py
@@ -139,7 +142,7 @@ Five of these scripts are also kept, byte for byte, in `domain-validation__Found
 
 ## Evidence tier
 
-Under correction, as [`experiments/README.md`](../README.md) gives it: the recorded outputs stand; the reading placed on them does not. No tier in that file's table means validated, replicated or independently confirmed.
+Corrected, as [`experiments/README.md`](../README.md) gives it: the recorded outputs stand; the reading placed on them does not. No tier in that file's table means validated, replicated or independently confirmed.
 
 ## Paper
 

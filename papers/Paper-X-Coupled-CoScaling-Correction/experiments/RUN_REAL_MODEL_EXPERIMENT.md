@@ -195,9 +195,6 @@ it currently demonstrates on the v1 Claude run. The v2 harness reports its own
 
 ## 6. THE CLAIM BOUNDARY — read before writing anything down
 
-This is the rule the whole project is built on. Breaking it destroys the one
-asset that does not come back: credibility with reviewers and funders.
-
 - A **selftest** result is NEVER evidence. Never quote it as data.
 - A **single cheap-engine pilot** earns: *"first real-model signal consistent
   with the coupling mechanism on one model (DeepSeek), pilot-scale."* It does
@@ -207,9 +204,6 @@ asset that does not come back: credibility with reviewers and funders.
   It is not proof of alignment and not proof of the QEC analogy.
 - A **null or not-identifiable** result is reported as such, not buried. That
   honesty is what makes the positive results believable.
-
-If you are drafting a grant or a paper from a run: pitch what you have *plus the
-pre-registered protocol*, never a result you have not actually produced.
 
 ---
 

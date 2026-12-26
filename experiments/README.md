@@ -1,7 +1,8 @@
 # Experiments
 
-Every experiment in the programme, with the code that produced it and the output that
-code recorded. This file is the map: what each folder is, which document it supports,
+The experiments behind the programme's papers, with their code and recorded outputs, and the homes
+of the code of Units 82, 83 and 83b. The registered units' records are on OSF, and Papers VIII and X keep
+their experiments in their own folders. This file is the map: what each folder is, which document it supports,
 and what its evidence is worth.
 
 ## How a folder is named
@@ -9,9 +10,10 @@ and what its evidence is worth.
 `<what-it-measures>__<the-document-it-supports>`
 
 The double underscore separates the two halves. A folder supporting more than one
-document names them together, as `Papers-IV-a-b-c-d` does. Four folders carry no
+document names them together, as `Papers-IV-a-b-c-d` does. Six folders carry no
 document suffix: `shared/` and `arc-scaling-lineage/`, which support no single
-document; `unit-83-counted-p21/`, which holds a registered study unit; and
+document; `unit-82-corrector-panel-independence/`, `unit-83-counted-p21/` and
+`unit-83b-counted-p21-three-providers/`, which each hold a registered study unit; and
 `eden-lab-engine/`, which holds the engine that runs the registered study units from Unit 82 onwards.
 
 ## What a folder contains
@@ -23,36 +25,41 @@ document; `unit-83-counted-p21/`, which holds a registered study unit; and
 | `figures/` | plots generated from `results/`, where the document uses them |
 | `REPRODUCE.md` | how to run it again, and what it needs |
 
-A fresh collection writes a new dated file beside the recorded one.
+A fresh collection writes a new dated file beside the recorded one. Some analysis scripts write to fixed
+names instead, so run those in a copy of their folder; the guides of Papers II and VII name theirs.
 
 ## The experiments
 
 | Folder | Supports | What it measures | Evidence tier |
 |--------|----------|------------------|---------------|
 | `paper-i-foundational__Paper-I` | Paper I | the original ARC Principle validation toolkit | supporting |
-| `paper-ii-compute__Paper-II` | Paper II | sequential against parallel scaling, six models | pilot |
+| `paper-ii-compute__Paper-II` | Paper II | sequential against parallel sampling: one model in January 2026 and five in March 2026 | pilot |
 | `alignment-scaling__Papers-IV-a-b-c-d` | Papers III, IV.a to IV.d | alignment scaling across depth, versions v1 to v5 | pilot |
-| `eden-intervention__Paper-V` | Paper V | the Eden intervention against a control, five analysable runs | pilot, single-scorer, partially blind |
+| `eden-intervention__Paper-V` | Paper V | the Eden intervention against a control, five analysable runs; a later run on one model, with five judges, is in the paper's own `results/` | pilot, single-scorer, partially blind |
 | `honey-architecture__Paper-VI` | Paper VI | the honey architecture in simulation and against live models | mechanistic in simulation, exploratory on live models |
-| `cauchy-unification__Paper-VII` | Paper VII | the cross-domain functional-equation classification | **under correction**, see below |
+| `cauchy-unification__Paper-VII` | Paper VII | the cross-domain functional-equation classification | corrected; see below |
 | `domain-validation__Foundational-and-Origin` | Foundational, On the Origin of Scaling Laws | the dimensional relation across physics and other domains | supporting, mathematical |
-| `blind-prediction-test__Paper-III-and-Foundational` | Paper III, Foundational | a prediction recorded before the outcome was seen, with its forensic analysis | supporting |
+| `blind-prediction-test__Paper-III-and-Foundational` | Paper III, Foundational | a prediction of alpha made before the outcome data were read, on three simulated systems: the predictions failed, and the forensic analysis sets out two confounds in the design | a failed test, kept on the record |
 | `analysis-tools__Cross-Programme` | Papers II, IV.a to IV.d, V | shared analysis code, not a result | tooling |
-| `shared` | all experiments | the gateway adapter the experiment scripts share | tooling |
+| `shared` | none | a gateway client written for the experiment scripts; no script in this repository imports it | tooling |
 | `eden-lab-engine` | Units 82 and 83b, registered study units | the Eden Lab engine they ran on, release 1.1.2 | tooling |
 | `arc-scaling-lineage` | none directly | the four early standalone scaling scripts, kept as a record | superseded |
+| `unit-82-corrector-panel-independence` | Unit 82, a registered study unit | a counted test of corrector-panel independence: the code that ran and a guide to the record of its run on OSF. P17 is refuted by the programme's own run, within the one panel of two that gave a reading (Unit 82), as an excess in joint misses not attributed to shared substrate. | registered |
 | `unit-83-counted-p21` | Unit 83, a registered study unit | a counted test of in-loop correction with depth: the registered code and a guide to the record of its run on OSF | registered |
+| `unit-83b-counted-p21-three-providers` | Unit 83b, a registered study unit | the same counted test as Unit 83 on three providers: the code that ran and a guide to the record of its run on OSF | registered |
 
-## Paper VIII keeps its experiments with the paper
+## Papers VIII and X keep their experiments with the paper
 
-Paper VIII is the one exception to the map above. Its three experiments, the twelve run
+Papers VIII and X are the exceptions to the map above. Paper X's harness, real-model runs and records are in
+`papers/Paper-X-Coupled-CoScaling-Correction/`. Paper VIII's three experiments, the twelve run
 ledgers they wrote, the two tests and the results the paper folder did not already hold sit
 at `papers/Paper-VIII-The-Load-Bearing-Proof/experiments/`, because the paper's own README
 points there and the results those runs produced already live beside it. That folder carries
 its own README, its own `REPRODUCE.md`, and a `MANIFEST.sha256` with one line per file.
-Evidence tier: pilot, unblinded, not replicated.
+Evidence tier: pilot, not replicated. The first experiment was scored by one blinded judge from another
+provider, the second by keywords and the third by deterministic measures.
 
-## Paper VII is under correction
+## The corrections to Paper VII
 
 `cauchy-unification__Paper-VII` records the runs as they were made. The classification
 they were reported under has since been corrected: the functional-equation grid has four
@@ -73,6 +80,7 @@ from this folder.
 | mechanistic | a mechanism demonstrated in a toy system, with no claim about any deployed system |
 | supporting | mathematical or computational validation of a step, not an empirical result |
 | exploratory | pattern-finding, never confirmatory |
+| failed test | a prediction its own test did not bear out, kept on the record |
 | tooling | code used by other experiments, producing no result of its own |
 | superseded | kept for the record, replaced by later work, not to be cited as current |
 

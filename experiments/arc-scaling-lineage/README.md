@@ -17,7 +17,7 @@ that papers cite live in the per-paper folders listed in `../README.md`.
 | `arc_improved_experiment.py` | 648 | a revision of the live run, whose own docstring lists what it changed |
 | `arc_rigorous_experiment.py` | 760 | the last of the four, rebuilt against a stated external methodology |
 
-The adjectives in three of these filenames are the authors' own from the time. They are
+The adjectives in three of these filenames are the author's own from the time. They are
 not a ranking, they carry no evidential weight, and the file called rigorous is not
 thereby more reliable than the others. The names are left as they were written rather
 than tidied, because renaming a file to something more flattering than its history is the

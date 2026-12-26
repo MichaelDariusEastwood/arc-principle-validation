@@ -2,8 +2,8 @@
 
 This change repairs the reference software deposited through public PR #38. It does not change a
 theory prediction, release a deciding instrument, validate an assay, or report an empirical result.
-The original review identified seven defects after the existing 515 tests had passed. That baseline
-was independently rerun successfully before these repairs.
+The original review identified seven defects after the existing 515 tests had passed. The 515
+tests were run again and passed before these repairs.
 
 | Review finding | Repair | Remaining boundary |
 |---|---|---|
@@ -48,8 +48,7 @@ test-only addition grader recognises a restricted authored fixture language with
 submitted source. The test-only calibration record uses explicitly invented counts. Neither is a
 released instrument, real provider result or evidence that any ARC prediction holds.
 
-Apply the same functional changes to the canonical kit and the public copy; preserve their intentional
-publication wording differences. Before a deciding unit adopts this code, record the precise code
+Before a deciding unit adopts this code, record the precise code
 identity, reconcile its charter and schema, supply the validated apparatus and calibration, rerun the
 required verification, and issue a fresh versioned package under the existing defect protocol.
 

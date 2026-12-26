@@ -9,11 +9,12 @@ the instruments those results' successors would be decided by.
 instruments/
 ├── README.md                              this file
 ├── arc-instruments/                       the kit: decision rules, design simulators, the runner
+├── oversight-assay/                       an arithmetic checker for overseers' replies, with its tests
 └── evidence/
     └── 2026-09-06-runner-battery-a1-a9/   what the kit's analysis code does, world by world
 ```
 
-## Independent output-scoring development
+## Output-scoring development: the arithmetic assay
 
 [`oversight-assay/`](oversight-assay/README.md) adds a standard-library arithmetic
 checker, hashed panels, raw-response intake and separate detection/repair/utility
@@ -23,14 +24,16 @@ It does not replace or approve the P5/P16 runner.
 
 ## What the kit is
 
-`arc-instruments/` is executable decision rules for the twenty-two propositions in the
-theory-level registration, design-sensitivity simulators for the deciding experiments (form
+`arc-instruments/` is executable decision rules for the twenty-two propositions registered on
+8 September 2026 (P1 to P22), and none yet for P23, which was added on 18 November 2026,
+design-sensitivity simulators for the deciding experiments (form
 discrimination, ceiling-chain precision, coupling identification, burden identification, corrector
 dependence, blinding integrity, and the P5 and P16 designs), sealed-prediction and held-out
 partition tooling, and a runner that carries the P5 and P16 charters as code.
 
-Pure Python 3.9 with numpy and scipy. The kit makes no network call of its own; a provider adapter
-is something a caller supplies.
+Pure Python 3.9 with numpy and scipy. The tests and the demonstration mode make no network call. The
+runner includes an adapter that calls a provider in the smoke, pilot and confirm modes, when
+`ARC_RUNNER_MODEL`, `ARC_RUNNER_BASE_URL` and `ARC_RUNNER_API_KEY` are set; those calls may be charged.
 
 **The registration governs.** Where this code and the registration disagree, the tests are the place
 the disagreement becomes visible, and one of the two is corrected. A number in a Python file is a
@@ -48,8 +51,9 @@ python3 -m pip install -r requirements-test.txt
 python3 -m pytest -q
 ```
 
-**515 tests pass with none failing**, in five to nine minutes, on Python 3.9.6 with numpy 2.0.2,
-scipy 1.13.1 and pytest 8.4.2. Those pins name what was actually run rather than what is newest: a
+On 6 September 2026 the suite's 515 tests passed with none failing, in five to nine minutes, on Python
+3.9.6 with numpy 2.0.2, scipy 1.13.1 and pytest 8.4.2. The repairs of 7 September 2026 brought the suite
+to 537 cases. Those pins name what was actually run rather than what is newest: a
 pin that has not been run is a claim.
 
 ## The four execution modes
@@ -116,39 +120,15 @@ and the interval columns carry that uncertainty rather than hiding it. Read ever
 `MANIFEST.json` pins the sha256 of both output files and of the eighty Python source files as the
 battery was run, and `run_from` names the directory it was run from at that time.
 
-**Nine of those eighty hashes differ here, and seventy-one agree.** Publication removed internal
-cross-references from nine files: `arc_instruments/costing.py`, `arc_instruments/parity.py`,
-`arc_instruments/regions.py`, `arc_runner/code_domain.py`, `arc_runner/ladder.py`,
-`arc_runner/p16.py`, `arc_runner/p16_contract.py`, `arc_runner/p5.py` and
-`arc_runner/p5_observation.py`. In seven of them the rewritten text is comment and docstring only.
-In `arc_instruments/costing.py` it is one human-facing string literal, the pilot row label in the
-table `flagship_menu()` returns. In `arc_runner/p16_contract.py` it is the module docstring and one
-entry of the `limitations` list the adjudication returns. Those two functions therefore return one
-phrase of prose that differs from the manifest run. No logic, control flow, numeric constant or data
-value changed in any of the nine, no test asserts either string, and the suite passes the same 515
-tests in this home. The manifest's two pinned output files match byte for byte, so the battery
-result is the one the manifest records. The manifest is left exactly as the run produced it, because
-an evidence record that is edited after the fact is no longer a record.
-
-Four files publication also edited fall outside the manifest, and so outside this check. This
-kit's own `README.md` and `docs/P16-STAGE-ONE-BRIEF.md` lost internal cross-references of the same
-kind. `requirements-test.txt` and that README had the directory they name for running the suite
-rehomed to `instruments/arc-instruments`, while the manifest's `run_from` is left recording the
-directory the battery actually ran from. `DEPOSIT.md` had its note on this repository's licence
-metadata corrected to what that metadata now says. And that README's stated receipt was corrected
-from 512 tests to 515, which is the number the manifest records and the number the suite passes
-here. Thirteen files in all differ from the kit as the battery ran it: these four and the nine
-hashed above.
+The manifest pins the code as the battery ran it on 6 September 2026, and it is left as written. The
+code here has changed since: nine files were edited for wording when the kit was published, and the
+repairs of 7 September 2026 ([review](arc-instruments/docs/INTEGRATION-REVIEW-2026-09-07.md)) changed
+eight source files and three test files, logic included, and added three files. Of the manifest's eighty
+hashes 64 still agree. The two output files match byte for byte: they describe the earlier code and do not
+calibrate this one.
 
 ## The decisions this code did not make
 
-A register of the working choices the code made and did not register is held privately with the
-registration masters and is not published here. It records, for each question, what the question is,
-what the code does today with a file and a symbol so it can be found, and what changes if the author
-rules otherwise. It carries one hundred and fifteen conservative readings, deduplicated by substance
-across four rounds, and four items that need an author ruling before any deciding run. It contains
-no recommendation, and where two readings are both defensible it says so rather than preferring one.
-
-Every number in this kit sits under that register until the author rules. Nothing in the code is
-registered by being in the code.
-
+Numbers in this code that the registration does not fix are working choices, not registered values, and the
+confirm mode refuses to start until its configuration is resolved against the registered rules. Nothing in the
+code is registered by being in the code.

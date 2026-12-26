@@ -1,4 +1,6 @@
 > **Note added 26 November 2026.** This file is kept as it has stood since 27 June 2026. Nothing below the line has been changed; the SHA-256 of the file as it stood before this note is `d6117b5252648cef7894894ef566137ca1117f6521cf33825ffe2a3b7dde987a`. The review it records was internal: every step of it was made inside the programme, and its word "independent" describes steps of that review that did not see one another's working, not a reviewer outside the programme. The paper calls it an internal red-team review (version 1.18, Section 9.3). It predates the review of the theorem statements of 19 October 2026, of which the paper says: "A later review of the theorem statements, of 19 October 2026, found limbs that were false as stated or lacked a hypothesis; this version corrects them (Appendix B.4)." Where this report and the paper's current edition differ, the paper is right.
+>
+> **Note added 26 December 2026.** One sentence below, the one after the table of counts that gives the number of distinct defects, was shortened on this date: its words on how the paper had been presented were taken out. Every objection, its severity and its fix stand as they were. The file as it stood before is in this repository's history, with SHA-256 `75b5c231949e1116a9dd1ed2bff0bde51d07e6e4a6d79b7fcacb002cf783c783`.
 
 ---
 
@@ -22,9 +24,7 @@ audit" note refers to.
 
 The load-bearing scientific contribution - the **β > k** stability criterion, derived from the
 master equation and proved in Theorems 1, 3, 4 - is **untouched by every surviving objection**.
-The 21 survivors de-duplicate to ~6 distinct defects, all of which "shrink the marketing, not
-the science": two one-line maths corrections, one headline-wording error, and two over-sold
-framing layers. None required retracting a theorem or re-running a result.
+The 21 survivors de-duplicate to ~6 distinct defects. None required retracting a theorem or re-running a result.
 
 ## The six must-fix defects, and how each was resolved in this version
 

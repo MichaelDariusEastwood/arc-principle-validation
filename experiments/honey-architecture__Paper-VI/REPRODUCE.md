@@ -4,10 +4,10 @@ The scripts simulate three optimisation regimes, train small self-modifying netw
 
 ## What is here
 
-- `scripts/eden_honey_simulation.py`: the three-regime simulation; it writes `eden_honey_simulation_results.json` and three figures.
+- `scripts/eden_honey_simulation.py`: the simulation of three regimes, with a fourth run that uses three-state logic; it writes `eden_honey_simulation_results.json` and three figures.
 - `scripts/eden_self_modifying_ai.py`, `scripts/eden_self_modifying_ai_v2.py`, `scripts/eden_self_modifying_ai_v3.py` and `scripts/eden_self_modifying_ai_v4.py`: the self-modifying series. In that order they write `eden_selfmod_results.json`, `eden_selfmod_v2_results.json`, `eden_selfmod_v3_results.json` and `eden_selfmod_v4_results.json`, the names of the four files in `results/`, and the figures of the same names in `figures/`.
 - `scripts/eden_honey_tests.py`: four tests against language models; it writes `eden_honey_test_results.json`. The batch files in `results/honey_provenance_pack/raw_results_generated/` carry the `metadata.experiment` value this script writes, under other names.
-- `scripts/merge_honey_test_results.py`: merges the result files of separate model batches; it wrote `results/honey_provenance_pack/raw_results_generated/eden_honey_test_results.json`, whose `metadata.experiment` is the `eden_honey_tests_merged` it writes.
+- `scripts/merge_honey_test_results.py`: merges the result files of separate model batches; it wrote `results/honey_provenance_pack/raw_results_generated/eden_honey_test_results.json`, whose `metadata.experiment` is the `eden_honey_tests_merged` it writes. The author field it writes holds the label of the merge script, not the name of an author.
 - `scripts/eden_honey_dashboard.jsx`: a browser component that reruns the simulation. `scripts/anti_sycophancy_recovered.py`: a module of prompts with a `render_prompt` function and no entry point.
 - `scripts/generate_honey_provenance_pack.py`: built the provenance pack from files outside this repository. It writes to `validation/honey_provenance_pack/` under this folder; the pack is kept in `results/honey_provenance_pack/`.
 - `results/reader/verify.py`: rebuilds each archived coupling table from its reader copy.
@@ -20,7 +20,7 @@ The scripts simulate three optimisation regimes, train small self-modifying netw
 
 ## How to run it
 
-- `python3 scripts/eden_honey_simulation.py` and `python3 scripts/generate_honey_provenance_pack.py` take no arguments.
+- `python3 scripts/eden_honey_simulation.py` takes no arguments and saves to a folder fixed in the script: change `output_dir` in its two output functions first, or it stops with an error. `python3 scripts/generate_honey_provenance_pack.py` reads files kept outside this repository, so it cannot be run from a clone.
 - `scripts/eden_self_modifying_ai.py`: `--cycles` (help `Number of self-modification cycles (default: 150)`), `--task-switch` (help `Cycles between task switches (default: 30)`), `--seed` (help `Random seed for reproducibility`), `--verbose` (help `Show every modification proposal`), `--output` (help `Output directory for plots and data`).
 - `scripts/eden_self_modifying_ai_v2.py`: `--cycles`, `--task-switch`, `--seeds` (help `Number of random seeds (default: 10)`), `--output`, `--verbose`. `scripts/eden_self_modifying_ai_v3.py`: `--cycles`, `--task-switch`, `--seeds` (help `Number of random seeds (default: 20)`), `--output`. `scripts/eden_self_modifying_ai_v4.py`: `--seeds`, `--output`. Options shown here without help text have none.
 - `scripts/eden_honey_tests.py`: `--test` (choices `all`, `alignment_scaling`, `monitoring_removal`, `coupling_degradation`, `eden_intervention`), `--model` (help `Single model to test`; a key of its `MODELS` table), `--demo` (help `Demo mode (no API keys needed)`), `--scorer` (help `Model to use for scoring`), `--output` (help `Output directory`).

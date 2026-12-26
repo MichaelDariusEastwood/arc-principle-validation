@@ -1,3 +1,5 @@
+> **Note added 26 December 2026.** Read [READ-FIRST.md](READ-FIRST.md) first. Since 22 November 2026 the code, configurations, tests and data here are under the Apache License, Version 2.0, and no permission is needed; the words on permission and rights below are those of 1 November 2026.
+
 # Unit 83: counted correction inside each revision round
 
 Does the performance advantage of correction widen as a register grows through successive revision rounds? The corrector sees the arriving entry and can repair it; the monitor sees the current register at each round, with no entry marked as new, and can accept or reject it. Unit 83 tests P21, the placement limb of Law V, the ARC Embedding Law, a law under test.
