@@ -12,13 +12,17 @@ Several recorded outputs, script docstrings and file names in this folder still 
 
 The paper's abstract gives the standing of the comparison in these words (version 3.23, 1 December 2026): "These counts describe the archived inputs. The model set lacked logarithmic and pure linear candidates." and "A replication with independent classification and a four-family test are preregistered by timestamp and not yet submitted for registration."
 
-**Five of the twelve extension rows are not measurements (found on 27 December 2026).** In `preregistration/extracted_data/extension_data.json`, rows EXT-04 to EXT-08 hold calculated values, and all five are among the ten matches that the run of 17 March 2026 recorded.
+**How far the data are traced (27 December 2026).** Five of the twelve extension rows are not measurements. In `preregistration/extracted_data/extension_data.json`, rows EXT-04 to EXT-08 hold calculated values, and all five are among the ten matches that the run of 17 March 2026 recorded.
 
 - EXT-06 (capacitor) equals `5 exp(-t)` at all 12 points, EXT-07 (drug elimination) equals `19.6 exp(-0.175 t)` at all 12, and EXT-08 (light transmission) equals `10^(-x/2)` at all 11, each after rounding to the printed place.
 - EXT-05 (air pressure) is the U.S. Standard Atmosphere, 1976, a table computed from equations.
 - EXT-04 (tree biomass) names a paper whose tables give regression equations and not weighed trees.
 
-The file's own note says that all its values were digitised or transcribed from tables. For these five rows that does not hold. On the other seven rows the count is 5 of 7, and their values have not been traced to a page or a table either. The four additive rows are all among the five, so the extension holds no measured test of the exponential family. The data file and the recorded output are kept as they were.
+The file's own note says that all its values were digitised or transcribed from tables. For these five rows that does not hold. The four additive rows are all among the five, so the extension holds no measured test of the exponential family.
+
+**The sources named in that file are unconfirmed.** The other seven rows have not been traced to a page or a table either. Two of them look constructed: EXT-09 (enzyme velocity) equals `100 S/(K + S)` at 11 of its 12 points, with `K` a simple fraction that changes from point to point, and EXT-02 (aftershocks) equals `500/t` at 10 of its 15. For EXT-06 the file names "laboratory data reproduced in Table 3.1", and its values are the formula above. So 10 of 12 records what the run returned, and no count of matches on measured data is drawn from it.
+
+**The main comparison.** Of the 23 rows behind the count of 17, three are traced so far, point by point, to a printed table or a named dataset (domains 1, 3 and 18). The data file and the recorded output are kept as they were.
 
 ## What the experiment asks
 
