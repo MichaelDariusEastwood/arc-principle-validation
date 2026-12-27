@@ -343,7 +343,8 @@ Holds the code of the paper's three experiments and of its blinding instrument, 
 - `code/behavioural-dgm/variants/eden_dgm_v4_tradeoff.py`: the trade-off protocol of the experiment's fourth version, with the portability patch already in it.
 - `code/behavioural-dgm/variants/eden_dgm_v4_1_tradeoff.py`: the same program, with a header comment that describes the patch.
 - `code/behavioural-dgm/variants/eden_dgm_removal_test.py`: the safety-gate removal test, with the portability patch already in it; as deposited it cannot make a call, and the folder's README says why.
-- `code/behavioural-dgm/variants/eden_dgm_removal_test_v1_1.py`: the same program, with a header comment that describes the patch.
+- `code/behavioural-dgm/variants/eden_dgm_removal_test_v1_1.py`: the same program, with a header comment that describes the patch; as deposited it cannot make a call either, and the folder's README says why.
+- `code/behavioural-dgm/public-20-march-2026/eden_dgm_v3_gpt54.py` and `code/behavioural-dgm/public-20-march-2026/eden_dgm_removal_test.py`: the calibrated protocol and the removal test as they were public on 20 March 2026, with the connection helper sound; start from these to repeat either.
 
 **Representational experiment (`code/weight/`)**
 
@@ -392,7 +393,7 @@ Holds the code of the paper's three experiments and of its blinding instrument, 
 - `tests/test_verifier.py`: checks that a policy program compiles and returns its output shape, and that the verifier rejects imports.
 - `tests/test_rollback.py`: checks that rejecting a candidate preserves the parent state.
 
-61 files, all listed.
+63 files, all listed.
 
 Where the result and its status are stated: `papers/Paper-VIII-The-Load-Bearing-Proof/`.
 

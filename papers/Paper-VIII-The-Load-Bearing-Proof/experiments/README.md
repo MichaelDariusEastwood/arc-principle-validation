@@ -174,8 +174,10 @@ as the record holds them and are not repaired.
 Two of the earlier files were found on 27 December 2026 and are added in
 `code/behavioural-dgm/public-20-march-2026/`. They are byte for byte the files that were public
 on 20 March 2026, the day after the version 3 run, in commit
-`8bbe5ca0e8403989c62609f6ec6d4f01e757afa8`. Each differs from the copy in `variants/` in its
-connection lines alone. No earlier copy of `eden_dgm_removal_test_v1_1.py` has been found.
+[`8bbe5ca0e8403989c62609f6ec6d4f01e757afa8`](https://github.com/MichaelDariusEastwood/arc-principle-validation/commit/8bbe5ca0e8403989c62609f6ec6d4f01e757afa8).
+That commit opens on GitHub but is not in the history of `main`, so a clone does not hold it. Each
+file differs from the copy in `variants/` in its connection lines alone: the helper is sound here and calls itself there. (Read in the code; nothing
+was run.) To repeat either experiment, start from these two files. No earlier copy of `eden_dgm_removal_test_v1_1.py` has been found.
 
 | File as public on 20 March 2026 | sha256 |
 |---|---|
