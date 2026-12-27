@@ -22,7 +22,7 @@ The file's own note says that all its values were digitised or transcribed from 
 
 **The sources named in that file are unconfirmed.** The other seven rows have not been traced to a page or a table either. Two of them look constructed: EXT-09 (enzyme velocity) equals `100 S/(K + S)` at 11 of its 12 points, with `K` a simple fraction that changes from point to point, and EXT-02 (aftershocks) equals `500/t` at 10 of its 15. For EXT-06 the file names "laboratory data reproduced in Table 3.1", and its values are the formula above. So 10 of 12 records what the run returned, and no count of matches on measured data is drawn from it.
 
-**The main comparison.** Of the 23 rows behind the count of 17, three are traced so far, point by point, to a printed table or a named dataset (domains 1, 3 and 18). The data file and the recorded output are kept as they were.
+**The main comparison.** The 23 rows behind the count of 17 were compared with the sources they name on 27 December 2026. Five rows are traced (domains 1, 3, 8, 16 and 18), three of them matches. Two are traced in part (domains 2 and 13). Six hold values the named source does not give (domains 6, 10, 11, 12, 17 and 19). Ten are not matched to a source (domains 4, 5, 7, 15 and 20 to 25). So 17 of 23 records what the run returned on the archived inputs, and is not yet evidence from measurements. The data file and the recorded output are kept as they were.
 
 ## What the experiment asks
 
