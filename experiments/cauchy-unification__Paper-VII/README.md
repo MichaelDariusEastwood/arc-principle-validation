@@ -89,6 +89,12 @@ Recorded outputs are in `results/`. Each corresponds to a script above unless th
 | `results_arc_rigorous_validation.txt` | `arc_rigorous_validation.py` |
 | `results_arc_universal_proof.txt` | `arc_universal_proof.py` |
 
+How to read the two probabilities in `null_control_results`. They are printed as `0.000000` because no simulated run
+reached the observed count, and not because the probability is zero. By the usual count, one is added to both sides: with
+10,000 runs the figure is 1 in 10,001, and with 20 runs it is 1 in 21, which is too coarse to show much. The `19/25` in
+that file is the count of an earlier version of the paper. The paper's current text gives its own count and its own
+probabilities. The files stay as they were written.
+
 `results/README.md` explains the reader copies of the two archived result tables. The repository's [`EXPERIMENTS-INDEX.md`](../../EXPERIMENTS-INDEX.md) lists every file of this folder and says what each one is.
 
 ## Data and preregistration assets
