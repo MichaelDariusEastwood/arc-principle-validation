@@ -19,6 +19,8 @@ From the paper (version 8.5):
 
 Version 8.5 reports the registered runs of December 2026, takes version 1.105 of the theory registration, under which P23 is the Protocol’s fifth carrier, and moves the text kept from earlier versions to a companion file; Appendix B records each change. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
+The registered runs on P21 that this version reports: P21 is supported by the programme's own run on the access axis, family-dependent, with its mechanism axis not evaluable and a recovery rule amended mid-run (Unit 83), and was not decided by the second run, whose interval contained the registered tolerance and whose mechanism axis was unsupported (Unit 83b). Results: https://doi.org/10.17605/OSF.IO/98HKR (Unit 83) and https://doi.org/10.17605/OSF.IO/8WBQA (Unit 83b).
+
 The correction record is in the lettered appendices, and the text kept from earlier versions is in the companion file.
 
 ## Files and sources

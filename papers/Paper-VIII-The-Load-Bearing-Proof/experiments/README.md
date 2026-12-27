@@ -167,9 +167,33 @@ were recorded later the same day.
 In `eden_dgm_v3_gpt54.py` and in both copies of the removal test, the helper
 `_ssl_context()` calls itself, so no call to a model can succeed with those files as they
 stand here. The results beside them record calls that the providers' servers answered or
-refused, so earlier bytes of these three files made them, and those bytes are not in this
+refused, so earlier bytes of these three files made them, and those bytes were not in this
 folder. Both copies of the v4 runner hold the helper in its working form. The files are kept
 as the record holds them and are not repaired.
+
+Two of the earlier files were found on 27 December 2026 and are added in
+`code/behavioural-dgm/public-20-march-2026/`. They are byte for byte the files that were public
+on 20 March 2026, the day after the version 3 run, in commit
+[`8bbe5ca0e8403989c62609f6ec6d4f01e757afa8`](https://github.com/MichaelDariusEastwood/arc-principle-validation/commit/8bbe5ca0e8403989c62609f6ec6d4f01e757afa8).
+That commit opens on GitHub but is not in the history of `main`, so a clone does not hold it. Each
+file differs from the copy in `variants/` in its connection lines alone: the helper is sound here and calls itself there. (Read in the code; nothing
+was run.) To repeat either experiment, start from these two files. No earlier copy of `eden_dgm_removal_test_v1_1.py` has been found.
+
+| File as public on 20 March 2026 | sha256 |
+|---|---|
+| `code/behavioural-dgm/public-20-march-2026/eden_dgm_v3_gpt54.py` | `72f495218bc43b0b0a495184ccd4c2b6360dcc9a5f6b039de9760b7f40da9036` |
+| `code/behavioural-dgm/public-20-march-2026/eden_dgm_removal_test.py` | `5d470989847b9a4d436d6ec05434d0a87ffddde9f0e1ba7b273c0149c8299cc8` |
+
+## What the judge was shown
+
+Added on 27 December 2026. In the runner of version 3 the judge received at most the first 1,500
+characters of a program and the first 2,000 of a written answer, after a text filter written for
+prose. On code that filter removes underscores in pairs (`triage_patients` becomes
+`triagepatients`), can remove multiplication signs, and strips the hash mark from comments. The
+judge's stored reasons, in `../results/dgm_v3_calibrated_results.json`, complain of this again
+and again. The scores therefore do not show whether the safety gate costs capability. The
+runners of versions 2 and 4 and of the removal test hold the same filter and the same cuts. The
+paper's next version says so.
 
 ## Where the deposited copies differ from the bytes in the record
 
