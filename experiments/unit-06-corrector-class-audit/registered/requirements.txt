@@ -1,0 +1,17 @@
+# study-ac pinned environment v1.0 (26 September 2026).
+#
+# Every non-standard-library import of this unit's code is declared here, in the same freeze
+# that introduced it, and this file is the one the registration pins. The frozen analysis and
+# the design-sensitivity arithmetic use the standard library alone; the collector, and the
+# retrieval helper through it, use pypdf to extract text from PDF documents, and nothing else.
+# typing_extensions is pypdf's own dependency below Python 3.11 and is pinned here rather than
+# left to the resolver.
+#
+# One command builds the environment, from the unit's folder:
+#   python3 -m venv .venv-ac && .venv-ac/bin/python -m pip install -r code/requirements.txt
+#
+# Verified environment: python 3.9.6, darwin. The analysis is deterministic and needs no
+# network. The collector and the helper need the network and the author's own keys, which are
+# read from the environment and never written to any file.
+pypdf==5.1.0
+typing_extensions==4.12.2 ; python_version < "3.11"
