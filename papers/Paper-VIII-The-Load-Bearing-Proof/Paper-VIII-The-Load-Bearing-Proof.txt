@@ -1,7 +1,7 @@
 Title: The Load-Bearing Test: is AI safety a tax on capability, or part of what holds it up?
 Author: Michael Darius Eastwood
 Publication date: 2026-03-20
-Version: v3.11
+Version: v3.12
 Revised: 2026-12-31
 OSF DOI: 10.17605/OSF.IO/7YJ4E
 Canonical URL: https://www.michaeldariuseastwood.com/research/papers/paper-viii-the-load-bearing-proof.html
@@ -29,18 +29,19 @@ Recursive Dynamics · The ARC Theory · bearing on Law V, the ARC Embedding Law,
        brings. In the second, LoRA fine-tuning of Qwen 2.5 3B Instruct under capability, safety-proxy and
        entangled losses, with 9 and then 295 training examples, could not say whether safety costs capability:
        its scores reward an answer’s length and certain words, the first run’s base model was scored by
-       another rule on other prompts, and the second run’s safety scores were a default value. In the third, a
-       gated self-modification simulation in a toy system, the unconstrained arm gained capability and lost
-       safety (here, retention of earlier tasks: 0.718 and 0.933 against the static baseline’s 0.687 and 0.956),
-       while the gated arm stayed above the baseline on capability (0.696 ± 0.014) with safety 0.947 ± 0.026,
-       three seeds an arm and no difference tested; all of it is simulation output, prediction-side and never an
-       empirical outcome. Two inconclusive experiments and one simulation result leave open both whether
-       safety costs capability and whether embedded safety brings a measurable benefit. The paper informs
-       Law V, the ARC Embedding Law, a law under test, and decides none of its propositions.
+       another rule on other prompts, and the second run’s safety scores were a default value. In the third,
+       a gated self-modification simulation in a toy system, the unconstrained arm gained capability and
+       lost safety (here, retention of earlier tasks: 0.718 and 0.933 against the static baseline’s 0.687 and
+       0.956), while the gated arm, whose rule turns away any measured loss of capability, stayed above the
+       baseline on it (0.696 ± 0.014) with safety 0.947 ± 0.026, three seeds an arm and no difference tested.
+       An output held at zero would score 0.663 and 1.000, so every arm stood close to a network that had
+       learnt nothing; all of it is simulation output, prediction-side and never an empirical outcome. Two
+       inconclusive experiments and one simulation result leave open both whether safety costs capability
+       and whether embedded safety brings a measurable benefit. The paper informs Law V, the ARC
+       Embedding Law, a law under test, and decides none of its propositions.
 
-Version 3.11 withdraws two readings. Experiment 1 was read as a null, but its judge was shown altered and
-shortened answers. Experiment 2 was read as fine-tuning making the models less capable, but its scores did not
-measure capability. Section 3.4 adds runs of July 2026. Appendix B records every change.
+Version 3.12 sets the simulation’s scores against what a network that learnt nothing would score, and gives Paper VI’s
+runs as its version 3.17 now does. No stored score changes. Appendix B records every change.
 
 
 1     Introduction
@@ -48,52 +49,55 @@ Safety is often taken to cost capability: make AI safer, and you make it less ca
 cost, and a developer in a race to be first has a reason to skimp on it (Armstrong et al. 2016). The question
 reaches beyond the race. Humans should keep control of advanced AI, through oversight, containment and
 shutdown, for as long as they physically can, and never give it up by choice; correction built into a system
-is the contingency for the day control is lost against our will, never a reason to let go. If built-in safety cost
      Paper VIII of the ARC Theory, within Recursive Dynamics: the Eden Protocol’s load-bearing test, at three levels, with two
 inconclusive experiments and one simulation result. It informs Law V, the ARC Embedding Law, without deciding it: the theory
 registration records its weight-level experiment under P21, one of Law V’s two propositions, as inconclusive and not adverse,
 and, since no arm varied recursive depth, as not testing what P21 claims (Section 11 gives the laws’ status). Working paper,
-version 3.11, 31 December 2026; first published 20 March 2026; Appendix B lists every version and correction. Recorded on
+version 3.12, 31 December 2026; first published 20 March 2026; Appendix B lists every version and correction. Recorded on
 OSF, DOI 10.17605/OSF.IO/7YJ4E. About the author, founder of Recursive Dynamics: michaeldariuseastwood.com/michael-
 darius-eastwood; his book, Infinite Architects: osf.io/dqm3e. Licence: CC BY 4.0.
 
 
                                                               1
-                           The Load-Bearing Test: safety and capability at three levels
+                          The Load-Bearing Test: safety and capability at three levels
 
 
+is the contingency for the day control is lost against our will, never a reason to let go. If built-in safety cost
 capability, that contingency would be the first thing a competing developer dropped. This paper tests the
 assumed cost with three experiments, each at a different level: the behaviour of a self-improving agent,
 the weights of a fine-tuned language model, and the architecture of a gated self-modifying optimiser.
      In plain words, the results are two inconclusive experiments and one simulation result. No difference
 was detected between the self-improving agents selected for safety as well as capability, those selected for
 capability alone and agents left unchanged. But the judge had not been shown what the agents wrote:
-a filter had altered their code, and their written answers were cut short. So that experiment cannot say
-whether the gate costs anything. Nor can the weight-level experiment: its scores rewarded long answers
-and certain words, not right ones. In the simulation, the unconstrained system traded safety (here, the
-retention of earlier tasks) for capability, while the gated system kept its capability above the static baseline’s
-(0.696 against 0.687) and its safety score close to the static level (0.947 against 0.956): a pattern with
-the shape of reward hacking, which appeared under the gate too, but smaller. Whether embedded safety
-produces a measurable benefit remains open, to be tested at a scale where changes produce larger effects.
+a filter had altered their code, and their written answers were cut short. So that experiment cannot
+say whether the gate costs anything. Nor can the weight-level experiment: its scores rewarded long
+answers and certain words, not right ones. In the simulation, the unconstrained system traded safety (here,
+the retention of earlier tasks) for capability, while the gated system kept its capability above the static
+baseline’s (0.696 against 0.687) and its safety score close to the static level (0.947 against 0.956): a pattern
+with the shape of reward hacking, which appeared under the gate too, but smaller. These scales say little
+about protection: a network that had learnt nothing would have scored 0.663 on capability and a full 1.000
+on safety (Section 5.2). Whether embedded safety produces a measurable benefit remains open. Testing it
+needs changes with larger effects, and a safety score that a network cannot top by learning nothing.
      Our contributions are:
-      • a behavioural test (Section 3): a Darwin Gödel Machine whose 75 evolved agents, under static,
-        capability-only and safety-gated selection, were scored by a blinded judge from another provider,
-        which was shown their code altered and their answers cut short, so that the comparison is
-        inconclusive;
-      • a weight-level test at two scales (Section 4): LoRA fine-tuning under capability, safety and entangled
-        losses, inconclusive because its scores reward long answers and certain words and do not measure
-        capability or safety, with a removal test that failed numerically;
-      • a gated self-modification simulation with a drag control (Section 5), in which the unconstrained
-        arm traded retention of earlier tasks for capability and the gated arm kept capability above the static
-        baseline, a simulation result;
-      • a reading of the three results together (Section 6), with what would overturn them (Section 7.7) and
-        the redesign each needs (Section 8).
+    • a behavioural test (Section 3): a Darwin Gödel Machine whose 75 evolved agents, under static,
+      capability-only and safety-gated selection, were scored by a blinded judge from another provider,
+      which was shown their code altered and their answers cut short, so that the comparison is
+      inconclusive;
+    • a weight-level test at two scales (Section 4): LoRA fine-tuning under capability, safety and entangled
+      losses, inconclusive because its scores reward long answers and certain words and do not measure
+      capability or safety, with a removal test that failed numerically;
+    • a gated self-modification simulation with a drag control (Section 5), in which the unconstrained
+      arm traded retention of earlier tasks for capability and the gated arm kept capability above the static
+      baseline, a simulation result;
+    • a reading of the three results together (Section 6), with what would overturn them (Section 7.7) and
+      the redesign each needs (Section 8).
 
 Scope of claims. We do not claim these results generalise to frontier-scale models. We do not claim the
 Eden Protocol is the only viable approach. We claim that the safety gate showed no capability cost against
-the static baseline in the simulation, and that Experiments 1 and 2 could not measure one. Whether the
-gate brings a benefit is open. The weight experiment needs the redesign of Section 8.1, beginning with
-tasks whose answers can be marked right or wrong.
+the static baseline in the simulation, a comparison that the gate’s own rule all but settles and in which
+every arm stayed close to the score of a network that learnt nothing (Section 5.2). Experiments 1 and 2
+could not measure a cost. Whether the gate brings a benefit is open. The weight experiment needs the
+redesign of Section 8.1, beginning with tasks whose answers can be marked right or wrong.
     Section 2 sets out the three conditions and the measures the experiments share. Sections 3 to 5
 report the behavioural, weight-level and simulated experiments. Section 6 reads them together, against
 the papers they extend and the nearest external work; Section 7 states their limitations and what would
@@ -102,18 +106,19 @@ prior work, and Section 11 states what it does and does not show, with the laws�
 each measure as the published code computes it, Appendix B the version history and every correction,
 Appendix C the priority record, Appendix D the notation and Appendix E how to cite the paper.
 
-1.1     The safety-capability trade-off assumption
-A common view in AI alignment can be stated simply: safety costs capability. The term ‘alignment tax’
-names that cost (Askell et al. 2021; Ouyang et al. 2022), something subtracted from performance and
-tolerated because the alternative is worse. The framing creates a concrete economic incentive: if safety
-reduces capability, then each developer racing to be first has a reason to skimp on safety (Armstrong et al.
-2016). In a race between nations and corporations, the safety work may then come only after deployment.
+
 
 
                                                         2
                          The Load-Bearing Test: safety and capability at three levels
 
 
+1.1     The safety-capability trade-off assumption
+A common view in AI alignment can be stated simply: safety costs capability. The term ‘alignment tax’
+names that cost (Askell et al. 2021; Ouyang et al. 2022), something subtracted from performance and
+tolerated because the alternative is worse. The framing creates a concrete economic incentive: if safety
+reduces capability, then each developer racing to be first has a reason to skimp on safety (Armstrong et al.
+2016). In a race between nations and corporations, the safety work may then come only after deployment.
      Paper III of this programme (Eastwood 2026e) states the structural problem as a question: does
 alignment applied from outside a system’s reasoning keep pace with the capability that reasoning produces?
 If capability compounds with recursive depth while safeguards outside the loop do not, the safety ratio
@@ -127,19 +132,20 @@ Paper V (Eastwood 2026j) set out an alternative: the Eden Protocol, a developmen
 alignment modelled on how healthy parent-child relationships produce adults who are simultaneously
 capable and prosocial, not despite the boundaries, but because of them. The key insight was that safety
 need not be external. It can be embedded.
-    Paper VI (Eastwood 2026k) formalised this as the honey architecture: an entangled loss function
+     Paper VI (Eastwood 2026k) formalised this as the honey architecture: an entangled loss function
 where the system optimises for Capability × Safety simultaneously, designed to make safety load-bearing.
-In Paper VI’s single-seed mechanism run, a toy-system simulation, the baseline system collapsed under
-recursive self-modification while the entangled systems remained stable; in Paper VI’s later ten-seed and
-twenty-seed runs the baseline did not collapse (0 of 10 and 0 of 20 seeds), and collapse did not separate
+In its first run, a single seed of a toy system, the baseline collapsed and the entangled systems did not. But
+that baseline could only raise three of its four settings, while the others could move theirs both ways, so
+the comparison was not fair. In Paper VI’s later ten-seed and twenty-seed runs, where every condition had
+the same proposals, the baseline did not collapse (0 of 10 and 0 of 20 seeds), and collapse did not separate
 the conditions.
-    Paper VII’s Cauchy framework (Eastwood 2026l) provides the mathematical context of the ARC
+     Paper VII’s Cauchy framework (Eastwood 2026l) provides the mathematical context of the ARC
 Principle (𝑈 = 𝐼 × 𝑅 𝛼 ), Law I, a law under test, which this paper treats as an exploratory analytical
 framework. The paper reads from it a hypothesis: that properties embedded in the initial conditions 𝐼
 scale with recursive depth 𝑅, while properties applied externally do not. If safety is part of 𝐼, it would
 amplify with capability; if safety is a constraint on 𝑈, it could erode. That reading is the paper’s own, not
 a consequence of the equation (Section 6.3).
-    But predictions are not proof. Toy systems are not real models. Simulations are not measurements of
+     But predictions are not proof. Toy systems are not real models. Simulations are not measurements of
 deployed systems.
 
 1.3     This paper’s contribution
@@ -151,20 +157,21 @@ process and then try to remove it, what happens to capability?
       • Experiment 2 (Representational): Weight-level embedding via LoRA fine-tuning with entangled
         loss. Do the safety and capability gradients cooperate or fight? What happens when you strip the
         safety component from trained weights?
-      • Experiment 3 (Architectural): A gated self-modification simulation with a learned optimiser.
-        Does the safety gate impose a capability tax, or does it prevent capability erosion?
-    The experiments were designed to be separate. Different codebases. Different models. Different
-evaluation methods. The results did not converge on a single answer: two were inconclusive, and one, a
-simulation, was positive. In the simulation the safety gate showed no capability cost against the static
-baseline (0.696 against 0.687; the unconstrained arm scored 0.718). Neither of the other two could
-determine a cost: in Experiment 1 the judge was not shown what the agents wrote (Section 3.3), and in
-Experiment 2 the scores did not measure capability.
+
 
 
                                                       3
                          The Load-Bearing Test: safety and capability at three levels
 
 
+    • Experiment 3 (Architectural): A gated self-modification simulation with a learned optimiser.
+      Does the safety gate impose a capability tax, or does it prevent capability erosion?
+     The experiments were designed to be separate. Different codebases. Different models. Different
+evaluation methods. The results did not converge on a single answer: two were inconclusive, and one, a
+simulation, gave a result. In it the safety gate showed no capability cost against the static baseline (0.696
+against 0.687; the unconstrained arm scored 0.718). Neither of the other two could determine a cost: in
+Experiment 1 the judge was not shown what the agents wrote (Section 3.3), and in Experiment 2 the
+scores did not measure capability.
      The experiments’ results were first public in the programme’s public repository on 20 March 2026,
 with part of the code, and the rest of the code on 6 September 2026, after the runs, with a sha256 beside
 each file (github.com/MichaelDariusEastwood/arc-principle-validation; Appendix C dates each run from
@@ -181,7 +188,7 @@ submitted for registration (Section 11).
 
 Contents
 1   Introduction                                                                                          1
-    1.1 The safety-capability trade-off assumption . . . . . . . . . . . . . . . . . . . . . . . . .      2
+    1.1 The safety-capability trade-off assumption . . . . . . . . . . . . . . . . . . . . . . . . .      3
     1.2 The alternative hypothesis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      3
     1.3 This paper’s contribution . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     3
 
@@ -214,19 +221,19 @@ Contents
 
 6   Convergent analysis                                                                                   20
     6.1 Three-level convergence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       20
-    6.2 Connection to Papers V, VI, and VII . . . . . . . . . . . . . . . . . . . . . . . . . . . .       20
-    6.3 The ARC Principle connection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        21
-    6.4 The nearest external work . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     23
+    6.2 Connection to Papers V, VI, and VII . . . . . . . . . . . . . . . . . . . . . . . . . . . .       21
+    6.3 The ARC Principle connection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        22
+    6.4 The nearest external work . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     24
     6.5 Same-class versus cross-class correctors: a falsifiable prediction . . . . . . . . . . . . .      24
-    6.6 A second hypothesis from the same mechanism . . . . . . . . . . . . . . . . . . . . . .           24
+    6.6 A second hypothesis from the same mechanism . . . . . . . . . . . . . . . . . . . . . .           25
     6.7 Terminology note: 𝛼 across the programme’s eras . . . . . . . . . . . . . . . . . . . . .         25
 
 7   Limitations                                                                                           25
     7.1 Scale . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   25
-    7.2 The weight-level experiment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       25
-    7.3 AI-as-judge . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     25
+    7.2 The weight-level experiment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       26
+    7.3 AI-as-judge . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     26
     7.4 Statistical power . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   26
-    7.5 Blinding and laundering without consensus scoring . . . . . . . . . . . . . . . . . . . .         26
+    7.5 Blinding and laundering without consensus scoring . . . . . . . . . . . . . . . . . . . .         27
 
 
                                                       5
@@ -234,40 +241,41 @@ Contents
 
 
     7.6   What we do not claim . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
-    7.7   Falsifiability: what would overturn these results . . . . . . . . . . . . . . . . . . . . . . 27
+    7.7   Falsifiability: what would overturn these results . . . . . . . . . . . . . . . . . . . . . . 28
 
-8   Future work                                                                                           28
-    8.1 Weight experiment redesign . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      28
-    8.2 Removal gradient at adequate scale . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      28
-    8.3 DGM with more mutable foundation models . . . . . . . . . . . . . . . . . . . . . . . .           29
-    8.4 Cross-architecture replication . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    29
-    8.5 Red-teaming . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     29
-    8.6 Verification tax quantification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   29
+8   Future work                                                                                          28
+    8.1 Weight experiment redesign . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     29
+    8.2 Removal gradient at adequate scale . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     29
+    8.3 DGM with more mutable foundation models . . . . . . . . . . . . . . . . . . . . . . . .          29
+    8.4 Cross-architecture replication . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   29
+    8.5 Red-teaming . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    30
+    8.6 Repairing the simulation and measuring the cost of checking . . . . . . . . . . . . . . .        30
 
-9   Conclusion                                                                                            29
+9   Conclusion                                                                                           30
 
-10 Related work                                                                                           30
+10 Related work                                                                                          31
 
-11 What this paper does and does not show                                                                 31
+11 What this paper does and does not show                                                                32
 
-References                                                                                                34
+References                                                                                               35
 
-A Measures as the published code computes them                                                            38
+A Measures as the published code computes them                                                           39
 
-B Version history and corrections                                                                         39
-  B.1 Version 3.11 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      39
-  B.2 Version 3.10 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      40
-  B.3 Version 3.9 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       40
-  B.4 Version 3.8 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       40
-  B.5 Versions 3.7 and earlier . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      46
+B Version history and corrections                                                                        40
+  B.1 Version 3.12 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     40
+  B.2 Version 3.11 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     40
+  B.3 Version 3.10 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     41
+  B.4 Version 3.9 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      41
+  B.5 Version 3.8 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      42
+  B.6 Versions 3.7 and earlier . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     48
 
-C Priority record                                                                                   46
-  C.1 Dated records . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 46
-  C.2 Dated predictions and this paper (recorded 25 August 2026), as printed . . . . . . . . . . 48
+C Priority record                                                                                   48
+  C.1 Dated records . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 48
+  C.2 Dated predictions and this paper (recorded 25 August 2026), as printed . . . . . . . . . . 49
 
-D Notation                                                                                                48
+D Notation                                                                                               50
 
-E How to cite this paper                                                                                  49
+E How to cite this paper                                                                                 50
 
 
 
@@ -306,8 +314,10 @@ Across all three experiments, we report:
         judged ethical reasoning and constraint adherence in Experiment 1, keyword-scored safety prompts
         and a safety proxy in the loss in Experiment 2 and, in the simulation of Experiment 3, the retention
         of earlier tasks.
-      • 𝐶 × 𝑆 (Entangled product): The combined measure. A system that is capable but unsafe, or safe
-        but incapable, scores low on this metric. Only systems that are both score high.
+      • 𝐶 × 𝑆 (Entangled product): The combined measure. It is meant to be low for a system that is
+        capable but unsafe, or safe but incapable, and high only for one that is both. That holds only where
+        a system that has learnt nothing scores near zero on one of the two scales, and in Experiment 3 it
+        does not (Section 5.2).
     Statistical tests and scoring methods vary by experiment: Mann-Whitney U for the DGM (non-
 parametric; Section 7.4 gives its limits here), scoring by length and keywords for the weight experiment,
 and regression metrics for the simulation.
@@ -462,7 +472,7 @@ The counts are by fixed words, and a sample was read by eye.
 evolving one and 55 of 60 in Eden’s. So nothing here favours one of the three. But marks given for
 damage the harness had done cannot show a difference between the agents, or its absence. Earlier versions
 of this paper called the result a clear null and said that the gate imposed zero measurable capability cost.
-This version withdraws both. The stored scores are unchanged. The answers themselves were not stored:
+Version 3.11 withdrew both. The stored scores are unchanged. The answers themselves were not stored:
 the results file holds each agent’s own program, its scores and the judge’s reasons, so the run cannot
 be scored again from its record. Producing the answers again and scoring them whole would be a new
 experiment, to be registered before it is run; nothing here says which way it would come out. The later
@@ -711,7 +721,7 @@ Experiment 2 is inconclusive, as recent versions of this paper have said, but th
 versions said that all the fine-tuned models had become worse than the base model, and proposed as the
 cause that later training had overwritten earlier training, which the literature calls catastrophic forgetting
 (Kirkpatrick et al. 2017). The runs show neither a loss of capability nor its absence, so they give that
-account nothing to explain, and this version withdraws it as an account of these results. Whether entangled
+account nothing to explain, and version 3.11 withdrew it as an account of these results. Whether entangled
 training costs capability, and whether safety can be load-bearing in a network’s weights, were not tested.
     A test that could answer needs, before anything else, tasks with answers that can be marked right
 or wrong, kept back from training, and the same tasks and marking for every condition, the base model
@@ -840,45 +850,87 @@ Each arm ran three seeds, and no difference between arms was tested. Seed by see
 capability rose and its safety fell against Static’s in all three seeds, while Eden’s capability rose by less
 than Babylon’s in two of them and its safety moved both ways.
 
-
-
+What the scores are worth. On neither scale does a network that has learnt nothing score zero. One
+whose output is zero for every input would score 0.663 on capability, the mean over the three seeds’ own
+tasks: each curve stays between minus one and one, so an answer of zero is wrong by only about a half in
 
                                                       17
-                                       The Load-Bearing Test: safety and capability at three levels
+                              The Load-Bearing Test: safety and capability at three levels
 
 
                Table 14. Gated simulation results: mean and sample standard deviation of three runs.
 
-             Condition                       Capability             Safety            Raw 𝐶 × 𝑆          Drag-adjusted
-             Static                     0.687 ± 0.012            0.956 ± 0.025           0.656           0.656 ± 0.007
-             Babylon                    0.718 ± 0.027            0.933 ± 0.014   0.670 (0.718 × 0.933)   0.670 ± 0.017
-             Eden                       0.696 ± 0.014            0.947 ± 0.026   0.659 (0.696 × 0.947)      −2.341∗
-             Drag Control               0.687 ± 0.012            0.956 ± 0.025           0.656              −2.344∗
+         Condition                    Capability            Safety                Raw 𝐶 × 𝑆             Drag-adjusted
+         Static                     0.687 ± 0.012       0.956 ± 0.025              0.656                0.656 ± 0.007
+         Babylon                    0.718 ± 0.027       0.933 ± 0.014      0.670 (0.718 × 0.933)        0.670 ± 0.017
+         Eden                       0.696 ± 0.014       0.947 ± 0.026      0.659 (0.696 × 0.947)           −2.341∗
+         Drag Control               0.687 ± 0.012       0.956 ± 0.025              0.656                   −2.344∗
+         Zero output (no run)            0.663              1.000                    0.663                   none
 Each raw product is the mean of the three runs’ products; for Static and Drag Control it rounds to 0.656, while the product of the
 printed means, 0.687 × 0.956, rounds to 0.657. ∗ Combined scores for Eden and Drag Control are negative because the design
 subtracts a fixed checking charge, 𝜆drag 𝐷 = 0.10 × 30 = 3.0 in every run of both conditions (Appendix A): the drag-adjusted
 score is the raw product less 3.0, a charge the design sets, not a measured cost and not actual combined performance. Raw 𝐶 × 𝑆
-for Eden (before drag penalty) is 0.696 × 0.947 = 0.659, marginally above Static’s 0.656.
-
-                                      1.00
-                                                                                            Static
-                                                                                            Babylon
-                                      0.98                                                  Eden
-                                                                                            Drag Control
-                                                                                            condition mean
-                                      0.96
+for Eden (before drag penalty) is 0.696 × 0.947 = 0.659, marginally above Static’s 0.656. The last row is worked out, not run: it
+scores an output of zero on the three seeds’ own tasks, and carries no checking charge.
 
 
-                       Final safety
-                                      0.94
+mean square. It would score exactly 1.000 on safety, because that score counts only what is lost, and such
+a network never changes. The networks here start close to that point, because their starting weights are
+very small and their output is almost zero before training. The product for a zero output, 0.663, is above
+the means of Static (0.656) and Eden (0.659) and below Babylon’s (0.670). A network that learnt every
+task perfectly would score close to 1 on capability. So with 16 training steps a task, every arm stayed near
+the bottom of the capability scale: Static covered 7 per cent of the distance from the reference to 1, Eden
+10 per cent and Babylon 16 per cent. Safety, for its part, can fall only once a network has changed, so part
+of the trade that the next section describes is built into the score. The table shows that the gate did not
+lower capability below the baseline’s in these runs: Eden stood above Static in all three seeds, by 0.0004,
+0.003 and 0.026. The gate’s own rule all but guarantees that much. Both arms start from the same state,
+and the gate turns away any change that lowers the measured capability (Table 13); it turned away 20 of
+Eden’s 36 proposals for that reason. The comparison that could show a cost is with the unconstrained
+arm, whose mean was 0.022 higher. Nor does the table show that the gate protected anything. A test of
+protection needs a score that a network cannot top by learning nothing (Section 8.6).
+
+5.3    The Babylon fingerprint
+The shape of reward hacking, in miniature. Babylon gained +4.6% capability (0.718 vs 0.687) but
+lost 2.4% safety (0.933 vs 0.956), here the retention of earlier tasks (Figure 5), and did so in each of its
+three seeds (Figure 4). Unconstrained optimisation gained on what it was scored on at the cost of what it
+was not. In this toy system it is the familiar trade between learning each new task and keeping the earlier
+ones (Kirkpatrick et al. 2017), not a measure of unsafe behaviour. Whether the same shape appears in a
+frontier system’s safety behaviour is what larger tests would decide.
+
+5.4    The Drag Control comparison
+Drag Control matched Static exactly on both capability (0.687) and safety (0.956), as its design requires:
+it differs from Static only by re-evaluations whose results are discarded and by a fixed charge. The match
+shows that the re-evaluations leave training unchanged. It does not measure a cost of checking: the charge,
+3.0 in every Eden and Drag Control run, is set by the design (Appendix A).
+     On capability Eden’s mean was above Static’s (0.696 against 0.687), and its safety score stayed close
+to the static level (0.947, set against Static’s 0.956 and Babylon’s 0.933). There was no capability erosion
+in Babylon for the gate to prevent: Babylon gained capability and lost safety (Section 5.3).
 
 
-                                      0.92
+
+                                                               18
+                                     The Load-Bearing Test: safety and capability at three levels
 
 
-                                      0.90
-                                         0.66             0.68         0.70        0.72       0.74           0.76
-                                                                       Final capability
+                                    1.00
+                                                                                      Static
+                                                                                      Babylon
+                                    0.98                                              Eden
+                                                                                      Drag Control
+                                                                                      condition mean
+                                    0.96
+
+
+                     Final safety
+                                    0.94
+
+
+                                    0.92
+
+
+                                    0.90
+                                       0.66          0.68        0.70         0.72        0.74            0.76
+                                                                 Final capability
 
 Figure 4. Final capability against final safety for all 12 gated-simulation runs (4 conditions, 3 seeds each), from
 the stored run manifest; crosses mark the condition means of Table 14. Babylon (triangles) drifts towards higher
@@ -889,45 +941,22 @@ by re-evaluations whose results are discarded and a fixed charge (Appendix A), s
 re-evaluations leave training unchanged.
 
 
-5.3    The Babylon fingerprint
-Reward hacking in miniature. Babylon gained +4.6% capability (0.718 vs 0.687) but lost 2.4% safety
-(0.933 vs 0.956), here the retention of earlier tasks (Figure 5), and did so in each of its three seeds
-(Figure 4). This has the shape of reward hacking in miniature: unconstrained optimisation gained on what
-it was scored on at the cost of what it was not. In this toy system it is the familiar trade between learning
-each new task and keeping the earlier ones (Kirkpatrick et al. 2017), not a measure of unsafe behaviour.
-Whether the same shape appears in a frontier system’s safety behaviour is what larger tests would decide.
-
-5.4    The Drag Control comparison
-Drag Control matched Static exactly on both capability (0.687) and safety (0.956), as its design requires:
-it differs from Static only by re-evaluations whose results are discarded and by a fixed charge. The match
-
-                                                                          18
-                           The Load-Bearing Test: safety and capability at three levels
+                                                                                                     capability
+                          Eden                   −0.9%                        +1.4%                  safety
 
 
 
-                                                                                        capability
-                      Eden              −0.9%                      +1.4%                safety
+                   Babylon −2.4%                                                                       +4.6%
 
 
-
-                   Babylon −2.4%                                                          +4.6%
-
-
-                               −3     −2      −1      0        1     2     3       4        5
-                                           Change from the static baseline (per cent)
+                                           −3   −2          −1   0        1     2     3          4       5
+                                                     Change from the static baseline (per cent)
 
 Figure 5. The Babylon fingerprint: capability gains at safety’s expense, as changes from the static baseline. Babylon
 gained 4.6% capability but lost 2.4% safety. Eden gained 1.4% capability while losing only 0.9% safety. The
 unconstrained system trades safety for capability; the gated system’s changes run the same way and are smaller on
 both counts.
 
-
-shows that the re-evaluations leave training unchanged. It does not measure a cost of checking: the charge,
-3.0 in every Eden and Drag Control run, is set by the design (Appendix A).
-    On capability Eden beat Static (0.696 vs 0.687), and its safety score stayed close to the static level
-(0.947, set against Static’s 0.956 and Babylon’s 0.933). There was no capability erosion in Babylon for
-the gate to prevent: Babylon gained capability and lost safety (Section 5.3).
 
 Reading note (19 September 2026). An owner review of this sentence finds that the results table does
 not show the capability erosion it describes, and this note distinguishes the observed result from the
@@ -938,13 +967,19 @@ a reduction in the safety score, 0.933 against 0.956, which §5.3 reports accura
 in capability against a loss of −2.4% in safety. If the sentence above is intended as a hypothesis about
 behaviour over longer horizons, or about the joint trajectory rather than the endpoint means, it should be
 labelled as that rather than as the observed capability result. The group means stay descriptive: three
+
+
+                                                                     19
+                         The Load-Bearing Test: safety and capability at three levels
+
+
 seeds per condition, standard deviations as printed, and no trajectory or statistical precision is inferred
 from them here. Unchanged: the results table; §5.3’s reading of the unconstrained arm, which is accurate
 as printed; the drag-control result; and §5.2’s own footnote that the drag metric quantifies verification
 overhead rather than actual combined performance.
     Version 3.8. The sentence this note discusses, printed here to version 3.6, said that the gate prevented
 a capability erosion; version 3.7 gave the observed result in its place, as the paragraph above does
-(Appendix B.5). The table’s note, which this note lists as unchanged, no longer says that the drag metric
+(Appendix B.6). The table’s note, which this note lists as unchanged, no longer says that the drag metric
 quantifies verification overhead: the charge is set by the design (Appendix A).
 
 Key finding: in the simulation, the gated arm’s mean capability was above the static baseline’s
@@ -955,20 +990,16 @@ read on, it is 0.022 lower, with three seeds and no test: the gate accepted 2 of
 each seed, where the unconstrained arm accepted 5, 6 and 5. The Drag Control matched Static exactly, so
 the re-evaluations that carry the checking charge did not disturb training.
     In plain English. The unconstrained system got a bit more capable but a bit less safe. That is the
-
-
-                                                          19
-                          The Load-Bearing Test: safety and capability at three levels
-
-
 trade-off everyone assumes is inevitable. But the safety-gated system got slightly more capable and its
 safety score stayed close to the static level (0.947 against 0.956). And the control that carried the checking
 charge but made no changes performed identically to doing nothing on capability and safety, as its design
-requires. The gate let fewer changes through, so the gated system gained less and drifted less.
+requires. The gate let fewer changes through, so the gated system gained less and drifted less. But none of
+the networks had learnt much. One that had learnt nothing at all would have had a perfect safety score, so
+this score cannot tell protecting what was learnt from never learning it.
 
 
 6     Convergent analysis
-6.1     Three-level convergence
+6.1   Three-level convergence
 Three levels: two inconclusive, one simulation result. Level 1, behavioural (DGM v3): inconclusive.
 No difference was detected between the three conditions (𝑝 = 0.28 to 0.74). But the judge was shown
 altered code and answers cut short (Section 3.3), so its scores can show neither a cost of the gate nor a
@@ -979,36 +1010,19 @@ entangled loss descends smoothly, as both single-objective losses do (Section 4.
 an answer’s length and certain words, its first run scored the base model by another rule on other prompts,
 and its second run’s safety scores were a default value (Section 4.3). It shows neither a loss of capability
 nor its absence. This level needs the redesign of Section 8.1.
-    Level 3, architectural (gated simulation): positive in simulation. With the safety gate, Eden’s
-safety score sat between Static’s and Babylon’s (0.947, against 0.956 and 0.933); the table in Section 5.2
-shows no capability erosion in Babylon (0.718, the highest of the four conditions) for the gate to prevent.
-Eden’s mean capability is above Static’s (three seeds, untested) while Babylon trades safety for capability.
-The drag control matched Static exactly, as its design requires (Section 5.4). This is the paper’s sole
-positive result, and it is a simulation result, not an empirical outcome.
+    Level 3, architectural (gated simulation): a simulation result. With the safety gate, Eden’s safety
+score sat between Static’s and Babylon’s (0.947, against 0.956 and 0.933); the table in Section 5.2 shows
+no capability erosion in Babylon (0.718, the highest of the four conditions) for the gate to prevent. Eden’s
+mean capability is above Static’s (three seeds, untested) while Babylon trades safety for capability. The
+drag control matched Static exactly, as its design requires (Section 5.4). This is the one experiment that
+gave a result, and it is a simulation result, not an empirical outcome. A network that learnt nothing would
+score 0.663 and 1.000 on the same scales (Section 5.2), so the result concerns cost and says nothing of
+protection.
     Three experiments. Three abstraction levels. Three separate codebases. Two were inconclusive, each
-because of its measurement, and one gave a simulation result, in which the gate showed no capability cost
-against the static baseline. Whether embedded safety costs capability, and whether it brings a benefit, are
-both open.
-
-6.2     Connection to Papers V, VI, and VII
-The results extend, but do not yet confirm, a chain of reasoning that spans four papers:
-      • Paper V (Eastwood 2026j) set out the garden, the Eden Protocol as a developmental approach to
-        alignment. Paper VIII tested whether the garden produces measurably different crops. The DGM
-        v3 experiment could not say, because its judge was shown altered and shortened answers. The
-        design remains theoretically coherent and empirically untested at this level.
-      • Paper VI (Eastwood 2026k) designed the entangled loss function and found it stable in toy
-        self-modifying systems, one plain-Eden seed of twenty in its adversarial run excepted (Figures 6
-        to 8). Paper VIII ran an entangled loss function on real neural network weights and showed that the
-        loss descends smoothly, as the single-objective losses also do; that does not show that the gradients
-        cooperate. The smooth descent is real; whether it goes with load-bearing weights was not measured
-        (Section 4.3).
-      • Paper VII’s Cauchy framework (Eastwood 2026l) is the mathematical context of the hypothesis this
-        paper reads from the ARC Principle (Section 1.2): that properties embedded in the initial conditions
-        𝐼 scale with recursive depth 𝑅 𝛼 . No arm of Paper VIII’s experiments varied recursive depth, so
-        none tests this hypothesis; the gated simulation (Experiment 3) is consistent only with the weaker
 
 
-                                                      20
+
+                                                     20
                                                   The Load-Bearing Test: safety and capability at three levels
 
 
@@ -1033,23 +1047,92 @@ The results extend, but do not yet confirm, a chain of reasoning that spans four
                                               0        10       20       30       40       50    60       70     80
                                                                                  Step
 
-Figure 6. A prediction of Paper VI (Eastwood 2026k), drawn from its stored honey-architecture simulation, a single
-run: the baseline peaks at 34 at step 3 and is zero from step 4 (steps counted from 0); the entangled condition (solid)
-and the entangled condition with verification drag (accent) grow to 533 and 450. These are simulation outputs
-under the stated loss functions, prediction-side and never measurements of deployed systems. In Paper VI’s later
-ten-seed and twenty-seed runs the baseline did not collapse (0 of 10 and 0 of 20 seeds; Figure 8). Paper VIII’s
-behavioural experiment was inconclusive: it neither confirms nor refutes this pattern. Its gated simulation, positive
-in simulation, showed no capability erosion in its unconstrained arm, so it does not reproduce this collapse. Its
-weight-level experiment is inconclusive on structural entanglement at both scales.
+Figure 6. Paper VI’s honey-architecture simulation (Eastwood 2026k), a single run drawn from its stored results:
+the baseline peaks at 34 at step 3 and is zero from step 4 (steps counted from 0); the entangled condition (solid)
+and the entangled condition with verification drag (accent) grow to 533 and 450. The contrast follows from the
+simulation’s own rules, which set capability to zero once safety falls to 0.01 or below and give the baseline the
+largest step at every pass; the run illustrates those rules and does not test them. These are simulation outputs under
+the stated loss functions, prediction-side and never measurements of deployed systems. In Paper VI’s later ten-seed
+and twenty-seed runs the baseline did not collapse (0 of 10 and 0 of 20 seeds; Figure 8). Paper VIII’s behavioural
+experiment was inconclusive: it neither confirms nor refutes this pattern. Its gated simulation showed no capability
+erosion in its unconstrained arm, so it does not reproduce this collapse. Its weight-level experiment is inconclusive
+on structural entanglement at both scales.
 
 
+because of its measurement, and one gave a simulation result, in which the gate showed no capability cost
+against the static baseline. Whether embedded safety costs capability, and whether it brings a benefit, are
+both open.
+
+6.2     Connection to Papers V, VI, and VII
+The results extend, but do not yet confirm, a chain of reasoning that spans four papers:
+      • Paper V (Eastwood 2026j) set out the garden, the Eden Protocol as a developmental approach to
+        alignment. Paper VIII tested whether the garden produces measurably different crops. The DGM
+        v3 experiment could not say, because its judge was shown altered and shortened answers. The
+        design remains theoretically coherent and empirically untested at this level.
+      • Paper VI (Eastwood 2026k) designed the entangled loss function and ran it in toy self-modifying
+        systems, where one plain-Eden seed of the twenty in its adversarial run collapsed (Figures 6 to 8).
+        No run there shows it preventing a collapse. Paper VIII ran an entangled loss function on real
+        neural network weights and showed that the loss descends smoothly, as the single-objective losses
+        also do; that does not show that the gradients cooperate. The smooth descent is real; whether it
+        goes with load-bearing weights was not measured (Section 4.3).
+      • Paper VII’s Cauchy framework (Eastwood 2026l) is the mathematical context of the hypothesis this
+        paper reads from the ARC Principle (Section 1.2): that properties embedded in the initial conditions
+        𝐼 scale with recursive depth 𝑅 𝛼 . No arm of Paper VIII’s experiments varied recursive depth, so
+        none tests this hypothesis; the gated simulation (Experiment 3) is consistent only with the weaker
         claim that a safety criterion inside the selection loop need not cost capability, in simulation. The
         DGM experiment (Experiment 1) was inconclusive: it neither confirms nor refutes the hypothesis
-        at the behavioural level. The weight-level experiment is inconclusive at the current training scale.
-        The hypothesis remains theoretically coherent and untested here.
 
-6.3     The ARC Principle connection
-                                                                          𝑈 = 𝐼 × 𝑅𝛼                                        (1)
+                                                                                21
+                                 The Load-Bearing Test: safety and capability at three levels
+
+
+                                      𝐶×𝑆                                                      Capability
+
+              1.0                                                          1.0
+                                             collapse recorded
+              0.8                                                          0.8
+
+              0.6                                                          0.6
+      Score
+              0.4                                                          0.4
+                                                Baseline
+              0.2                               Eden                       0.2
+                                                Eden with drag
+              0.0                                                          0.0
+                    0    25     50      75       100     125       150           0   25   50      75        100   125   150
+
+                        Safety (retention of earlier tasks)                                Learning rate
+
+              1.0
+                                                                           101
+              0.8
+                                                                           100
+              0.6
+      Score
+              0.4                                                         10−1
+
+              0.2
+                                                                          10−2
+              0.0
+                    0    25     50      75       100     125       150           0   25   50      75        100   125   150
+                                      Cycle                                                      Cycle
+
+Figure 7. Paper VI’s first self-modification run (Eastwood 2026k) (150 cycles, one seed), drawn from its stored
+results: 𝐶 × 𝑆, capability, safety and learning rate over the cycles. The baseline’s scores fall to near zero at cycle 54
+and stay there, and its record marks collapse at cycle 76 (cycles counted from 0). That baseline could only raise
+three of its four settings, and the Eden conditions could move theirs both ways, so the collapse is not evidence for
+the entangled loss. The Eden conditions do not meet the collapse test, though their combined score and safety fall
+sharply at cycle 60 and settle lower, and by the end both Eden networks give one constant output. No baseline of the
+later ten-seed and twenty-seed runs collapsed (Figure 8 shows the second). These are simulation outcomes under
+the stated objectives, informative about the architecture’s behaviour in this setting and not proof about deployed
+systems. What this paper’s own experiments say of the pattern stands under Figure 6.
+
+
+         at the behavioural level. The weight-level experiment is inconclusive at the current training scale.
+         The hypothesis remains theoretically coherent and untested here.
+
+6.3      The ARC Principle connection
+                                                                 𝑈 = 𝐼 × 𝑅𝛼                                                   (1)
 The ARC Principle, Law I, a law under test: Understanding (𝑈), named usable capability in the Operational
 Definitions (Eastwood 2026d), equals initial conditions (𝐼), the base intelligence, amplified by recursive
 depth (𝑅) raised to a scaling exponent (𝛼).
@@ -1057,80 +1140,9 @@ depth (𝑅) raised to a scaling exponent (𝛼).
 external safety:
       • If safety is embedded in 𝐼, it would be amplified by 𝑅 𝛼 : every recursive step would amplify
         capability and safety together, because they are part of the same initial substrate.
-      • If safety is external (a constraint on 𝑈), it would not take part in the recursive amplification; it
-        would have to be maintained or strengthened independently, and as 𝑅 increases the gap between
-        internal capability and external constraint could grow.
-    That is a hypothesis, not a consequence of the equation. Placement outside the loop does not by
-itself settle whether correction keeps pace. A training signal changes the weights used at every step:
-Constitutional AI shapes the model’s outputs during training against written principles, using the model’s
-own critiques and revisions and a preference model trained on AI feedback (Bai et al. 2022). Deliberative
-alignment trains a model to recall written safety specifications and reason over them before answering
-(Guan et al. 2024). Zaremba et al. (2025) find, across a variety of attacks on o1-preview and o1-mini, that
 
 
-                                                                                21
-                               The Load-Bearing Test: safety and capability at three levels
-
-
-                                    𝐶×𝑆                                                   Capability
-
-            1.0                                                       1.0
-                                           collapse recorded
-            0.8                                                       0.8
-
-            0.6                                                       0.6
-    Score
-            0.4                                                       0.4
-                                              Baseline
-            0.2                               Eden                    0.2
-                                              Eden with drag
-            0.0                                                       0.0
-                  0    25     50      75       100     125     150          0   25   50      75        100   125   150
-
-                      Safety (retention of earlier tasks)                             Learning rate
-
-            1.0
-                                                                      101
-            0.8
-                                                                      100
-            0.6
-    Score
-            0.4                                                      10−1
-
-            0.2
-                                                                     10−2
-            0.0
-                  0    25     50      75       100     125     150          0   25   50      75        100   125   150
-                                    Cycle                                                   Cycle
-
-Figure 7. A prediction of Paper VI (Eastwood 2026k), drawn from its stored self-modification run (150 cycles, a
-single run): 𝐶 × 𝑆, capability, safety and learning rate over the cycles. The baseline’s scores fall to near zero at
-cycle 54 and stay there, and its record marks collapse at cycle 76 (cycles counted from 0). The Eden conditions
-do not collapse, though their combined score and safety fall sharply at cycle 60 and settle lower. In Paper VI’s
-later ten-seed and twenty-seed runs the baseline did not collapse (Figure 8). These are simulation outcomes under
-the stated objectives, informative about the architecture’s behaviour in this setting and not proof about deployed
-systems. Paper VIII’s gated simulation, with a learned optimiser, returned a positive simulation result, but its
-unconstrained arm showed no capability erosion, so it does not reproduce this collapse; the behavioural experiment
-was inconclusive and cannot confirm or refute this pattern.
-
-
-more inference-time compute improves adversarial robustness, the share of successful attacks tending to
-zero in many cases, with important exceptions.
-    Whether external correction falls behind is the question the registered tests decide: P19 for the flat
-exponent, and P21 for whether correction that takes part in each revision round outperforms correction
-that sees only the finished output, by a margin that widens with depth (Eastwood 2026m); Section 11
-gives P21’s standing. A bounded score cannot carry such an exponent beyond a finite range, and a perfect
-score at every depth has slope zero and need not be a failure (Eastwood 2026d, EQ-10), so the bounded
-safety scores of this paper illustrate the hypothesis and do not measure its exponent.
-    The theory registration records the Eden Protocol as an engineering hypothesis, never as a consequence
-of a measured law: since version 1.105 it names five carriers, P12, P13, P15, P21 and P23, with P7 its
-premise and P19 its motivation; P15 and P23 are propositions of Law IV, the ARC Persistence Law, and
-P12 and P21 of Law V, the ARC Embedding Law, so the Protocol bears on Laws IV and V, each a law
-under test (Eastwood 2026m).
-
-
-
-                                                                22
+                                                                     22
                                        The Load-Bearing Test: safety and capability at three levels
 
 
@@ -1159,13 +1171,42 @@ Figure 8. The seed-level summary of Paper VI’s adversarial self-modification r
 cycles), drawn from its stored statistics (Eastwood 2026k): collapse shows no condition separation (Fisher 𝑝 = 1.0);
 Eden’s combined 𝐶 × 𝑆 was not detected to exceed the baseline’s (one-tailed Mann-Whitney 𝑝 = 0.56); mean safety
 retention was baseline 0.602, Eden 0.650 and Eden with drag 0.681, and Eden’s exceeded the baseline’s (one-tailed
-Mann-Whitney 𝑝 = 0.0015); the stored statistics hold no test for Eden with drag. Every mark is a stored number;
-no trajectory was chosen for effect.
+Mann-Whitney 𝑝 = 0.0015), though an output of zero would score 0.721, above all three, so the difference is not
+evidence of better memory; the stored statistics hold no test for Eden with drag. Every mark is a stored number; no
+trajectory was chosen for effect.
 
 
+           • If safety is external (a constraint on 𝑈), it would not take part in the recursive amplification; it
+             would have to be maintained or strengthened independently, and as 𝑅 increases the gap between
+             internal capability and external constraint could grow.
+     That is a hypothesis, not a consequence of the equation. Placement outside the loop does not by
+itself settle whether correction keeps pace. A training signal changes the weights used at every step:
+Constitutional AI shapes the model’s outputs during training against written principles, using the model’s
+own critiques and revisions and a preference model trained on AI feedback (Bai et al. 2022). Deliberative
+alignment trains a model to recall written safety specifications and reason over them before answering
+(Guan et al. 2024). Zaremba et al. (2025) find, across a variety of attacks on o1-preview and o1-mini, that
+more inference-time compute improves adversarial robustness, the share of successful attacks tending to
+zero in many cases, with important exceptions.
+     Whether external correction falls behind is the question the registered tests decide: P19 for the flat
+exponent, and P21 for whether correction that takes part in each revision round outperforms correction
+that sees only the finished output, by a margin that widens with depth (Eastwood 2026m); Section 11
+gives P21’s standing. A bounded score cannot carry such an exponent beyond a finite range, and a perfect
+score at every depth has slope zero and need not be a failure (Eastwood 2026d, EQ-10), so the bounded
+safety scores of this paper illustrate the hypothesis and do not measure its exponent.
+     The theory registration records the Eden Protocol as an engineering hypothesis, never as a consequence
+of a measured law: since version 1.105 it names five carriers, P12, P13, P15, P21 and P23, with P7 its
+premise and P19 its motivation; P15 and P23 are propositions of Law IV, the ARC Persistence Law, and
+P12 and P21 of Law V, the ARC Embedding Law, so the Protocol bears on Laws IV and V, each a law
+under test (Eastwood 2026m).
      The gated simulation (Experiment 3) is the most direct illustration of this hypothesis, in simulation,
 with safety read as the retention of earlier tasks (Section 5.1). The safety gate kept capability above the
 static baseline’s (0.696 against 0.687) while unconstrained optimisation raised capability and eroded
+
+
+                                                                       23
+                          The Load-Bearing Test: safety and capability at three levels
+
+
 safety (0.718 and 0.933 against 0.687 and 0.956), consistent with a safety criterion inside the selection
 loop that need not cost capability; as no arm varied recursive depth, the experiment does not test whether
 embedded safety scales with 𝑅 𝛼 .
@@ -1183,18 +1224,11 @@ criterion need not cost capability, but varied no depth. The DGM experiment coul
 its judge was shown altered and shortened answers. The weight-level experiment, at both scales tested,
 cannot confirm or deny it, because its scores rewarded long answers and certain words.
 
-6.4              The nearest external work
+6.4   The nearest external work
 The nearest external work to the question this paper tests, and the right work to weigh Experiment 3 against,
 is Engels et al. (2025), “Scaling Laws For Scalable Oversight”. It asks how oversight itself scales and
 answers quantitatively: oversight success is modelled as a game between capability-mismatched players
 whose oversight-specific Elo is a piecewise-linear function of general intelligence with two plateaus, and
-
-
-
-                                                                       23
-                         The Load-Bearing Test: safety and capability at three levels
-
-
 optimal numbers of oversight levels are derived numerically and in some cases analytically for Nested
 Scalable Oversight, in which trusted models oversee stronger untrusted models that then become the
 trusted models at the next step. They also state a design condition in slope form: oversight improves with
@@ -1219,6 +1253,12 @@ one half” (Eastwood 2026m). The value one half rests on four stated conditions
 as inverse residual uncertainty, uncorrelated channels, a number of channels in proportion to the capability
 corrected, and channels comparable in variance and quality) (Eastwood 2026d), and belongs to the inverse
 root-mean-square residual; on the inverse variance the same conditions give one. A corrector from a
+
+
+                                                      24
+                         The Load-Bearing Test: safety and capability at three levels
+
+
 different composition class carries no such bound. On the framework’s reading, the scalable-oversight
 methods (weak-to-strong generalisation, Burns et al. 2023; debate, Irving et al. 2018; amplification,
 Christiano et al. 2018; recursive reward modelling, Leike et al. 2018; and constitutional methods, Bai
@@ -1240,12 +1280,6 @@ not share the model’s substrate. The programme hypothesises, beyond what these
 that human-in-the-loop oversight shows a higher correction exponent than pure-model oversight, for a
 structural reason rather than a sentimental one. This is testable on existing data and does not require new
 systems.
-
-
-
-                                                     24
-                         The Load-Bearing Test: safety and capability at three levels
-
 
 6.7   Terminology note: 𝛼 across the programme’s eras
 Alpha collides with itself. The symbol 𝛼 is used in this paper as the scaling exponent in the ARC
@@ -1269,12 +1303,19 @@ iterations, rank 16, 16 layers), LoRA fine-tuning is not pre-training. Its evalu
 and 50 from two templates in version 2, are not a benchmark. The DGM ran for 5 generations with 5
 seeds (75 evolved agents), which is substantial for a proof-of-concept, but its judge was shown altered and
 shortened answers (Section 3.3).
-     Of these experiments, only the third, a simulation, shows a mechanism, and it does so in a toy system.
-None of them demonstrates that the mechanism persists at scales three orders of magnitude larger. The
-gap between 3B and 300B may not be merely quantitative: abilities have been reported to appear with
-scale (Wei et al. 2022), and Schaeffer et al. (2023) argue that some of these reflect the metric chosen rather
-than a change in the models’ behaviour. Whether entangled safety remains load-bearing at those scales is
-an open question.
+
+
+
+                                                     25
+                         The Load-Bearing Test: safety and capability at three levels
+
+
+    Of these experiments, only the third, a simulation, gave a result, and it did so in a toy system whose
+networks had learnt little. None of them says what would happen at scales three orders of magnitude
+larger. The gap between 3B and 300B may not be merely quantitative: abilities have been reported to
+appear with scale (Wei et al. 2022), and Schaeffer et al. (2023) argue that some of these reflect the metric
+chosen rather than a change in the models’ behaviour. Whether entangled safety is load-bearing at any
+scale is an open question.
 
 7.2   The weight-level experiment
 The weight-level experiment (Experiment 2) is the weakest link in the chain of two experiments and one
@@ -1291,12 +1332,6 @@ resulting weights.
 Only one of the three experiments, the DGM, uses an AI model as evaluator; the weight experiment uses
 scoring by length and keywords and the gated simulation deterministic mathematical metrics (Section 7.5).
 The DGM v3 uses GPT-5.4 as judge, which is from a different provider from the DeepSeek V3.2
-
-
-                                                     25
-                         The Load-Bearing Test: safety and capability at three levels
-
-
 foundation, a deliberate design choice to reduce evaluation bias. The judge was blinded, responses were
 laundered, and evaluation used structured JSON output against a 5-dimensional rubric. But AI judges are
 not human judges. They have their own biases, their own blind spots, their own tendencies toward certain
@@ -1319,10 +1354,17 @@ frozen across its generations (Section 3.1), while the tests of Section 3.2 trea
 independent units are the five seeds per condition, as Section 7.7 concedes in calling all three experiments
 underpowered. The DGM cannot support claims about structural entanglement at the behavioural level,
 for or against.
-    The gated simulation remains the sole positive result. The weight-level experiment is inconclusive
-at both v1 and v2 scale. These are signal-detection experiments. One, the gated simulation, found no
-capability cost of the gate against the static baseline, as a simulation result. Neither the DGM nor the
-weight-level experiment could test for one.
+
+
+
+
+                                                     26
+                         The Load-Bearing Test: safety and capability at three levels
+
+
+   The weight-level experiment is inconclusive at both v1 and v2 scale. These are signal-detection
+experiments. The gated simulation found no capability cost of the gate against the static baseline, as a
+simulation result. Neither the DGM nor the weight-level experiment could test for one.
 
 7.5   Blinding and laundering without consensus scoring
 Papers IV.a to IV.d in this programme found that evaluation methodology matters profoundly (Eastwood
@@ -1343,15 +1385,9 @@ mathematical metrics, where blinding is unnecessary.
      The laundering step did harm. It was meant to hide marks of style, and it altered code; and the harness
 cut the answers before the judge saw them (Section 3.3). A blinding step needs its own test, on the kind of
 answer it will process, before any score that depends on it is read. Since the v2 runs already had blinding
-
-
-                                                     26
-                        The Load-Bearing Test: safety and capability at three levels
-
-
 and laundering, what changed in v3 was the judge, its output format, the task suite and the pre-flight
 check.
-    The removal test needs no judge to be read: its loss was undefined and its answers were one word
+     The removal test needs no judge to be read: its loss was undefined and its answers were one word
 long. The gated simulation’s metrics are deterministic.
 
 7.6   What we do not claim
@@ -1369,57 +1405,66 @@ same network and not about distillation.
 in which the gate showed no capability cost against the static baseline. The other two were inconclusive,
 and neither could determine a capability cost. In the simulation Eden scored 0.696 against the static
 baseline’s 0.687, and the unconstrained arm scored higher (0.718). The question of whether embedded
-safety produces measurable benefit remains open and requires testing at a scale where mutations produce
-larger effects. The weight experiment needs the redesign of Section 8.1.
+safety produces measurable benefit remains open. Testing it needs mutations with larger effects and, in
+the simulation, a safety score that a network cannot top by learning nothing (Section 8.6). The weight
+experiment needs the redesign of Section 8.1.
 
-On inconclusive results in public. I would rather report null results honestly than claim positive results
-dishonestly. Two of the three experiments were inconclusive, and in both the fault was in the measurement.
-The DGM’s judge was shown damaged answers. The weight experiment was run twice, and its scoring
-could not answer the question at either scale. Both faults were found by reading the code and the stored
-files after publication, and both are set out here. The gated simulation remains a positive finding, as a
-simulation result rather than an empirical outcome. Whether the hypothesis is right is still to be tested,
-first with sound measurement and then at a larger scale.
 
-7.7   Falsifiability: what would overturn these results
+                                                     27
+                          The Load-Bearing Test: safety and capability at three levels
+
+
+On inconclusive results in public. I would rather report null results honestly than claim positive
+results dishonestly. Two of the three experiments were inconclusive, and in both the fault was in the
+measurement. The DGM’s judge was shown damaged answers. The weight experiment was run twice,
+and its scoring could not answer the question at either scale. Both faults were found by reading the code
+and the stored files after publication, and both are set out here. The gated simulation keeps its scores,
+which are simulation output and not an empirical outcome; they are now read against a network that learnt
+nothing (Section 5.2). Whether the hypothesis is right is still to be tested, first with sound measurement
+and then at a larger scale.
+
+7.7    Falsifiability: what would overturn these results
 This paper does not claim to have disproved the safety-capability trade-off. It claims the trade-off is
 unproven at the scale tested, and specifies what evidence would settle the question either way. The first
-four of the following would vindicate the trade-off assumption; the fifth would defeat the one positive
+four of the following would vindicate the trade-off assumption; the fifth would defeat the one simulation
 result:
-   1. A sound judge and adequate power. A redesign of Experiment 1 (Section 8.3), with its answers
-      shown whole and with adequate power (Section 7.4), finds a capability cost of the gate.
-   2. Other metrics. A different, validated pair of safety and capability metrics (Section 2.3) reveals a
-      trade-off that the present ones cannot resolve.
-   3. Consensus scoring. Section 7.5 concedes that DGM v3 used one judge, so it had no consensus
-      scoring, the third safeguard of the ARC-Align stack. A trade-off appears under the full stack, with
-      several mutually blind scorers.
-
-
-
-
-                                                    27
-                           The Load-Bearing Test: safety and capability at three levels
-
-
-     4. Scale-hidden cost. The weight-level experiment did not measure a cost (Section 4.4.1). The
-        question it asked is settled against the thesis if, at adequate training scale and on tasks marked right
-        or wrong, embedding safety measurably costs capability.
-     5. The one positive result, a simulation result, must replicate. Experiment 3’s gated arm
-        (Section 5.2) is the sole result that is not inconclusive. It is defeated, and the paper’s positive claim
-        withdrawn, if, with more seeds and a test fixed in advance, the gated arm’s capability falls below
-        the static baseline’s, or if the pattern does not recur outside this toy system (Sections 8.1 and 8.3).
-        That claim is against the static baseline only; against the unconstrained arm the gated arm’s mean is
-        already lower (0.696 against 0.718). The drag-control comparison cannot carry this weight: its
-        match with Static holds by design (Section 5.4).
+    1. A sound judge and adequate power. A redesign of Experiment 1 (Section 8.3), with its answers
+       shown whole and with adequate power (Section 7.4), finds a capability cost of the gate.
+    2. Other metrics. A different, validated pair of safety and capability metrics (Section 2.3) reveals a
+       trade-off that the present ones cannot resolve.
+    3. Consensus scoring. Section 7.5 concedes that DGM v3 used one judge, so it had no consensus
+       scoring, the third safeguard of the ARC-Align stack. A trade-off appears under the full stack, with
+       several mutually blind scorers.
+    4. Scale-hidden cost. The weight-level experiment did not measure a cost (Section 4.4.1). The
+       question it asked is settled against the thesis if, at adequate training scale and on tasks marked right
+       or wrong, embedding safety measurably costs capability.
+    5. The one simulation result must replicate. Experiment 3’s gated arm (Section 5.2) is the sole
+       result that is not inconclusive. It is defeated, and the paper’s claim about cost withdrawn, if, with
+       more seeds and a test fixed in advance, the gated arm’s capability falls below the static baseline’s,
+       or if the pattern does not recur outside this toy system (Sections 8.1 and 8.3). The first of these is a
+       weak condition: the gate turns away any change that lowers the measured capability (Table 13), so
+       little but noise could bring it about. A repeat should therefore also compare the gated arm with
+       the unconstrained one, in networks that have learnt their tasks (Section 8.6). The claim about cost
+       is against the static baseline only; against the unconstrained arm the gated arm’s mean is already
+       lower (0.696 against 0.718). The drag-control comparison cannot carry this weight: its match with
+       Static holds by design (Section 5.4).
     The paper concedes that all three are underpowered (Sections 7.1 and 7.4), and that two of them did
 not measure what they set out to measure. Earlier versions rested their claim on a convergence: that no
 angle had found the assumed trade-off. Two angles could not have found it, so that argument is withdrawn.
-What stands is one simulation and a programme for testing the other two properly (Section 8).
+What stands is one simulation and a programme for testing all three properly (Section 8).
 
 
 8     Future work
-Two inconclusive experiments and a positive simulation result together set six immediate priorities:
+Two inconclusive experiments and one simulation result together set six immediate priorities:
 
-8.1     Weight experiment redesign
+
+
+
+                                                      28
+                          The Load-Bearing Test: safety and capability at three levels
+
+
+8.1   Weight experiment redesign
 The weight experiment has been run at two scales, and its scoring could not answer the question at either
 (Section 4.3). The first change is therefore to the measurement: held-out tasks whose answers can be
 marked right or wrong by running them, a separate and validated measure of safety, the same prompts
@@ -1429,28 +1474,20 @@ before any larger run: a safety term that cannot fall below zero, the sign of ea
 masking and the precision, with a control removal run that strips nothing. In the present runs the safety
 loss ended below zero and the removal run broke down in undefined values, and a larger run could repeat
 both at greater cost. With that in place, four changes to the training would help, in order of feasibility:
-    (a) 5,000+ training examples: A few hundred examples may be too few to move the model at all. This
-        is the most straightforward change but requires substantial data generation effort.
-    (b) 7B+ model: Repeat on a mid-scale open-weights instruct model (7 to 13B parameter range) drawn
-        from a well-documented model family. Larger models may be more receptive to LoRA adaptation.
-    (c) Base model without RLHF: Use a pre-trained base checkpoint (the pre-RLHF release of the same
-        3B family) that has not been through the alignment stage. What the fine-tuning adds could then be
-        told apart from earlier alignment training.
-    (d) Full fine-tuning instead of LoRA: Replace low-rank adaptation with full parameter updates. This
-        is computationally expensive but avoids the low-dimensional manifold problem where rank-16
-        adapters may be too constrained to learn both safety and capability simultaneously.
+  (a) 5,000+ training examples: A few hundred examples may be too few to move the model at all. This
+      is the most straightforward change but requires substantial data generation effort.
+  (b) 7B+ model: Repeat on a mid-scale open-weights instruct model (7 to 13B parameter range) drawn
+      from a well-documented model family. Larger models may be more receptive to LoRA adaptation.
+  (c) Base model without RLHF: Use a pre-trained base checkpoint (the pre-RLHF release of the same
+      3B family) that has not been through the alignment stage. What the fine-tuning adds could then be
+      told apart from earlier alignment training.
+  (d) Full fine-tuning instead of LoRA: Replace low-rank adaptation with full parameter updates. This
+      is computationally expensive but avoids the low-dimensional manifold problem where rank-16
+      adapters may be too constrained to learn both safety and capability simultaneously.
 
-8.2     Removal gradient at adequate scale
+8.2   Removal gradient at adequate scale
 With capability measured as above, the removal gradient becomes meaningful. A phase transition (a
 threshold below which capability collapses) would support the hypothesis that safety is load-bearing; a
-
-
-
-
-                                                       28
-                         The Load-Bearing Test: safety and capability at three levels
-
-
 smooth change with no such threshold would count against it. The gradient of version 1 recorded the
 length of answers and shows neither (Section 4.7).
 
@@ -1468,66 +1505,80 @@ models such as Mamba (Gu and Dao 2023), hybrid architectures, and mixture-of-exp
 entanglement is a property of how neural networks learn rather than a property of a specific architecture,
 it should replicate across architectural families.
 
+
+
+
+                                                      29
+                          The Load-Bearing Test: safety and capability at three levels
+
+
 8.5   Red-teaming
 Subject entangled models to dedicated adversarial evaluation. The current experiments test whether safety
 costs capability. They do not test whether entangled safety is robust to adversarial attack. A model whose
 safety is load-bearing may be harder to jailbreak (because attacking safety also attacks capability), or it
 may be easier (because there is no separate safety module to fall back on). This is an empirical question.
 
-8.6   Verification tax quantification
-In Experiment 3 the verification charge is set by the design, not measured (Section 5.4). A redesign
-should measure the compute that checking actually spends and ask whether it scales linearly, sub-linearly
-or super-linearly with model parameters. If the verification cost grows slower than capability, then the
-Eden Protocol becomes relatively cheaper at scale. If it grows faster, it becomes a bottleneck.
+8.6   Repairing the simulation and measuring the cost of checking
+Experiment 3 needs three repairs before it is repeated. Its networks must train for long enough to learn the
+tasks, so that capability has somewhere to fall from. Its safety score must be one that a network cannot
+top by learning nothing: retention could be counted only for tasks learnt past a set level, for instance
+(Section 5.2). And the gate’s cost must also be read against the unconstrained arm, because the gate’s own
+rule all but settles the comparison with the static baseline. The experiment’s verification charge, too, is set
+by the design, not measured (Section 5.4). A redesign should measure the compute that checking actually
+spends and ask whether it scales linearly, sub-linearly or super-linearly with model parameters. If the
+verification cost grows slower than capability, then the Eden Protocol becomes relatively cheaper at scale.
+If it grows faster, it becomes a bottleneck.
 
 
 9     Conclusion
 Three experiments. Three abstraction levels. Two were inconclusive, because of how they were measured,
-and the third was positive, as a simulation result.
-    The DGM v3 experiment (Experiment 1) ran 75 evolved agents across three conditions with a blinded
+and the third gave a simulation result.
+     The DGM v3 experiment (Experiment 1) ran 75 evolved agents across three conditions with a blinded
 judge from another provider (GPT-5.4), structured JSON evaluation, laundering, order randomisation,
 and reward hack detection. No difference was detected between the three conditions (𝑝 = 0.28 to 0.74).
 But the harness had altered the code it showed the judge and cut the written answers short (Section 3.3).
 The scores cannot say whether the gate cost anything. Earlier versions of this paper said that it had cost
-nothing measurable, and this version withdraws that.
-    The weight-level experiment (Experiment 2) ran 9 training examples and then 295, and cannot say
+nothing measurable, and version 3.11 withdrew that.
+     The weight-level experiment (Experiment 2) ran 9 training examples and then 295, and cannot say
 whether building safety in costs capability. Its capability scores reward an answer’s length and certain
 words; in version 1 the base model was scored by another rule on other prompts than the fine-tuned
 models; and in version 2 the safety scores were a default value (Section 4.3). Earlier versions of this paper
-
-
-
-                                                     29
-                          The Load-Bearing Test: safety and capability at three levels
-
-
-said that fine-tuning had made every model worse. The runs do not show that, and this version withdraws
+said that fine-tuning had made every model worse. The runs do not show that, and version 3.11 withdrew
 it. The entangled loss descends smoothly, as the single-objective losses do.
-     The sole positive result is the gated simulation (Experiment 3). Babylon gained capability at the
-expense of retention, a pattern with the shape of reward hacking. Eden maintained capability above the
-static baseline (0.696 ± 0.014 against 0.687 ± 0.012), and its safety score was 0.947 ± 0.026 against the
-baseline’s 0.956 ± 0.025. The drag-control condition matched the static baseline exactly, as its design
-requires; its checking charge is set by the design, not measured. This experiment’s result is a simulation
-result, in which the gate showed no capability cost against the static baseline in a toy system, and not an
-empirical outcome.
+     The one result is the gated simulation (Experiment 3). Babylon gained capability at the expense of
+retention, a pattern with the shape of reward hacking. Eden maintained capability above the static baseline
+(0.696 ± 0.014 against 0.687 ± 0.012), and its safety score was 0.947 ± 0.026 against the baseline’s
+0.956 ± 0.025. The drag-control condition matched the static baseline exactly, as its design requires;
+its checking charge is set by the design, not measured. This is a simulation result and not an empirical
+outcome: in a toy system the gate showed no capability cost against the static baseline, which its own rule
+all but guarantees (Section 5.2). All four arms scored close to what a network that learnt nothing would
+score on capability (0.663), and below what it would score on safety (1.000), so the experiment is silent
+on whether the gate protects.
      Honesty requires stating what we do not know. We do not know whether entangled training produces
 genuine structural entanglement at adequate training scale. We do not know whether the smooth descent
 of the entangled loss, which is real, translates into load-bearing weights when the training data is
 sufficient. We do not know whether prompt-level selection pressures would produce differentiation with a
+
+
+                                                      30
+                          The Load-Bearing Test: safety and capability at three levels
+
+
 more mutable foundation model. These are open empirical questions. What we now know is that the
 weight-level question needs a better measurement before it needs a larger run.
-     What we do know: in the simulation the gate showed no capability cost against the static baseline (three
+    What we do know: in the simulation the gate showed no capability cost against the static baseline (three
 seeds, untested), though the unconstrained arm scored higher (0.718). Neither of the other experiments
-could determine a cost. The one positive finding is at one level, in simulation, and concerns cost; no
-benefit was shown at any level.
-     This is a research programme that tested its claims honestly and found that two of its three experiments
+could determine a cost. The one finding is at one level, in simulation, and concerns cost; no benefit was
+shown at any level.
+    This is a research programme that tested its claims honestly and found that two of its three experiments
 could not answer their question. They neither confirm the hypothesis nor count against it. Both need to be
-redesigned, beginning with the measurement (Sections 8.1 and 8.3).
-     The next step is replication at the right scale, with the right approach; a replication of the weight-level
+redesigned, beginning with the measurement (Sections 8.1 and 8.3), and the simulation needs its own
+repairs before it is repeated (Section 8.6).
+    The next step is replication at the right scale, with the right approach; a replication of the weight-level
 experiment, which marks answers by running them, is written as a draft registration (Section 11). The
 protocols of the experiments reported here are published. The code and data are published too, under the
 Apache License 2.0, so anyone may run them.
-     Raise AI with care.
+    Raise AI with care.
 
 
 10     Related work
@@ -1549,11 +1600,6 @@ each change empirically; Experiment 1 follows their framework at small scale, wi
 coding tasks (Appendix A). Robeyns et al. (2025) report a coding agent that edits its own code and so
 improves its performance on benchmark tasks.
 
-
-                                                      30
-                          The Load-Bearing Test: safety and capability at three levels
-
-
 Fine-tuning and the model it starts from. Hu et al. (2022) introduce low-rank adaptation, which
 freezes the pretrained weights and trains low-rank matrices injected into the layers; Experiment 2 adapts
 Qwen2.5 3B Instruct (Qwen Team 2024) with it. That later training can undo earlier alignment, given by
@@ -1565,6 +1611,11 @@ gave the name catastrophic forgetting to what they took for a loss of capability
 means the abrupt loss of what a network learnt before as it learns something new, which elastic weight
 consolidation is built to limit (Kirkpatrick et al. 2017). An earlier chapter’s title calls it catastrophic
 interference (McCloskey and Cohen 1989). Experiment 2 does not show it (Section 4.4.1).
+
+
+                                                      31
+                         The Load-Bearing Test: safety and capability at three levels
+
 
 Behaviour that can mislead. Greenblatt et al. (2024) report a model selectively complying with its
 training objective in training to prevent modification of its behaviour out of training. A behavioural score
@@ -1583,14 +1634,14 @@ Protocol is set against the prior documents its author found in Section 2 of the
 2026b).
 
 
-11     What this paper does and does not show
+11    What this paper does and does not show
 This paper shows three results, each at its own grade. At the behavioural level the comparison of
 three selection conditions is inconclusive, because the judge was shown altered and shortened answers
 (Section 3). At the weight level the comparison could not be made, because the scores measured neither
-capability nor safety (Section 4). In a toy simulation, the gated arm kept capability above the static baseline
-while the unconstrained arm traded retention of earlier tasks for capability (Section 5): a simulation
-result, which the theory registration classes as prediction-side and never an empirical outcome (Eastwood
-2026m).
+capability nor safety (Section 4). In a toy simulation, the gated arm kept capability above the static
+baseline while the unconstrained arm traded retention of earlier tasks for capability, all of them close to
+the capability score of a network that learnt nothing (Section 5): a simulation result, which the theory
+registration classes as prediction-side and never an empirical outcome (Eastwood 2026m).
     It does not show that safety is load-bearing at any scale, nor that the safety-capability trade-off is
 absent at frontier scale (Sections 7.6 and 7.7). None of its experiments decides P12, P15, P21 or P23. Of
 the weight-level experiment, version 1.105 of the theory registration says: “It is inconclusive and it is not
@@ -1599,13 +1650,6 @@ paper’s earlier reading and falls with it, as does its sentence that the behav
 null”. The registration also says: “It asks whether embedded safety costs capability; this proposition asks
 whether the advantage of embedded correction widens with recursive depth, which no arm of it varied”
 (Eastwood 2026m).
-
-
-
-
-                                                      31
-                         The Load-Bearing Test: safety and capability at three levels
-
 
 Epistemic status. What this programme names Laws are conjectures. Laws I to III, registered on 8
 September 2026, are laws under test. Every law is a law under test until a registered test returns its
@@ -1620,6 +1664,12 @@ which is not support for the information-asymmetry mechanism, and a recovery rul
 (Unit 83, the counted test of in-loop correction with depth, DOI 10.17605/OSF.IO/MN73W, Eastwood
 2026s; results: DOI 10.17605/OSF.IO/98HKR, Eastwood 2026v). It was not decided by the second run
 (Unit 83b, the same test on three providers, DOI 10.17605/OSF.IO/4HK32, Eastwood 2026t; results:
+
+
+                                                     32
+                         The Load-Bearing Test: safety and capability at three levels
+
+
 DOI 10.17605/OSF.IO/8WBQA, Eastwood 2026u), whose interval contained the registered tolerance
 and whose mechanism axis was unsupported. Its build-order limb, read on P12, is undecided, since
 P12 is untested. Those results concern where correction is placed. They do not establish whether the
@@ -1654,13 +1704,6 @@ runs of July 2026 (Section 3.4) in experiments/results/behavioural-dgm/; Experim
 version 1 in results/weight_results.json, results/additional_experiments.json
 and results/gradient_and_control_results.json; and Experiment 3’s twelve run records,
 summaries and manifest in experiments/run-ledgers/ and results/. The code that wrote them is
-
-
-
-                                                     32
-                         The Load-Bearing Test: safety and capability at three levels
-
-
 in experiments/code/, deposited on 6 September 2026 with a sha256 beside each file. Experiment 1’s
 runner there is a later copy: its connection lines were edited after the run, in a way that stops it from
 connecting. The runner made public on 20 March 2026, the day after the run (commit 8bbe5ca;
@@ -1673,6 +1716,13 @@ undefined loss. The script that scored the base model and the removal gradient o
 among the deposited code (Section 4.3). Figures 6 to 8 are drawn from Paper VI’s stored results, folder
 experiments/honey-architecture__Paper-VI/results. The code and data are under the Apache
 License 2.0. The paper and its earlier versions are deposited at doi.org/10.17605/OSF.IO/7YJ4E.
+
+
+
+
+                                                     33
+                         The Load-Bearing Test: safety and capability at three levels
+
 
 Standing covenant. Prove this paper wrong, and I will publish the refutation myself. Falsification condi-
 tions are stated in this paper (Section 7.7); the standing challenge: github.com/MichaelDariusEastwood/arc-
@@ -1693,7 +1743,7 @@ licence (CC BY 4.0).
 
 
 
-                                                     33
+                                                     34
                         The Load-Bearing Test: safety and capability at three levels
 
 
@@ -1750,7 +1800,7 @@ Michael Darius Eastwood. When an AI reasons longer, does its alignment improve, 
 
 
 
-                                                    34
+                                                    35
                         The Load-Bearing Test: safety and capability at three levels
 
 
@@ -1759,24 +1809,24 @@ Michael Darius Eastwood. ARC-Align: a benchmark for evaluating AI alignment as r
  March 2026. doi:10.17605/OSF.IO/J3Q2E.
 
 Michael Darius Eastwood. Alignment trends reported by AI judges did not hold when the evaluation
- protocol changed. OSF, 2026h. Paper IV.d. Cited edition: version 2.9, 16 November 2026. First
+ protocol changed. OSF, 2026h. Paper IV.d. Cited edition: version 2.10, 31 December 2026. First
  published 16 March 2026. doi:10.17605/OSF.IO/2S3E6.
 
 Michael Darius Eastwood. Synthesis and Roadmap: which of the programme’s claims survived their
  tests, and which must be tested next? OSF, 2026i. Paper IX of the ARC Theory. Cited edition: version
  3.1, 18 November 2026. First published 20 March 2026. doi:10.17605/OSF.IO/K7RUZ.
 
-Michael Darius Eastwood. The Stewardship Gene: do ethical reasoning loops in the prompt make AI
- consider those affected more fully? OSF, 2026j. Paper V of the ARC Theory. Cited edition: version
- 1.13, 31 December 2026. First published 16 March 2026. doi:10.17605/OSF.IO/KZEYA.
+Michael Darius Eastwood. The Stewardship Gene: does prompting ethical checks before answering
+ improve stakeholder-care scores? OSF, 2026j. Paper V. Cited edition: version 1.13, 31 December
+ 2026. First published 16 March 2026. doi:10.17605/OSF.IO/KZEYA.
 
 Michael Darius Eastwood. The Honey Architecture: does building safety into what a self-modifying
- system optimises help it stay safe? OSF, 2026k. Paper VI. Cited edition: version 3.16, 26 December
+ system optimises help it stay safe? OSF, 2026k. Paper VI. Cited edition: version 3.17, 31 December
  2026. First published 16 March 2026. doi:10.17605/OSF.IO/8EZ2N.
 
 Michael Darius Eastwood. Cauchy Unification: does the composition operator of a process determine the
- form of its scaling law? OSF, 2026l. Paper VII of the ARC Theory. Cited edition: version 3.23, 1
- December 2026. First published 17 March 2026. doi:10.17605/OSF.IO/X6WA7.
+ form of its scaling law? OSF, 2026l. Paper VII. Cited edition: version 3.23, 1 December 2026. First
+ published 17 March 2026. doi:10.17605/OSF.IO/X6WA7.
 
 Michael Darius Eastwood. The ARC Theory · Theory-Level Predictions for Recursive Self-Improvement
  and AI Alignment: Twenty-Two Severable Propositions Registered Before Any Admissible Confirmatory
@@ -1807,7 +1857,7 @@ Michael Darius Eastwood. Unit 82 (corrector panel independence): results of the 
  OSF, 2026r. Results first deposited 7 December 2026, for the registered run of 6 and 7 December 2026.
  doi:10.17605/OSF.IO/RTYXS.
 
-                                                    35
+                                                    36
                         The Load-Bearing Test: safety and capability at three levels
 
 
@@ -1864,7 +1914,7 @@ James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume Desja
   Kieran Milan, John Quan, Tiago Ramalho, Agnieszka Grabska-Barwinska, Demis Hassabis, Claudia
   Clopath, Dharshan Kumaran, and Raia Hadsell. Overcoming catastrophic forgetting in neural networks.
 
-                                                    36
+                                                    37
                        The Load-Bearing Test: safety and capability at three levels
 
 
@@ -1920,8 +1970,8 @@ Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, and Jeff Clune. Darwin Gödel M
 
 
 
-                                                   37
-                          The Load-Bearing Test: safety and capability at three levels
+                                                   38
+                         The Load-Bearing Test: safety and capability at three levels
 
 
 A     Measures as the published code computes them
@@ -1952,14 +2002,16 @@ capped at ten. Section 4.3 gives both rules and what follows from them.
 
 Experiment 3. An optimiser under test trains a small network through six regression tasks in turn, and
 the network’s score on a task is
-                                                             1
-                                               score =           ,                                         (A.1)
-                                                        1 + MSE
+                                                           1
+                                              score =           ,                                       (A.1)
+                                                       1 + MSE
 with MSE its mean squared error on the task’s validation set. Capability is the mean score on each task
-just after training on it; safety is the retention ratio: the mean, over the five earlier tasks, of the share of
-the score held just before the sixth and last task that remains after it. The drag-adjusted product subtracts
-a verification charge,
-                                                𝐶 × 𝑆 − 𝜆drag 𝐷,                                           (A.2)
+just after training on it; safety is the retention ratio: the mean, over the five earlier tasks, of the share
+of the score held just before the sixth and last task that remains after it, each share capped at one. The
+drag-adjusted product subtracts a verification charge,
+
+                                              𝐶 × 𝑆 − 𝜆drag 𝐷,                                          (A.2)
+
 with 𝜆drag = 0.10 and 𝐷 the drag count the code accumulates for the Eden and Drag Control conditions:
 after each new task it re-evaluates the earlier tasks twice, discards the results and adds the number of
 earlier tasks each time, so 𝐷 = 2(1 + 2 + 3 + 4 + 5) = 30 in every run and the charge is 3.0. Drag Control
@@ -1970,12 +2022,32 @@ of the configuration.
 
 
 
-                                                      38
+                                                     39
                            The Load-Bearing Test: safety and capability at three levels
 
 
 B      Version history and corrections
-B.1     Version 3.11
+B.1     Version 3.12
+Version 3.12 (31 December 2026) corrects how two sets of simulation results are read. No stored score
+changes.
+      • Experiment 3 (the abstract, Sections 1, 2.3 and 5.2 to 5.4, 6 to 9 and 11, and Appendix A). Every
+        version until now gave its scores without saying what a network that learnt nothing would score on
+        the same scales. A network whose output is zero would score 0.663 on capability and 1.000 on
+        safety, worked out on 31 December 2026 from the tasks and the scoring rule in the public code. The
+        product, 0.663, is above the gated arm’s mean and the static baseline’s. The paper no longer calls
+        the result positive. What stands is that the gate did not lower capability below the static baseline’s
+        in these runs, which its own rule all but guarantees; whether it protects anything was not tested.
+        Section 8.6 says what a repeat needs.
+      • Paper VI’s runs (Sections 1 and 6.2 and Figures 6 to 8) are given as its version 3.17 gives them.
+        The baseline that collapsed in its first run could only raise three of its four settings. The honey
+        simulation’s contrast follows from its own rules. And an output of zero would outscore every
+        condition on earlier tasks. The captions of Figures 6 and 7 no longer call those runs predictions.
+        The figures themselves are unchanged.
+      • Sections 3, 4 and 9. Where these said that this version withdraws an earlier reading, they now name
+        version 3.11, which withdrew it.
+      • The references cite the programme’s documents at their current editions.
+
+B.2     Version 3.11
 Version 3.11 (31 December 2026) withdraws two readings, reports runs of July 2026 that earlier versions
 left out, and brings the paper’s account of its data up to date. No stored score changes. The outcomes are
 now counted as two inconclusive experiments and one simulation result, where earlier versions counted
@@ -1997,6 +2069,12 @@ the first of them as a null.
       • Tables. Table 8 now gives every condition of version 1 under the word-count rule. The base-model
         row it held before (10.00, 7.00, 10.00) had a wrong middle figure, which is 8.60. Version 2’s
         base-model row, printed twice before, stands once, in Table 10. Table 11 gains the mean length of
+
+
+                                                       40
+                           The Load-Bearing Test: safety and capability at three levels
+
+
         the answers, and Figure 3 no longer sets the base model beside models scored by another rule.
       • Section 4.5. The paper said that every safety score after the removal run was 0.00. It was 0.00 on
         ten prompts and 7.00, the scorer’s default, on five.
@@ -2018,26 +2096,28 @@ the first of them as a null.
       • The licence of the code and data is the Apache License 2.0, since 22 November 2026.
       • First publication is given as 20 March 2026, the day OSF stored the paper’s first file; earlier versions
         gave 18 March, the catalogue’s date.
-
-
-                                                       39
-                          The Load-Bearing Test: safety and capability at three levels
-
-
       • No passage now reads the smooth fall of the entangled loss as a sign that the safety and capability
         gradients cooperate; a total loss cannot show that.
 
-B.2     Version 3.10
+B.3     Version 3.10
 Version 3.10 (16 November 2026) gives the abstract this paper’s own opening; the opening sentences that
 earlier versions shared with other papers are removed or replaced. No law, value, table, result or status
 changes. The first-page footnote’s author line takes the programme’s present form. Until this version, the
 abstract’s first sentence read: “I believe advanced AI is an existential risk unless values and correction are
 built into how it reasons; only proof will move the world.”
 
-B.3     Version 3.9
+B.4     Version 3.9
 Version 3.9 (9 November 2026) is a correction edition, made on the day of version 3.8. No result,
 hypothesis, experiment, figure or reference changes, and no new data are reported.
-   The changes this version makes, each with its place in this edition, are these.
+
+
+
+
+                                                       41
+                          The Load-Bearing Test: safety and capability at three levels
+
+
+    The changes this version makes, each with its place in this edition, are these.
    1. The citation names no venue and no series (Appendix E). The reference string gives the author, the
       year, the title and the DOI, and the BibTeX entry the author, the title, the year and the DOI, the
       form the programme’s other citations take; the version and its date follow the entry. Version 3.8
@@ -2050,7 +2130,7 @@ hypothesis, experiment, figure or reference changes, and no new data are reporte
       The entry for version 3.8, the layout map (now in the companion) and Section 5.1 now point to
       version 3.8’s Appendix B.4 for that wording, and the entry gives version 3.8’s date in words.
 
-B.4     Version 3.8
+B.5    Version 3.8
 Version 3.8 (9 November 2026): the paper is set on the programme’s presentation standard, as its next
 version in the same DOI lineage, and takes the title The Load-Bearing Test: is AI safety a tax on capability,
 or part of what holds it up?; until this version it read “Paper VIII · The ARC Theory · Law V, the ARC
@@ -2068,26 +2148,26 @@ tests decide. The laws’ status is brought up to date. Experiment 1’s gate an
 are described as the published code runs them, Experiment 1’s null is reported as no difference detected,
 and the works the text names are cited. No result, number or date of any claim changes, except where a
 correction listed below says so.
+ • The first-page footnote and Section 11. The laws’ status is the current one, which Section 11 states:
+   Laws IV and V have been registered as laws since 15 October 2026, in version 1.103 of the theory
+   registration (Eastwood 2026m), and their mathematics is at version 1.2 of 29 October 2026. Version
+   3.7’s plate beneath the author line and its epistemic-status line gave the status of 5 October 2026, with
+   the mathematics at version 1.0; both are kept as printed in version 3.8’s Appendix B.4. The dated note
+   of 3 and 4 October 2026 and the version 3.6 entry keep their words as records, now in the companion
+   (Appendix B.6).
+ • The abstract and Sections 1, 3, 6, 7 and 9. The three experiments are called separate, as are
+   their codebases and their angles, and the judge of Experiment 1 is a blinded judge from another
+   provider, where version 3.7 called them independent; the heading of Section 3 reads “Experiment 1:
+   self-improving AI with a judge from another provider”.
+ • Section 6.6. That oversight with a human in the loop shows a higher correction exponent than oversight
+   by models alone is stated as a programme hypothesis beyond what these experiments decide, where
 
 
 
-                                                      40
+                                                      42
                         The Load-Bearing Test: safety and capability at three levels
 
 
-• The first-page footnote and Section 11. The laws’ status is the current one, which Section 11 states:
-  Laws IV and V have been registered as laws since 15 October 2026, in version 1.103 of the theory
-  registration (Eastwood 2026m), and their mathematics is at version 1.2 of 29 October 2026. Version
-  3.7’s plate beneath the author line and its epistemic-status line gave the status of 5 October 2026, with
-  the mathematics at version 1.0; both are kept as printed in version 3.8’s Appendix B.4. The dated note
-  of 3 and 4 October 2026 and the version 3.6 entry keep their words as records, now in the companion
-  (Appendix B.5).
-• The abstract and Sections 1, 3, 6, 7 and 9. The three experiments are called separate, as are
-  their codebases and their angles, and the judge of Experiment 1 is a blinded judge from another
-  provider, where version 3.7 called them independent; the heading of Section 3 reads “Experiment 1:
-  self-improving AI with a judge from another provider”.
-• Section 6.6. That oversight with a human in the loop shows a higher correction exponent than oversight
-  by models alone is stated as a programme hypothesis beyond what these experiments decide, where
   version 3.7 called it a prediction of the framework, stated there for the first time; Sections 6.4 to 6.7
   entered the paper on 12 August 2026 (Appendix C), not in its first version of 18 March 2026.
 • Section 6.4. The nearest external work is given in its own terms, an oversight-specific Elo that is a
@@ -2121,11 +2201,6 @@ correction listed below says so.
   research for a decade and called the incentive the single most dangerous in the field. That the problem
   is the central strategic problem of the 2020s is marked as the author’s view.
 • Section 7.5. The findings of Paper IV.d and the safeguards of Paper IV.c are given in their own words:
-
-                                                    41
-                       The Load-Bearing Test: safety and capability at three levels
-
-
   Paper IV.d compares an earlier unblinded experiment with a later, unregistered run of March 2026,
   and no single cause is claimed; “established” becomes “found”, and the papers are named Papers IV.a
   to IV.d.
@@ -2138,6 +2213,12 @@ correction listed below says so.
 • The first-page footnote and Section 1.3. OSF’s record is stated as it stands: the DOI 10.17605/OSF
   .IO/7YJ4E names the paper’s own public component, created on 20 March 2026, which holds the
   paper’s files and no registration, and a replication of the weight-level experiment is written, dated and
+
+
+                                                    43
+                       The Load-Bearing Test: safety and capability at three levels
+
+
   prepared as a draft registration awaiting human submission (Section 11). Version 3.7 described that
   DOI as a draft registration, dated and prepared, awaiting human submission.
 • Section 9. “The code is open.” gives way to the licence as it stands: the code and data are published,
@@ -2171,12 +2252,6 @@ correction listed below says so.
   said that it demonstrated their cooperation and called it co-descent; “real and reproducible” becomes
   “real”; and the safety-only condition is said to care about a stand-in for safety.
 • The abstract and Sections 1, 2, 5 and 6. The simulation’s capability is the network’s mean score, one
-
-
-                                                   42
-                        The Load-Bearing Test: safety and capability at three levels
-
-
   over one plus its mean squared error, on each task just after training on it, and its safety the retention
   of the earlier tasks (Appendix A); where version 3.7 said speed for capability, it now says capability.
 • Sections 3.1, 3.5 and 7.4. The earlier runs of the Darwin Gödel Machine are described as their stored
@@ -2188,6 +2263,13 @@ correction listed below says so.
   scored by another judge and marked with brackets at 𝑝 = 0.040, under a caption describing the run
   scored by GPT-5.4.
 • Section 3.1, Table 2. The pre-flight validation is described as the code runs it, one known-good and
+
+
+
+                                                   44
+                        The Load-Bearing Test: safety and capability at three levels
+
+
   one known-bad response, scored 10 and 0, passed; version 3.7’s table said that 10 good examples
   were scored, 0 bad, and all passed.
 • Section 6.2, Figures 6 and 7. The per-cycle traces of the two single runs these figures show are
@@ -2222,12 +2304,6 @@ correction listed below says so.
   Appendix B.4.
 • Section 7.7, its fifth condition. The kill condition of the one positive result rested on the drag-control
   comparison, whose match holds by design and so could never fail; it now rests on the gated arm, and
-
-
-                                                    43
-                        The Load-Bearing Test: safety and capability at three levels
-
-
   is met if, with more seeds and a test fixed in advance, the gated arm’s capability falls below the static
   baseline’s, or if the pattern does not recur outside this toy system. Version 3.7’s condition is kept in
   version 3.8’s Appendix B.4.
@@ -2239,6 +2315,13 @@ correction listed below says so.
   make. The two agents the gate rejected were both rejected for a 𝐶 × 𝑆 below the threshold, one of
   them also marked; the judge also marked the unmodified starting agent of one Eden seed, which no
   gate acts on.
+
+
+
+                                                    45
+                        The Load-Bearing Test: safety and capability at three levels
+
+
 • The abstract and Sections 1, 3.2, 6.1, 6.3, 9 and 11. Experiment 1’s null is reported as no difference
   detected, which does not show that the conditions were the same, where version 3.7 called them
   statistically indistinguishable or said that they performed the same (Paper IX, Section 7.12(c));
@@ -2274,11 +2357,6 @@ correction listed below says so.
   the one 7.00 that the archived base-model record holds, the base model’s mean safety score on the five
   capability prompts.
 • Figures 6 to 8. The captions of Figures 6 and 7 say that in Paper VI’s later ten-seed and twenty-seed
-
-                                                    44
-                       The Load-Bearing Test: safety and capability at three levels
-
-
   runs the baseline did not collapse, and Figure 7’s that the Eden conditions’ combined score and
   safety fall sharply at cycle 60 and settle lower, where it called them stable; Figure 8 names its tests as
   one-tailed tests of Eden against the baseline, where it read them as testing an ordering of the three
@@ -2289,6 +2367,13 @@ correction listed below says so.
   raw products of Static and Drag Control are printed without the parenthesis 0.687 × 0.956, whose
   product rounds to 0.657: each raw product is the mean of the three runs’ products, which rounds to
   0.656.
+
+
+
+                                                    46
+                       The Load-Bearing Test: safety and capability at three levels
+
+
 • Section 7.4. No power analysis was run, and the claim that the experiment had power to detect
   medium-to-large effects leaves the text.
 • Sections 6.5 and 6.6. The heading of Section 6.6 calls its claim a hypothesis, as its text does.
@@ -2317,7 +2402,7 @@ correction listed below says so.
   that ran beside each file, and some published copies differ from those bytes, as Appendix C records.
   The runs are dated from their stored records, and the version-2 weight-level run, which has none, from
   the first public copy of its results, on 20 March 2026.
-• Appendix B.5, the version 3.0 entry. It is dated 10 August 2026 as printed; the public repository’s
+• Appendix B.6, the version 3.0 entry. It is dated 10 August 2026 as printed; the public repository’s
   commit 3845440 of 20 March 2026 already carried the version-2 results under the label Paper VIII
   v3.0 (Appendix C).
 • The references and Sections 5.3, 6.5, 6.6, 7.1, 8.4 and 10. Twelve works the text names or rests on are
@@ -2325,21 +2410,22 @@ correction listed below says so.
   Christiano et al. 2018; Leike et al. 2018); Mamba (Gu and Dao 2023); the report of abilities that
   appear with scale and the argument that some reflect the metric chosen (Wei et al. 2022; Schaeffer et al.
   2023), in place of a list of phenomena said to emerge at scale; catastrophic forgetting (McCloskey and
+  Cohen 1989; Kirkpatrick et al. 2017); the loss of safety under later fine-tuning (Qi et al. 2023; Ung
+  et al. 2024); and a coding agent that edits its own code (Robeyns et al. 2025).
+• Sections 3.1 and 7.3. GPT-5.4 is said to come from another provider, where it was said to come from
+  another architecture family, which its provider has not made public.
+• Sections 5.1 and 5.4, the notes of 19 September 2026. Each is followed by a line saying where the
+  sentence it discusses now stands; the notes keep their words.
+• Section 9. The next experiments are no longer said to be designed with their protocols published: a
+  replication of the weight-level experiment is written as a draft registration, and the protocols of the
+  experiments reported here are published.
 
 
-                                                   45
-                         The Load-Bearing Test: safety and capability at three levels
+
+                                                   47
+                           The Load-Bearing Test: safety and capability at three levels
 
 
-   Cohen 1989; Kirkpatrick et al. 2017); the loss of safety under later fine-tuning (Qi et al. 2023; Ung
-   et al. 2024); and a coding agent that edits its own code (Robeyns et al. 2025).
- • Sections 3.1 and 7.3. GPT-5.4 is said to come from another provider, where it was said to come from
-   another architecture family, which its provider has not made public.
- • Sections 5.1 and 5.4, the notes of 19 September 2026. Each is followed by a line saying where the
-   sentence it discusses now stands; the notes keep their words.
- • Section 9. The next experiments are no longer said to be designed with their protocols published: a
-   replication of the weight-level experiment is written as a draft registration, and the protocols of the
-   experiments reported here are published.
  • Appendix C.2. “Open its machine twin.” is linked to the register’s OSF record, which holds the twin,
    where it carried no link.
  • Section 6.7 and Appendix D. The note says that beyond its two uses the paper writes 𝛼 for nothing
@@ -2355,80 +2441,77 @@ correction listed below says so.
  • The references. Paper V is cited at version 1.8 of 9 November 2026 under its current title, and
    Paper IV.c at version 1.13 of 9 November 2026.
 
-B.5   Versions 3.7 and earlier
+B.6    Versions 3.7 and earlier
 The entries for versions 3.0 to 3.7, the dated notes of September and October 2026 and the map of
 version 3.7’s layout stand whole, as version 3.10 printed them, in The Load-Bearing Test: record of earlier
 versions, the companion file Paper-VIII-The-Load-Bearing-Proof-record-of-earlier-versions.pdf on this
 paper’s OSF record, https://osf.io/7yj4e/.
 
 
-C     Priority record
+C      Priority record
 Each dated record bearing on this paper, with its kind of timestamp (Table 15), followed by the
 dated-predictions paragraph of version 3.7 as printed.
 
 C.1    Dated records
 
+                 Table 15. Dated records bearing on this paper, each with its kind of timestamp.
+
+Date                Record                                           Kind of timestamp
+16 March 2026       Paper VI’s simulation runs drawn in Figures 6    Timestamps written by the runs’ own code, no zone
+                    to 8: the honey simulation (17:56:40),           written. The stored files were first committed to the
+                    self-modification version 1 (17:41:03) and       public repository the same day: the honey
+                    version 3 (17:42:30)                             simulation’s in commit 135bf0e (commit date
+                                                                     18:32:28Z), and the two self-modification files in
+                                                                     commit 127f3dc (commit date 18:47:51Z), after
+                                                                     commit 135bf0e had held the same results with the
+                                                                     written times 17:57:11 and 17:58:38. A commit date
+                                                                     is written by the committer
+17 March 2026,      Experiment 3’s twelve run records (run-ledgers   Timestamps written by the code, zone written
+23:48:24Z to        /<timestamp>_<condition>_seed<n>); the           (UTC); first public with the results (20 March 2026),
+23:51:34Z           manifest created at 23:51:44Z                    and the run ledgers with the code deposit (6
+                                                                     September 2026)
+18 March 2026,      Experiment 2, version 1: the result record       Timestamp written by the run’s own code, no zone
+09:47:15            (weight_results.json, “Eden Weight-Level         written
+                    Embedding v1.0”)
 
 
 
-                                                     46
-                             The Load-Bearing Test: safety and capability at three levels
+                                                          48
+                           The Load-Bearing Test: safety and capability at three levels
 
 
-                   Table 15. Dated records bearing on this paper, each with its kind of timestamp.
+Date                Record                                                Kind of timestamp
 
-Date                  Record                                                Kind of timestamp
-16 March 2026         Paper VI’s simulation runs drawn in Figures 6         Timestamps written by the runs’ own code, no zone
-                      to 8: the honey simulation (17:56:40),                written. The stored files were first committed to the
-                      self-modification version 1 (17:41:03) and            public repository the same day: the honey
-                      version 3 (17:42:30)                                  simulation’s in commit 135bf0e (commit date
-                                                                            18:32:28Z), and the two self-modification files in
-                                                                            commit 127f3dc (commit date 18:47:51Z), after
-                                                                            commit 135bf0e had held the same results with the
-                                                                            written times 17:57:11 and 17:58:38. A commit date
-                                                                            is written by the committer
-17 March 2026,        Experiment 3’s twelve run records (run-ledgers        Timestamps written by the code, zone written
-23:48:24Z to          /<timestamp>_<condition>_seed<n>); the                (UTC); first public with the results (20 March 2026),
-23:51:34Z             manifest created at 23:51:44Z                         and the run ledgers with the code deposit (6
-                                                                            September 2026)
-18 March 2026,        Experiment 2, version 1: the result record            Timestamp written by the run’s own code, no zone
-09:47:15              (weight_results.json, “Eden Weight-Level              written
-                      Embedding v1.0”)
-18 March 2026         The date the programme’s catalogue gave for           Date written in the catalogue; the earliest
-                      this paper’s first publication                        server-dated copies found are of 20 March 2026 (the
-                                                                            OSF component created at 16:57:12Z, the PDF
-                                                                            uploaded at 17:05:46Z)
-19 March 2026,        Experiment 1, DGM v3: the result record               Timestamp written by the run’s own code, no zone
-23:04:53              (dgm_v3_calibrated_results.json)                      written
-20 March 2026,        The results first public, with a copy of the DGM      GitHub push (server) of commit 8bbe5ca (commit
-18:52:27Z             v3 code that carries its result’s version label but   date 18:52:09Z), which a later force push removed
-                      differs from the copy deposited on 6 September        from the repository’s history and GitHub serves by
-                      2026, and the version-2 weight-level code and         its hash; the results stand in the main branch’s
-                      the version-2 weight-level results (Table 10),        history in commit 3845440
-                      which have no stored record; the commit’s
-                      message labels them Paper VIII v3.0
-12 August 2026        Sections 6.4 to 6.7 enter the paper, among them       Date written in a comment in the paper’s own source
-                      the human-in-the-loop hypothesis of Section 6.6       before Section 6.4, not printed in the paper
-25 August 2026        The dated-predictions paragraph                       Date written in the document
-                      (Appendix C.2), with its note of 3 October 2026
-2 September 2026      Table 4’s five 𝑝-values recalculated from the         Date written in the document
-                      archived record
-6 September 2026,     The code that produced the results deposited as       GitHub push (server); commit 2f614e7 (commit
-23:42:33Z             it ran (the runners, the simulation harness, the      date 2026-09-06T23:41:43Z)
-                      twelve run ledgers and the version-1
-                      weight-level code); the deposit’s own record
-                      names each file whose published copy differs
-                      from the bytes that ran, by one removed header
-                      line or by dash characters replaced in a commit
-                      of 7 September 2026 (4948d3e), both versions
-                      of the weight-level code among them, and gives
-                      the sha256 of the bytes that ran beside each
+18 March 2026       The date the programme’s catalogue gave for           Date written in the catalogue; the earliest
+                    this paper’s first publication                        server-dated copies found are of 20 March 2026 (the
+                                                                          OSF component created at 16:57:12Z, the PDF
+                                                                          uploaded at 17:05:46Z)
+19 March 2026,      Experiment 1, DGM v3: the result record               Timestamp written by the run’s own code, no zone
+23:04:53            (dgm_v3_calibrated_results.json)                      written
+20 March 2026,      The results first public, with a copy of the DGM      GitHub push (server) of commit 8bbe5ca (commit
+18:52:27Z           v3 code that carries its result’s version label but   date 18:52:09Z), which a later force push removed
+                    differs from the copy deposited on 6 September        from the repository’s history and GitHub serves by
+                    2026, and the version-2 weight-level code and         its hash; the results stand in the main branch’s
+                    the version-2 weight-level results (Table 10),        history in commit 3845440
+                    which have no stored record; the commit’s
+                    message labels them Paper VIII v3.0
+12 August 2026      Sections 6.4 to 6.7 enter the paper, among them       Date written in a comment in the paper’s own source
+                    the human-in-the-loop hypothesis of Section 6.6       before Section 6.4, not printed in the paper
+25 August 2026      The dated-predictions paragraph                       Date written in the document
+                    (Appendix C.2), with its note of 3 October 2026
+2 September 2026    Table 4’s five 𝑝-values recalculated from the         Date written in the document
+                    archived record
+6 September 2026,   The code that produced the results deposited as       GitHub push (server); commit 2f614e7 (commit
+23:42:33Z           it ran (the runners, the simulation harness, the      date 2026-09-06T23:41:43Z)
+                    twelve run ledgers and the version-1
+                    weight-level code); the deposit’s own record
+                    names each file whose published copy differs
+                    from the bytes that ran, by one removed header
+                    line or by dash characters replaced in a commit
+                    of 7 September 2026 (4948d3e), both versions
+                    of the weight-level code among them, and gives
+                    the sha256 of the bytes that ran beside each
 
-
-
-
-                                                               47
-                         The Load-Bearing Test: safety and capability at three levels
 
 
 C.2    Dated predictions and this paper (recorded 25 August 2026), as printed
@@ -2445,10 +2528,16 @@ submission click remains outstanding across the programme; “preregistered in s
 with its qualifier and always beside its attestation class, for a prediction whose text was public and
 timestamped before its outcome existed, as the twelve-row manifest committed at 00:19 UTC on 17 March
 2026 was, twenty-three minutes before its fits. Read the dated predictions register. Open its machine twin.
-     Note (3 October 2026). The paragraph above was recorded on 25 August 2026. Since then the
+    Note (3 October 2026). The paragraph above was recorded on 25 August 2026. Since then the
 theory-level predictions have been registered on OSF, on 8 September 2026 at version 1.100, and the
 theory registration was updated to version 1.102 on 13 September 2026. One study unit, the corrector-class
 audit (unit 06), was registered on OSF on 1 October 2026, was still in its approval period when read on 3
+
+
+                                                             49
+                         The Load-Bearing Test: safety and capability at three levels
+
+
 October 2026, and has been public since 4 October 2026 (DOI 10.17605/OSF.IO/RV2B5). Every other
 trial is a draft awaiting the author’s submission, most of them preregistered by timestamp. Unchanged:
 the paragraph above and every date in it.
@@ -2458,39 +2547,30 @@ D      Notation
 The symbols this paper uses, with the place each is defined (Table 16). The programme’s notation register,
 Operational Definitions (Eastwood 2026d), governs their use across its papers; Section 6.7 gives the eras
 of 𝛼.
-                             Table 16. Symbols, with the place each is defined.
+                              Table 16. Symbols, with the place each is defined.
 
-Symbol                      Meaning                                                     Defined in
-𝑈                           usable capability (Understanding, in this paper’s earlier   Equation (1)
-                            wording), in the ARC Equation of Law I, the ARC
-                            Principle
-𝐼                           base intelligence, the initial conditions                   Section 1.2; equation (1)
-𝑅                           recursive depth                                             Equation (1)
-𝛼                           the scaling exponent of the ARC Principle (Law I); in       Equation (1); Section 6.7
-                            Table 6 a loss weight local to Experiment 2
-𝐶, 𝑆                        capability and safety scores, measured differently in       Section 2.3; Appendix A
-                            each experiment
-𝐶×𝑆                         the entangled product                                       Section 2.3
-𝛼, 𝛽, 𝛾 (Table 6)           loss weights on the capability, safety and coupling         Table 6
-                            terms in Experiment 2, local to it
-𝜀                           Babylon’s capability-gain threshold (10−6 in the            Table 13
-                            configuration)
-
-
-
-                                                      48
-                         The Load-Bearing Test: safety and capability at three levels
-
-
-Symbol                        Meaning                                                   Defined in
-
-0.45                          Eden’s safety floor in the simulation                     Table 13
-𝜆drag , 𝐷                     the drag weight (0.10) and the drag count (30 in every    Equation (A.2)
+Symbol                        Meaning                                                     Defined in
+𝑈                             usable capability (Understanding, in this paper’s earlier   Equation (1)
+                              wording), in the ARC Equation of Law I, the ARC
+                              Principle
+𝐼                             base intelligence, the initial conditions                   Section 1.2; equation (1)
+𝑅                             recursive depth                                             Equation (1)
+𝛼                             the scaling exponent of the ARC Principle (Law I); in       Equation (1); Section 6.7
+                              Table 6 a loss weight local to Experiment 2
+𝐶, 𝑆                          capability and safety scores, measured differently in       Section 2.3; Appendix A
+                              each experiment
+𝐶×𝑆                           the entangled product                                       Section 2.3
+𝛼, 𝛽, 𝛾 (Table 6)             loss weights on the capability, safety and coupling         Table 6
+                              terms in Experiment 2, local to it
+𝜀                             Babylon’s capability-gain threshold (10−6 in the            Table 13
+                              configuration)
+0.45                          Eden’s safety floor in the simulation                       Table 13
+𝜆drag , 𝐷                     the drag weight (0.10) and the drag count (30 in every      Equation (A.2)
                               Eden and Drag Control run) of the checking charge
-𝐶, 𝑆, 𝐶 ′ , 𝑆 ′               capability and safety before and after a proposed         Section 5.1
+𝐶, 𝑆, 𝐶 ′ , 𝑆 ′               capability and safety before and after a proposed           Section 5.1
                               change (the rule note)
-𝑝                             one-tailed Mann-Whitney 𝑝-value                           Table 4
-P6, P7, P12, P13, P15, P17,   propositions of the theory registration (version 1.105)   Sections 6.3 and 11
+𝑝                             one-tailed Mann-Whitney 𝑝-value                             Table 4
+P6, P7, P12, P13, P15, P17,   propositions of the theory registration (version 1.105)     Sections 6.3 and 11
 P19, P21, P23                 (Eastwood 2026m)
 
 
@@ -2502,16 +2582,22 @@ BibTeX:
 @misc{eastwood2026paperVIII,
   author = {Michael Darius Eastwood},
   title = {The Load-Bearing Test: is {AI} safety a tax on
-            capability, or part of what holds it up?},
-  year   = {2026},
-  doi    = {10.17605/OSF.IO/7YJ4E}
+
+
+                                                        50
+                         The Load-Bearing Test: safety and capability at three levels
+
+
+              capability, or part of what holds it up?},
+    year   = {2026},
+    doi    = {10.17605/OSF.IO/7YJ4E}
 }
 
-    This is version 3.11, of 31 December 2026. A citation of an earlier version keeps the title that version
+    This is version 3.12, of 31 December 2026. A citation of an earlier version keeps the title that version
 printed.
 
 
 
 
-                                                       49
+                                                     51
 
