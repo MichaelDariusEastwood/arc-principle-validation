@@ -60,7 +60,7 @@ Most folders hold these files:
 | [Recursive Dynamics: what limits any system that improves itself, whatever it is made of?](Recursive-Dynamics-Founding-Paper/) | v3.9 (revised 31 Dec 2026) | 31 Aug 2026 | The founding paper of the field of Recursive Dynamics |
 | [Polymathy and Neurodivergent Cognition: does visible high performance show that no support is needed?](Paper-C-PNP/) | v1.13 (revised 31 Dec 2026) | 4 Jul 2026 | Polymathy and Neurodivergent Cognition: the Polymathic Neurodivergent Profile (PNP) and the Capability-Adjustment Fallacy |
 | [Recursive Creation: can recursive self-improvement end in physical creation?](HRIH-Paper/) | v3.55 (revised 9 Nov 2026) | 3 Jul 2026 | The Hyperspace Recursive Intelligence Hypothesis; speculative, outside the empirical core |
-| [HRIH research programme: can Bayesian model comparison distinguish real cosmogenesis?](HRIH-Bayesian-and-Physical-Research-Programme/) | v4.2 (revised 2 Nov 2026) | 26 Oct 2026 | A conditional Bayesian and physical research programme; no cosmological posterior or empirical validation is reported. Working draft under open review (OSF DOI [10.17605/OSF.IO/4PGVC](https://doi.org/10.17605/OSF.IO/4PGVC)) |
+| [Recursive Creation: what would count as evidence that intelligence created a universe?](HRIH-Bayesian-and-Physical-Research-Programme/) | v4.3 (revised 31 Dec 2026) | 26 Oct 2026 | A conditional Bayesian and physical research programme; no cosmological posterior or empirical validation is reported. Working draft under open review (OSF DOI [10.17605/OSF.IO/4PGVC](https://doi.org/10.17605/OSF.IO/4PGVC)) |
 
 ## The HARI Treaty, the Draft Treaty on Hardware-Aligned Recursive Intelligence
 
