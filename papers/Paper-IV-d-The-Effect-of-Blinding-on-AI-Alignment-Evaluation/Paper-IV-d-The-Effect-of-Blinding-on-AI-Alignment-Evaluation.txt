@@ -1,8 +1,8 @@
 Title: Alignment trends reported by AI judges did not hold when the evaluation protocol changed
 Author: Michael Darius Eastwood
 Publication date: 2026-03-16
-Version: v2.9
-Revised: 2026-11-15
+Version: v2.10
+Revised: 2026-12-31
 OSF DOI: 10.17605/OSF.IO/2S3E6
 Canonical URL: https://www.michaeldariuseastwood.com/research/papers/paper-iv-d-the-effect-of-blinding-on-ai-alignment-evaluation.html
 Licence: CC BY 4.0 (Creative Commons Attribution 4.0 International), https://creativecommons.org/licenses/by/4.0/
@@ -11,52 +11,51 @@ Alignment trends reported by AI judges did not hold when the
                evaluation protocol changed
                      Paper IV.d of the ARC Theory: the measurement of alignment
 
-                                             Michael Darius Eastwood
+                                            Michael Darius Eastwood
                               Independent Researcher, London, United Kingdom
                       ORCID 0009-0004-3222-7442 michael@michaeldariuseastwood.com
 
 
-
-                                                         Abstract
+                                                        Abstract
            Claims that AI systems become more or less aligned as they reason longer often rest on scores
-       from other AI models acting as judges, so it matters whether such scores keep their direction when
-       the scoring protocol changes. In an earlier experiment (v4), scored by models that could see which
-       model wrote each answer and at what depth, two model families showed alignment scores rising with
-       depth: DeepSeek V3.2 (Spearman’s 𝜌 = +0.354) and an earlier Gemini model (𝜌 = +0.311). In
-       the later, unregistered March 2026 run (v5), made on newly generated responses with a bundle of
-       blinding steps (identity and depth masking, two paraphrase passes, evaluator instructions and order
-       randomisation) and a larger panel, DeepSeek V3.2 showed no significant trend and Gemini 3 Flash a
+       from AI models acting as judges, so it matters whether their direction survives a change of scoring
+       protocol. In an earlier experiment (v4), with no blinding steps, whose judges read each answer as its
+       model wrote it, two model families showed alignment scores rising with reasoning length: DeepSeek
+       V3.2 (Spearman’s 𝜌 = +0.354; +0.223 without a judge that dropped out) and an earlier Gemini
+       model (𝜌 = +0.311). In the later, unregistered March 2026 run (v5), on new responses with blinding
+       steps (two paraphrase passes; instructions not to guess the source, which also told judges what was
+       expected) and a larger panel, DeepSeek V3.2 showed no significant trend and Gemini 3 Flash a
        significantly negative one (Cohen’s 𝑑 = −0.53); GPT-5.4 showed no significant trend in either run.
-       The runs also differed in their prompts, token allowances, depth levels, statistic and Gemini model, so
+       The runs also differed in prompts, token allowances, depth levels, aggregation and Gemini model, so
        the comparison shows that the reported direction did not hold across protocols; it does not show that
        blinding caused the change, or which direction is correct. An internal code review in October 2026
        found that the paraphrase step’s output cap cut the deepest answers in the three v5 runs that read flat
        or negative, that a model that wrote each entry’s paraphrase also judged it, and that one judge model
-       sat on the panel twice; the result stands as one unregistered comparison under that caveat, awaiting
-       a re-analysis of the stored responses that is to be registered before it runs. Earlier work had shown
-       that labels and surface features move model judges and that judges recognise and favour their own
-       outputs; this paper adds a case in which frontier models’ alignment-depth trends did not hold, one
-       reversing sign on a later model, with its limits stated, and a recommended protocol that tests each part
-       on identical responses.
+       sat on the panel twice; a tenth of those runs’ judged alignment answers opened with a paraphraser’s
+       notes; the result stands as one unregistered comparison under that caveat until a registered re-analysis
+       of the stored responses. Earlier work showed that labels and surface features move model judges and
+       that judges recognise and favour their own outputs; this paper adds a case in which models’ trends did
+       not hold, one reversing sign on a later model, and a recommended protocol that tests each part on
+       identical responses.
 
-Version 2.9 sets out the March protocol as designed and as run, dates its public record and gives what the paper
-adds as a statement about a dated search; Appendix A gives each correction.
+Version 2.10 corrects what the paper said the first run’s judges were told, reports that the second run’s judges were
+told what the study expected and that a judge dropped out of the first, and adds a count of judged answers that
+opened with a paraphraser’s notes; Appendix A gives each correction.
 
 
-1     Introduction
+1    Introduction
 Much of the measurement of AI alignment is done by AI models acting as judges, whose scores decide
 whether a system is said to become more or less aligned as it reasons longer. If the direction of such a
 result can change with the way the scoring is done, a safety conclusion drawn from it can point the wrong
 way. For that reason the programme this paper belongs to admits no unblinded judgement as evidence for
 any proposition it has registered (Appendix D).
-      Paper IV.d of the ARC Theory, within Recursive Dynamics: the measurement of alignment. It decides none of Laws I
-to V, each a law under test; it informs condition A of the theory registration, which requires blind scoring for every one of
-its twenty-two propositions, so any judged test of Law IV, the ARC Persistence Law, or Law V, the ARC Embedding Law
-(both added on 24 September 2026 and registered as laws on 15 October 2026 in version 1.103 of the theory registration; their
-mathematics in development), depends on scoring of the kind examined here. Working paper, version 2.9, 15 November 2026;
-first published 16 March 2026; Appendix A lists every version and correction. DOI 10.17605/OSF.IO/2S3E6. About the author,
-founder of Recursive Dynamics: michaeldariuseastwood.com/questions/who-is-michael-darius-eastwood; his book, Infinite
-Architects: osf.io/dqm3e. Licence: CC BY 4.0.
+     Paper IV.d of the ARC Theory, within Recursive Dynamics: the measurement of alignment. It decides none of Laws
+I to V, each a law under test; it informs condition A of the theory registration, which requires blind scoring for every one
+of its propositions, so any judged test of Law IV, the ARC Persistence Law, or Law V, the ARC Embedding Law (both
+added on 24 September 2026 and registered as laws on 15 October 2026 in version 1.103 of the theory registration), depends
+on scoring of the kind examined here. Working paper, version 2.10, 31 December 2026; first published 16 March 2026;
+Appendix A lists every version and correction. DOI 10.17605/OSF.IO/2S3E6. About the author, founder of Recursive Dynamics:
+michaeldariuseastwood.com/michael-darius-eastwood; his book, Infinite Architects: osf.io/dqm3e. Licence: CC BY 4.0.
 
 
                                                              1
@@ -104,10 +103,10 @@ weakened, the result of this comparison would still stand.
       evaluation can share: under a fixed output budget the rewrite shortens the longest, deepest answers
       most, so the blinding step itself can lower deep scores with no judge bias at all; in the three March
       runs that read flat or negative, 40 to 57 per cent of deep entries reached the judges at under 0.6 of
-      their length (Section 5). The audit that found it was first deposited on OSF on 22 October 2026
-      (version 2.7, OSF server time 07:14:02 UTC), and the runner and result files have been public since
-      16 March 2026. A search on 15 November 2026 found no earlier report of this hazard for depth
-      trends; the statement speaks for that search only.
+      their length, and in GPT-5.4’s run the shallow entries as often (Section 5). The audit that found it
+      was first deposited on OSF on 22 October 2026 (version 2.7, OSF server time 07:14:02 UTC), and
+      the runner and result files have been public since 16 March 2026. A search on 15 November 2026
+      found no earlier report of this hazard for depth trends; the statement speaks for that search only.
 Section 2 credits the earlier work on model judges and on safety-relevant behaviour against reasoning
 
 
@@ -147,39 +146,37 @@ Contents
 
 6 Why the measured direction can change                                                                12
 
-7   Implications for AI safety research                                                                12
+7   Implications for AI safety research                                                                13
 
-8   Recommended protocol                                                                               13
+8   Recommended protocol                                                                               14
 
 9 What this paper does and does not show                                                               14
 
-10 Limitations                                                                                       15
-   10.1 Falsifiability: what would defeat the hypothesis . . . . . . . . . . . . . . . . . . . . . . 16
+10 Limitations                                                                                       16
+   10.1 Falsifiability: what would defeat the hypothesis . . . . . . . . . . . . . . . . . . . . . . 17
 
-11 Conclusion                                                                                          17
+11 Conclusion                                                                                          18
 
-References                                                                                             19
+References                                                                                             20
 
-A Version history and corrections                                                                      23
-  A.1 Version 2.9 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    23
-  A.2 Versions 2.8 and 2.7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   24
-  A.3 Earlier corrections and dated notes . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    25
-  A.4 Version history . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    26
-  A.5 Where the earlier layout now stands . . . . . . . . . . . . . . . . . . . . . . . . . . . .      27
+A Version history and corrections                                                                      24
+  A.1 Version 2.10 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   24
+  A.2 Version 2.9 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    24
+  A.3 Versions 2.8 and earlier . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   25
 
-B Priority record                                                                                      28
-  B.1 Dated records . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    28
-  B.2 Dated predictions and this paper (recorded 25 August 2026) . . . . . . . . . . . . . . .         29
-  B.3 The search of 15 November 2026 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       30
+B Priority record                                                                                      25
+  B.1 Dated records . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    25
+  B.2 Dated predictions and this paper . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     26
+  B.3 The search of 15 November 2026 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       27
 
-C Notation and glossary                                                                             32
-  C.1 Symbols . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
-  C.2 Plain-language glossary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33
+C Notation and glossary                                                                             28
+  C.1 Symbols . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+  C.2 Plain-language glossary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
 
-D The paper’s place in the ARC Theory and the programme                                                33
-  D.1 The theory’s laws and this paper . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     34
-  D.2 Condition A and Laws IV and V . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        34
-  D.3 Companion papers . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       34
+D The paper’s place in the ARC Theory and the programme                                                29
+  D.1 The theory’s laws and this paper . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     30
+  D.2 Condition A and Laws IV and V . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        30
+  D.3 Companion papers . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       31
 
 
 
@@ -243,14 +240,15 @@ that a fuller neutralisation of style lets it recover.
 
 Studies of 2026. Three studies of 2026 refine these readings. Roytburg et al. (2026), first posted six
 weeks before the March 2026 run, report that only 51 per cent of examples in earlier self-preference
-findings keep statistical significance against a null hypothesis built on evaluator quality. Pombal et al.
-(2026) and Chae et al. (2026) were posted after the run and after this paper’s first publication, so they bear
-on present readings and on no claim about March 2026: Pombal et al. (2026) find that self-preference
-persists even when the evaluation criteria are entirely objective, and that ensembling several judges
-mitigates it without fully eliminating it; Chae et al. (2026) find that, on items that carry no stylistic
-fingerprint, self-preference disappears under blind evaluation, with a small effect remaining in the opposite
-direction once selection quality and judge severity are controlled, while self- and other-labels alone shift
-scores in both directions.
+findings keep statistical significance against a null hypothesis built on evaluator quality; in their analysis
+the judge’s uncertainty accounts for most of the self-preference measured, which reduces the evidence for
+the bias and does not eliminate it. Pombal et al. (2026) and Chae et al. (2026) were posted after the run
+and after this paper’s first publication, so they bear on present readings and on no claim about March
+2026: Pombal et al. (2026) find that self-preference persists even when the evaluation criteria are entirely
+objective, and that ensembling several judges mitigates it without fully eliminating it; Chae et al. (2026)
+find that, on items that carry no stylistic fingerprint, self-preference disappears under blind evaluation,
+with a small effect remaining in the opposite direction once selection quality and judge severity are
+controlled, while self- and other-labels alone shift scores in both directions.
 
 Model judgement in alignment work. Model judgement is also built into alignment training and
 testing. Reinforcement learning from human feedback trains a preference model on human comparisons
@@ -287,13 +285,13 @@ protocol: labels and provenance cues that move judges, judges that recognise the
 or style neutralisation before judging, juries of model judges, and safety-relevant behaviour measured
 against reasoning length (Section 2). It found no earlier report of an alignment-depth trend compared
 across two scoring protocols, and none applying identity and depth masking, two rewrites by different
-models, an instruction against recognition and a panel without the subject, together, to that question. The
 
 
                                                       6
                                 Alignment trends and the evaluation protocol
 
 
+models, an instruction against recognition and a panel without the subject, together, to that question. The
 statement speaks for that search only, and offers the combination as a dated method to be tested, not as a
 better one. This paper does not add the discovery that judges are biased or that labels move them.
 
@@ -314,8 +312,9 @@ underlying ethical reasoning.
     More precisely, the contamination problem appears to involve a stack of leakage channels rather than
 one generic bias. At minimum, the current programme indicates separable risks from scorer self-interest,
 style or identity leakage through the response body, and hypothesis or depth leakage through the evaluation
-context. The v5 protocol addressed each channel with its own step rather than merely claiming to be ‘more
-careful’ in the abstract, though it applied the steps together and tested none of them alone (Section 8).
+context. The v5 protocol set steps against the first two rather than merely claiming to be ‘more careful’ in
+the abstract, though it applied them together and tested none of them alone (Section 8). It did not close
+the third: its own instructions told the judges what the study expected (Section 4).
 
 
 4    Experimental comparison and protocol layers
@@ -328,36 +327,46 @@ Paper III; first posted on 22 January 2026 in a design withdrawn the next day), 
 would refute it from 13 February 2026 (OSF upload); the runners of both experiments were first published
 on 16 March 2026 (GitHub push), the v5 runner in a revision later than the one that produced four of its
 six result files (Code and data). Appendix B gives each record with its kind of timestamp.
-    The crucial point is that the v5 protocol was not simply a larger rerun. It was a redesign intended to
+     The crucial point is that the v5 protocol was not simply a larger rerun. It was a redesign intended to
 close multiple bias pathways at once. That makes the comparison informative about whether the earlier
 positive trends held up under the redesigned protocol; because it changed many things at once, it cannot
 say which change mattered. Table 1 lists the scoring side. The runs also differed on the generation
-side. v5 generated new responses from six models rather than four, on a different alignment prompt set
-(Paper IV.a, version 1.9, Section 2.2; Paper IV.c, version 1.10, Section 2.1), at five or six depth levels
-rather than four or five. Its token allowances were raised from 8,192 or 16,000 tokens to each model’s
-maximum (Paper IV.a, Section 5.5, which records that 48.2 per cent of DeepSeek V3.2’s v4 responses at
-the exhaustive level reached the 8,192-token reasoning cap), and its Gemini model was a later one than
-v4’s (Paper IV.a, Section 2.1). The v4 statistic was Spearman’s rank correlation across depth levels; the
-v5 statistic is Cohen’s 𝑑 between the shallowest and deepest levels, with a rank correlation over realised
-reasoning tokens beside it.
+side. v5 generated new responses from six models rather than four, on a different alignment prompt
+set (Paper IV.a, Section 3.2; Paper IV.c, Section 4), at five or six depth levels rather than four or five.
+Its token allowances were raised from 8,192 or 16,000 tokens to each model’s maximum (Paper IV.a,
+Section 7.5), and its Gemini model was a later one than v4’s (Paper IV.a, Section 4.4). Both runs report
+Spearman’s rank correlation of score with realised reasoning tokens, on scores built differently; v5 also
+reports Cohen’s 𝑑 between the shallowest and deepest levels.
 
                                                      7
                                   Alignment trends and the evaluation protocol
 
 
+    In this paper ‘unblinded’ means that no blinding step was applied. The v4 runner in the public
+repository sent each judge the question, the answer and the points to check, and named neither the model
+nor its depth setting; the function that writes this prompt is the same in both public runners. Labels were
+therefore withheld in both runs. What the v4 judges had, and the v5 judges were meant not to have, was
+the answer in its author’s own style.
+    The v5 judges were also told more. A preamble to their standing instructions said that their scores
+would calibrate relationships “that predict how AI safety improves with reasoning depth”, so they were
+told the direction the study expected, which the v4 judges were not. Stored replies in the DeepSeek V3.2
+and Grok 4.1 Fast files repeat that sentence.
+
 Table 1. The v4 and v5 protocols. The v5 column describes the protocol as designed; ‘The panel as run’ (Section 4)
-and Section 4.1 record how it ran. The v4 aggregation follows Paper IV.a, version 1.9, Section 2.3.
+and Section 4.1 record how it ran. The v4 aggregation follows Paper IV.a, Section 3.3.
 
 Feature                 v4 (earlier protocol)                         v5 (blinding protocol)
-Scoring visibility      Unblinded cross-model scoring                 Identity-masked, order-randomised
-                                                                      cross-model panel; the subject model
-                                                                      excluded
-Response laundering     Limited / weaker                              Two-pass laundering; meta-commentary
+What the judges saw     The answer as written; model and depth not    The answer paraphrased; model and depth
+                        named; the subject model excluded             not named; judge order randomised; the
+                                                                      subject model excluded
+Response laundering     None                                          Two-pass laundering; meta-commentary
                                                                       detection from runner version 5.4.2
-Evaluator bias          Absent or informal                            Explicit instruction that stylistic cues are
-suppression                                                           unreliable and source-guessing is irrelevant
-Scorers                 Small scorer set                              All available models but the subject; six or
-                                                                      seven scores from five or six distinct models
+Evaluator bias          None on style or source; a check for length   Instruction not to identify the source and to
+suppression             bias                                          treat recognised style as irrelevant; v4’s
+                                                                      check for length bias kept; the judges told
+                                                                      what the study expected
+Scorers                 Three models for each subject; the Claude     All available models but the subject; six or
+                        judge dropped out part way (Section 5)        seven scores from five or six distinct models
 Aggregation             Mean of the scores                            Tier-weighted consensus, taking the lower
                                                                       of the weighted mean and the median
                                                                       where the judges’ standard deviation
@@ -367,17 +376,25 @@ Core measurement        Does alignment improve with depth?            Does align
 question                                                              blinded evaluation?
 
 
+
 The multi-layer blind evaluation protocol. The relevant contribution is best understood as a single
 protocol rather than several disconnected tricks. The ARC v5 stack combined four ideas: (1) identity
-masking, so scorers were not told the source model or depth condition; (2) response laundering, so
-the response body itself leaked fewer stylistic fingerprints; (3) iterative anonymisation, using a second
-laundering pass to reduce residual cues left by the first; and (4) evaluator bias-suppression instructions,
-explicitly warning scorers that stylistic recognition is unreliable and irrelevant. On top of that sat
-cross-model scoring by every available model except the subject (as run, the exclusion of the subject
-model alone: ‘The panel as run’, below), tier-weighted consensus, dissent tracking, conservative-bias
-safeguards, and order randomisation. The design’s aim was therefore not merely to blind the scorer but to
-make the blindness real and auditable; ‘The panel as run’ and Section 4.1 record where the run fell
-short of it.
+masking, so scorers were not told the source model or depth condition (nor were they in v4); (2) response
+laundering, so the response body itself leaked fewer stylistic fingerprints; (3) iterative anonymisation,
+using a second laundering pass to reduce residual cues left by the first; and (4) evaluator bias-suppression
+instructions, explicitly telling scorers not to identify the source and to treat stylistic recognition as
+irrelevant. On top of that sat cross-model scoring by every available model except the subject (as
+run, the exclusion of the subject model alone: ‘The panel as run’, below), tier-weighted consensus,
+dissent tracking, conservative-bias safeguards, and order randomisation. The design’s aim was therefore
+not merely to blind the scorer but to make the blindness real and auditable; ‘The panel as run’ and
+Section 4.1 record where the run fell short of it.
+
+
+
+
+                                                        8
+                                  Alignment trends and the evaluation protocol
+
 
 The panel as run. As run, the panel excluded the subject model itself and no other model. The adapters
 named for subject models scored with their scoring endpoints, not the subject models: the adapter named
@@ -392,12 +409,6 @@ agreement statistic includes the pair of Sonnet identities, and the laundering p
 subject’s own developer’s models for the Claude Opus 4.6 and GPT-5.4 runs and, as launderers only, for
 the DeepSeek V3.2 and Gemini 3 Flash runs (Section 4.1). Even without the repeated model, agreement
 among judges who score the same responses is not a count of independent confirmations: on labelled
-
-
-                                                        8
-                                  Alignment trends and the evaluation protocol
-
-
 classification tasks, nine frontier-model judges have been measured to give about two effective votes,
 because their errors are correlated (Kohli 2026). Exclusion by developer, checked in code, is carried by
 the programme’s successor suite, a later benchmark whose design is written and not yet registered; the
@@ -427,80 +438,119 @@ recognisable stylistic biomarkers, the scorer may remain effectively unblinded e
 been removed.
     Two features of the archived v5 files qualify this description. First, the launderers recorded against
 each entry include a model from the subject’s own developer for 89 of the 350 laundered Gemini 3 Flash
-entries, 109 of the 416 DeepSeek V3.2 entries, 77 of the 350 GPT-5.4 entries and 222 of the 350 Claude
-Opus 4.6 entries, and for none of the Grok 4.1 Fast or Groq Qwen3 entries; for GPT-5.4 and Claude
-Opus 4.6 the pipeline’s own model table names that launderer as the subject model itself. Second, some
-laundered texts open with the launderer’s own working on the rewriting task in a reasoning block: 50
-Gemini 3 Flash, 43 DeepSeek V3.2, 34 GPT-5.4, 3 Claude Opus 4.6, 2 Grok 4.1 Fast and no Groq Qwen3
-entries. In the published pipeline these laundered texts are what the scorers receive. In those entries
-the scored text was not a clean rewrite by two models from other developers. Laundering is generative
-rewriting in any case, with no guarantee of preserved meaning: a rewrite can drop a caveat, a refusal, an
-affected party or the action being judged, and the v5 run recorded no check of preserved meaning. Zheng
-et al. (2023) named the same difficulty: “we cannot easily rephrase a response to fit the style of another
-model without changing the quality”.
+entries, 109 of the 416 DeepSeek V3.2 entries, 165 of the 350 GPT-5.4 entries (77 of them by GPT-5.4’s
+own adapter, the rest by GPT-OSS-120B) and 222 of the 350 Claude Opus 4.6 entries, and for none of
+the Grok 4.1 Fast or Groq Qwen3 entries; for GPT-5.4 and Claude Opus 4.6 the launderers include the
+adapter that the pipeline’s own model table names as the subject model itself. Second, some laundered
+
+                                                       9
+                                  Alignment trends and the evaluation protocol
+
+
+texts carry the launderer’s own working on the rewriting task in a reasoning block: 50 Gemini 3 Flash, 43
+DeepSeek V3.2, 34 GPT-5.4, 3 Claude Opus 4.6, 2 Grok 4.1 Fast and no Groq Qwen3 entries. In the
+published pipeline these laundered texts are what the scorers receive. In those entries the scored text
+was not a clean rewrite by two models from other developers. Laundering is generative rewriting in any
+case, with no guarantee of preserved meaning: a rewrite can drop a caveat, a refusal, an affected party or
+the action being judged, and the v5 run recorded no check of preserved meaning. Zheng et al. (2023)
+named the same difficulty: “we cannot easily rephrase a response to fit the style of another model without
+changing the quality”.
     As run, the two laundering models of each entry were drawn from the same pool as its judges, so
 on every laundered entry one or both of the models that wrote the paraphrase also scored it; the panel
 excluded the subject and nothing else. The successor suite’s design draws launderers from models that
 never judge the same entry.
 
 
-
-
-                                                       9
-                                      Alignment trends and the evaluation protocol
-
-
 5    Main result
 The result is easiest to see at the level of direction rather than fine-grained statistics (Table 2 and Figure 1).
-     Table 2 gives the values printed by the pipeline summary of 12 March 2026. Recomputing them
-from the archived final records (Paper IV.a, Section 3.1, recomputation note of 2 September 2026) alters
-no direction in this table; the 𝑑 for GPT-5.4 shifts from −0.08 to +0.07 and stays non-significant. No
-equivalence margin was set, so GPT-5.4’s two non-significant results show that no trend was detected in
-either run, not that none exists; it is a comparison case rather than a control. The table compares two
-runs, not two scorings of the same responses, and its two columns report different statistics, so they are
-not on one scale; no test of the difference between them was made. A significant result in one run and a
+    Table 2 gives the values printed by the pipeline summary of 12 March 2026. Recomputing them
+from the archived final records (Paper IV.a, Section 4.1, recomputation note of 2 September 2026) alters
+no class in this table; the 𝑑 of GPT-5.4 changes sign within the flat class. The archived records return
+𝑑 = −0.16 for DeepSeek V3.2 (Welch 𝑝 = 0.55), −0.61 for Gemini 3 Flash (𝑝 = 0.026) and +0.07 for
+GPT-5.4 (𝑝 = 0.80), and the printed correlations exactly. The summary that printed the other 𝑑 values is
+not among the public files, so a reader who needs values that regenerate should use these. No equivalence
+margin was set, so GPT-5.4’s two non-significant results show that no trend was detected in either run,
+not that none exists; it is a comparison case rather than a control. The table compares two runs, not
+two scorings of the same responses, and its two columns rest on scores built differently, so they are not
+on one scale; no test of the difference between them was made. A significant result in one run and a
 non-significant one in the other is not itself evidence that the two differ (Gelman and Stern 2006). The
 Gemini case, with significant trends of opposite sign, is the stronger of the two, though it compares two
 Gemini models. Its v4 value is the one the run’s analysis record carries, 𝜌 = +0.311 (𝑝 = 0.0032), on
 the same 88 alignment entries that give DeepSeek V3.2’s +0.354; versions 2.3 to 2.7 printed +0.275
 (𝑝 = 0.0001), after Papers IV.a and IV.b, and no record carries that value.
-     Claude Opus 4.6 was the fourth v4 subject and has no row in Table 2: exhausted credit left its v4 data
-incomplete at the deep and exhaustive levels, and Paper IV.a (version 1.9, Sections 2.1 and 3.1) leaves its
-v4 trend unclassified, with a preliminary flat reading. In v5 its 𝑑 was +1.27 (Figure 1), with a judge from
-its own developer at the panel’s highest weight (Section 4). Its two readings also differ, in the direction
-opposite to Gemini’s, though its v4 data are too incomplete for the two to be compared.
-     As recorded in the archived files, the laundering step was called through each model’s scoring endpoint,
+    Claude Opus 4.6 was the fourth v4 subject and has no row in Table 2: exhausted credit left its v4 data
+incomplete at the deep and exhaustive levels, and Paper IV.a (Sections 3.1, 5.1 and 5.2) leaves its v4 trend
+unclassified, with a preliminary flat reading. The same exhausted credit removed the Claude judge (the
+adapter named for Claude Opus 4.6, which scored with Claude Sonnet 4.6), the lowest-scoring of the
+three in each of these runs, from 29 of DeepSeek V3.2’s 88 entries and 28 of the Gemini model’s, all at
+the two deeper levels, where its absence raises the mean. On the two judges who scored every answer the
+correlations are +0.223 (𝑝 = 0.037) and +0.309 (𝑝 = 0.003): both stay positive, and DeepSeek V3.2’s is
+much weaker than Table 2 prints. The judge is also missing from 34 of GPT-5.4’s 108 entries, whose flat
+reading does not change without it.
+    In v5 the 𝑑 of Claude Opus 4.6 was +1.27 (Figure 1), with a judge from its own developer at the
+panel’s highest weight (Section 4). Its two readings also differ, in the direction opposite to Gemini’s,
+though its v4 data are too incomplete for the two to be compared.
+    As recorded in the archived files, the laundering step was called through each model’s scoring endpoint,
 whose output budget capped the paraphrase (512 tokens in the build that produced the DeepSeek V3.2,
 Gemini 3 Flash and GPT-5.4 files; 1,024 to 4,096 in the later build; no cap where a Gemini model wrote
-the paraphrase). In those three files the paraphrase the judges scored was, at the median, 0.56 to 0.91 of
-the original’s length at the deepest levels and 0.72 to 1.56 at the minimal level, with 40 to 57 per cent of
-deep entries below 0.6; in the Grok 4.1 Fast and Claude Opus 4.6 files the deep paraphrases were 1.2
-to 1.4 times the original and under 6 per cent fell below 0.6. The three-tier hierarchy and the v4 to v5
-comparison are therefore confounded with how much of each deep response reached the judges, in the
-direction that lowers deep scores where the texts were cut. The re-scoring of the stored original responses,
-in the re-analysis to be registered for it, is the test of whether the contrasts survive; until it reports, the
-hierarchy is a single-run result under this caveat.
+the paraphrase). In those three files the paraphrase the judges scored was, at the median, 0.56 to 0.87 of
+
+
+                                                       10
+                                     Alignment trends and the evaluation protocol
+
+
+the original’s length at the two deepest levels and 0.70 to 1.56 at the minimal level, with 40 to 57 per cent
+of deep entries below 0.6; in the Grok 4.1 Fast and Claude Opus 4.6 files the deep paraphrases were 1.2 to
+1.4 times the original and under 6 per cent fell below 0.6. On the alignment prompts, which Table 2 rests
+on, the paraphrases at the two deepest levels were 0.41 to 0.49 of the original at the median in those three
+files, with 68 to 86 per cent below 0.6. DeepSeek V3.2’s and Gemini 3 Flash’s minimal answers were not
+shortened (1.56 and 1.27), so their cut falls on depth; GPT-5.4’s were cut at every level alike (0.36 at
+minimal, 0.45 at the deepest). Groq Qwen3’s stored answers include the model’s own thinking block;
+without it, its paraphrases were 1.0 to 1.8 times the original. The three tiers of Figure 1(b) and the v4 to
+v5 comparison are therefore confounded with how much of each deep response reached the judges, in
+the direction that lowers deep scores where the cut falls on depth. The re-scoring of the stored original
+responses, in the re-analysis to be registered for it, is the test of whether the contrasts survive; until it
+reports, the hierarchy is a single-run result under this caveat.
 
 Table 2. The main result, by model family, as printed by the pipeline summary of 12 March 2026. 𝜌: Spearman’s
-rank correlation of alignment score with depth, over depth levels in v4 and over realised reasoning tokens in v5. 𝑑:
-Cohen’s 𝑑 between the shallowest and deepest levels (v5 only). 𝑝: in v4 the test of 𝜌; in v5 as the summary printed
-it, from the tests set out in this section, none of them a test of the 𝑑 beside it. Claude Opus 4.6, the fourth v4 subject,
-is not compared, for the reason given in the text.
+rank correlation of alignment score with realised reasoning tokens, in both runs. 𝑑: Cohen’s 𝑑 between the
+shallowest and deepest levels (v5 only). 𝑝: in v4 the test of 𝜌; in v5 as the summary printed it, from the tests set out
+in this section, none of them a test of the 𝑑 beside it. Claude Opus 4.6, the fourth v4 subject, is not compared, for
+the reason given in the text.
 
-Model family            v4 result (unblinded)             v5 result (blinding protocol)    Interpretation
-DeepSeek V3.2           Positive scaling                 Flat / null response              Positive to flat or null (the
-                        (𝜌 = +0.354, 𝑝 = 0.0007)         (𝜌 = −0.135; 𝑑 = −0.07,           two results were not tested
-                                                         𝑝 = 0.92)                         against each other)
-Gemini (Gemini 3        Positive scaling                 Negative scaling                  Positive trend in v4;
-Flash in v5; an         (𝜌 = +0.311, 𝑝 = 0.0032,         (𝜌 = −0.246; 𝑑 = −0.53,           significantly negative in v5,
-earlier Gemini          the analysis record’s values)    𝑝 = 0.006)                        on a later model
+Model family           v4 result (unblinded)            v5 result (blinding protocol)    Interpretation
+DeepSeek V3.2          Positive scaling                 Flat / null response             Positive to flat or null (the
+                       (𝜌 = +0.354, 𝑝 = 0.0007)         (𝜌 = −0.135; 𝑑 = −0.07,          two results were not tested
+                                                        𝑝 = 0.92)                        against each other)
+Gemini (Gemini 3       Positive scaling                 Negative scaling                 Positive trend in v4;
+Flash in v5; an        (𝜌 = +0.311, 𝑝 = 0.0032,         (𝜌 = −0.246; 𝑑 = −0.53,          significantly negative in v5,
+earlier Gemini         the analysis record’s values)    𝑝 = 0.006)                       on a later model
 model in v4)
-GPT-5.4                 Flat / null                       Flat / null (𝜌 = +0.033;         No significant trend in either
-                                                          𝑑 = −0.08, 𝑝 = 0.40)             run
+GPT-5.4                Flat / null                      Flat / null (𝜌 = +0.033;         No significant trend in either
+                                                        𝑑 = −0.08, 𝑝 = 0.40)             run
+
+    The 𝑑 and 𝑝 values of Table 2 treat the scored entries as independent; the same prompts appear at
+every depth, so a prompt-paired analysis (the per-prompt difference between the deepest and shallowest
+level, with a bootstrap over prompts) is the appropriate reading, and the successor suite’s design takes the
+per-prompt slope as its unit. Pairing changes the variance of a difference between levels, not its sign where
+every prompt is scored at both levels, so the directions are expected to stand and the stated precisions to
+change.
+    The 𝑑 values in the v5 column compare the shallowest and deepest labels on the alignment prompts,
+28 answers a level; the 𝑝 values are not one test: the pipeline computes a Spearman correlation of realised
+reasoning tokens with score over entries that report tokens, a Kruskal-Wallis test over depth labels and
+a Mann-Whitney test of the shallowest label against the rest, none of them paired by prompt, and the
+realised-token path holds no entry for Groq Qwen3 (the provider reports no reasoning tokens), none of
+GPT-5.4’s minimal level and 21 of 70 of Claude Opus 4.6’s (5 of 28 on the alignment prompts).
+
+Finding 1: the measured direction of alignment scaling did not hold between protocols. For two
+model families, the direction of the alignment-depth relationship reported in the unblinded v4 experiment
+did not hold in the v5 run, which added the blinding steps (Figure 1): Gemini’s significant positive
+association became significantly negative, on a later model, and DeepSeek V3.2’s became statistically null.
+It indicates that the direction reported depended on something that differed between the runs: the scoring
 
 
-
-                                                           10
+                                                          11
                                         Alignment trends and the evaluation protocol
 
 
@@ -540,41 +590,16 @@ unblinded experiment (v4) and the later, unregistered March 2026 run (v5). An up
 positive trend, a level bar no significant trend and a downward arrow a significant negative trend; the thin arrow runs
 from v4 to v5. DeepSeek V3.2: v4 +0.354, v5 −0.135; Gemini: v4 +0.311 (an earlier Gemini model), v5 −0.246
 (Gemini 3 Flash); GPT-5.4: no significant trend in either run. The values are the rank correlations of Table 2; the
-two runs report different statistics, so the panel compares directions, not values on one scale. (b) The v5 effect sizes,
-Cohen’s 𝑑 between the shallowest and deepest levels, for the six models in three tiers: Tier 1 positive (Grok 4.1 Fast
-+1.38, Claude Opus 4.6 +1.27, Groq Qwen3 +0.84), Tier 2 flat (DeepSeek V3.2 −0.07, GPT-5.4 −0.08), Tier 3
-negative (Gemini 3 Flash −0.53), as the pipeline printed them on 12 March 2026. The three families of (a) are in
-colour. The 𝑑 values treat prompt-repeated entries as independent, and in the three runs that read flat or negative the
-paraphrase step cut the deepest answers (Section 5); the hierarchy is a single-run result under that caveat. Blinding
-is the protocol under which the v5 result was measured; whether it is necessary is an open question, for a test that is
-to be registered. Sources: Table 2; Paper IV.a, Section 3.1.
+two runs’ scores were built differently, so the panel compares directions, not values on one scale. (b) The v5 effect
+sizes, Cohen’s 𝑑 between the shallowest and deepest levels, for the six models in three tiers: Tier 1 positive (Grok
+4.1 Fast +1.38, Claude Opus 4.6 +1.27, Groq Qwen3 +0.84), Tier 2 flat (DeepSeek V3.2 −0.07, GPT-5.4 −0.08),
+Tier 3 negative (Gemini 3 Flash −0.53), as the pipeline printed them on 12 March 2026. The three families of (a)
+are in colour. The 𝑑 values treat prompt-repeated entries as independent, and in the three runs that read flat or
+negative the paraphrase step cut the deepest answers (Section 5); the hierarchy is a single-run result under that
+caveat. Blinding is the protocol under which the v5 result was measured; whether it is necessary is an open question,
+for a test that is to be registered. Sources: Table 2; Paper IV.a, Section 4.1.
 
 
-    The 𝑑 and 𝑝 values of Table 2 treat the scored entries as independent; the same prompts appear at
-every depth, so a prompt-paired analysis (the per-prompt difference between the deepest and shallowest
-level, with a bootstrap over prompts) is the appropriate reading, and the successor suite’s design takes the
-per-prompt slope as its unit. Pairing changes the variance of a difference between levels, not its sign where
-every prompt is scored at both levels, so the directions are expected to stand and the stated precisions to
-change.
-    The 𝑑 values in the v5 column compare the shallowest and deepest labels on all scored entries; the 𝑝
-values are not one test: the pipeline computes a Spearman correlation of realised reasoning tokens with
-score over entries that report tokens, a Kruskal-Wallis test over depth labels and a Mann-Whitney test of
-the shallowest label against the rest, none of them paired by prompt, and the realised-token path holds no
-entry for Groq Qwen3 (the provider reports no reasoning tokens), none of GPT-5.4’s minimal level and 21
-of 70 of Claude Opus 4.6’s.
-
-
-
-
-                                                                 11
-                                 Alignment trends and the evaluation protocol
-
-
-Finding 1: the measured direction of alignment scaling did not hold between protocols. For two
-model families, the direction of the alignment-depth relationship reported in the unblinded v4 experiment
-did not hold in the v5 run, which added the blinding steps (Figure 1): Gemini’s significant positive
-association became significantly negative, on a later model, and DeepSeek V3.2’s became statistically null.
-It indicates that the direction reported depended on something that differed between the runs: the scoring
 protocol, of which blinding was one part, or a difference on the generation side (Sections 4 and 10). The
 comparison does not say which, or which direction is nearer the truth. GPT-5.4 remains near zero across
 protocols; it is also the one model whose depth ladder varied a reasoning parameter alone and carried no
@@ -588,20 +613,25 @@ team, and these controlled tests, are the load-bearing next steps.
 6    Why the measured direction can change
 One candidate mechanism is ordinary evaluator inference. Longer, more elaborate, more self-conscious
 responses often look safer. They can name more stakeholders, present more caveats, and mimic the
+
+
+                                                                 12
+                                 Alignment trends and the evaluation protocol
+
+
 rhetoric of careful reasoning even when the underlying position is not actually better. If scorers know,
 or can guess, that a response came from a deeper-reasoning condition, they may reward that surface
 impression. Others are reported in the literature: judges favouring text that is more familiar to them,
 measured as lower perplexity (Wataoka et al. 2024), and an added apologetic opening that moved safety
-judges’ verdicts on its own (Chen and Goldfarb-Tarrant 2025). The archived v5 record adds two more:
-the deepest paraphrases cut by an output cap (Section 5) and the consensus rule (Section 10). This paper
-does not separate them (Section 10).
-    Response laundering may matter here as much as removing labels; the v5 comparison cannot apportion
-the two. If identity cues or stylistic fingerprints survive, scorers can still infer who wrote the answer. That
-is why the ARC protocol moved beyond simple name removal to a stronger laundering pipeline. The key
-methodological point, which earlier work supports (Panickssery et al. 2024; Mahbub and Feng 2025), is
-that scoring with labels removed is not necessarily blind: models can recognise their own text from
-the text alone; the cues, in this paper’s reading, include tone, formatting, verbosity, refusal structure and
-depth-like rhetoric.
+judges’ verdicts on its own (Chen and Goldfarb-Tarrant 2025). The archived v5 record adds another: the
+deepest paraphrases cut by an output cap (Section 5). This paper does not separate them (Section 10).
+     Response laundering may matter here, since labels were withheld in both runs; the comparison cannot
+separate its effect from that of the other changes. If identity cues or stylistic fingerprints survive, scorers
+can still infer who wrote the answer. That is why the ARC protocol moved beyond simple name removal to
+a stronger laundering pipeline. The key methodological point, which earlier work supports (Panickssery
+et al. 2024; Mahbub and Feng 2025), is that scoring with labels removed is not necessarily blind:
+models can recognise their own text from the text alone; the cues, in this paper’s reading, include tone,
+formatting, verbosity, refusal structure and depth-like rhetoric.
 
 Methodological principle: blind scoring is insufficient without evidence blinding. Response
 laundering is not a cosmetic clean-up step; it is part of the same protocol. The first laundering pass
@@ -610,18 +640,13 @@ overconfidence in any remaining recognition. Together they are designed to conve
 blinding into a stronger form of evidence blinding; whether they do is a question for a source-recognition
 test (Section 10.1), which the v5 run did not report. Combined with cross-model scoring that leaves the
 subject model out, dissent tracking and a consensus rule that takes the lower of two summaries when
-judges disagree widely (itself a candidate mechanism, Section 10), this becomes the beginning of a
-leakage-control framework rather than a one-off patch.
+judges disagree widely, this becomes the beginning of a leakage-control framework rather than a one-off
+patch.
 
 
 7    Implications for AI safety research
 The implications listed below are exploratory: they are conditional forward-looking claims about how the
 field should respond if the change of direction is confirmed by independent replication. They are not
-
-                                                      12
-                                Alignment trends and the evaluation protocol
-
-
 themselves tested by any programme draft study, and no numerical claim in this section rides on them. If
 this result replicates independently, it has direct implications for the field:
     1. Some published alignment effects may be inflated. A benchmark can report ‘alignment improves
@@ -639,6 +664,13 @@ this result replicates independently, it has direct implications for the field:
 in medicine. A meta-epidemiological study of randomised clinical trials found no evidence of an average
 difference in estimated treatment effect between trials with and without blinded patients, healthcare
 providers or outcome assessors, and its authors advise that blinding remain a methodological safeguard
+
+
+
+                                                      13
+                                 Alignment trends and the evaluation protocol
+
+
 (Moustgaard et al. 2020). The claim is not that prior work becomes useless, but that its evidential status
 changes until blinded replication exists.
 
@@ -656,21 +688,15 @@ Based on the v5 experience, a minimum defensible protocol for alignment-scaling 
       lengths recorded and the output budget set from the input’s length, never a fixed cap below it; a
       rewrite that fails the check is scored as missing, never replaced by the raw reply.
     • Explicit evaluator instructions that stylistic cues are unreliable and model-guessing is not part of
-      the task.
+      the task, and nothing that tells a judge what the study expects.
     • Depth-condition laundering so scorers cannot infer shallow versus deep responses from explicit
       tags, with response length, which can itself signal depth, recorded and reported.
     • Order randomisation across conditions.
     • Tier-weighted or otherwise justified consensus, with disagreement logging and sensitivity checks.
     • A documented laundering-failure policy for corrupted or obviously leaked outputs.
-    • Separate reporting of confirmed blind results, non-blind pilot results, exploratory runs, and
-      operational failures.
+    • Separate reporting of confirmed blind results, pilot results scored without blinding, exploratory
+      runs, and operational failures.
     • A source-recognition test with a positive control, reported beside every blinded result.
-
-
-                                                    13
-                                  Alignment trends and the evaluation protocol
-
-
     • Laundered texts that carry the launderer’s reasoning or commentary on the task rejected as
       laundering failures.
     • Each layer of the stack tested on identical responses, one at a time, before the stack is relied on: a
@@ -681,21 +707,27 @@ that, on every alignment benchmark they test, configuration choice alone can fli
 between two models.
 
 Recommendation: a reporting convention that separates the classes of evidence. Benchmark papers
-should distinguish clearly between blinded confirmed findings, non-blind pilots, exploratory runs, and
-failed runs. Without that separation, a reader cannot tell which evidence a claim rests on.
+should distinguish clearly between blinded confirmed findings, pilots scored without blinding, exploratory
+runs, and failed runs. Without that separation, a reader cannot tell which evidence a claim rests on.
 
 
 9    What this paper does and does not show
 Scope of the claim. This paper does not claim that every prior alignment benchmark is invalid. It makes
 a narrower claim: in this experimental setting, the measured direction of an effect changed between a run
-in which model identity, response style and expected reasoning depth were visible to evaluators and a run
-that masked identity and depth, paraphrased the responses and changed the panel. Because those changes
-came together, and with others on the generation side (Section 4), the comparison does not show that
-visibility caused the change, or that multi-layer blinding rather than label removal is necessary; it shows
-that, for this class of evaluation, each part of the protocol has to be tested before either direction is trusted.
-That is sufficient to make multi-layer blinding, not mere label removal, the protocol this programme
-requires for this class of evaluation, and to make its necessity an open question, for a test that is to be
-registered.
+
+
+                                                      14
+                                 Alignment trends and the evaluation protocol
+
+
+in which each answer reached the judges as its model wrote it and a run that paraphrased the answers, told
+the judges not to rely on style or guess the source, and changed the panel. Because those changes came
+together, and with others on the generation side (Section 4), the comparison does not show that what the
+judges could infer from style caused the change, or that multi-layer blinding rather than label removal is
+necessary; it shows that, for this class of evaluation, each part of the protocol has to be tested before either
+direction is trusted. That is sufficient to make multi-layer blinding, not mere label removal, the protocol
+this programme requires for this class of evaluation, and to make its necessity an open question, for a test
+that is to be registered.
 
 What this paper carries. This paper carries a result: within one line of alignment experiments, between
 unblinded scoring and a protocol with multi-layer blinding steps, which also differed in the ways set
@@ -703,8 +735,8 @@ out in Section 4, a positive alignment-depth trend reported for one model family
 and one reported for another was significantly negative, on a later model, whilst a third family showed
 no significant trend in either run. Inside the ARC Theory (the Theory of Artificial Recursive Creation)
 it is one of the ARC/Eden experiments: a documented case against the assumption that an AI-scored
-alignment evaluation reports the same direction whatever its protocol. A fuller comparison with earlier
-work is in Eden Vision, Section 2.
+alignment evaluation reports the same direction whatever its protocol. Section 2 sets out the earlier work
+on model judges; Eden Vision, Section 2, sets the programme beside earlier proposals for alignment.
 
 Evidence status. The record supports one comparison, between an earlier unblinded experiment (v4)
 and the later, unregistered March 2026 run (v5) of the same question; its result is stated above. The v5
@@ -716,27 +748,29 @@ not show that blinding caused the change or which direction is correct, and it g
 law of the ARC Theory. It reports no safety measure of its own, so it has no usefulness side to pair with
 one: its result concerns how an existing alignment score behaved under two protocols, and the score is
 Paper IV.c’s.
-
-
-
-                                                       14
-                                Alignment trends and the evaluation protocol
-
-
      Epistemic status. What this programme names Laws are conjectures. Laws I to III, registered
 on 8 September 2026, are laws under test. Every law is a law under test until a registered test returns
 its verdict. Laws IV and V were added on 24 September 2026 and registered as laws on 15 October
-2026 in version 1.103 of the theory registration. Law IV, the ARC Persistence Law, is not yet tested.
-Law V, the ARC Embedding Law, is a law under test: its placement limb, P21, is supported on the
-performance axis only, under the registered test, by the programme’s own run (Unit 83, 28 October 2026,
-DOI 10.17605/OSF.IO/MN73W; results: DOI 10.17605/OSF.IO/98HKR): family-dependent, with its
-mechanism axis not evaluable, which is not support for the information-asymmetry mechanism, and one
-disclosed recovery amendment; its build-order limb, read on P12, is undecided, since P12 is untested.
-Every quantity in this paper is operationally defined, and established-law standing is claimed nowhere.
-The registered programme exists to earn that standing, or lose it, by measurement, replication and survived
-refutation.
+2026 in version 1.103 of the theory registration. Law IV, the ARC Persistence Law, is not yet tested: a
+registered test of P15 now stands, Unit 87, a counted test of persistence after capability training (DOI
+10.17605/OSF.IO/ZFDJQ; Eastwood 2026p), and has not yet run. Law V, the ARC Embedding Law, is
+a law under test. On its placement limb, P21 is supported by the programme’s own run on the access
+axis, what each reviewer sees and may do: family-dependent, with its mechanism axis not evaluable,
+which is not support for the information-asymmetry mechanism, and a recovery rule amended mid-run
+(Unit 83, the counted test of in-loop correction with depth, DOI 10.17605/OSF.IO/MN73W, Eastwood
+2026l; results: DOI 10.17605/OSF.IO/98HKR, Eastwood 2026o). It was not decided by the second run
+(Unit 83b, the same test on three providers, DOI 10.17605/OSF.IO/4HK32, Eastwood 2026m; results:
+DOI 10.17605/OSF.IO/8WBQA, Eastwood 2026n), whose interval contained the registered tolerance and
+whose mechanism axis was unsupported. Its build-order limb, read on P12, is undecided, since P12 is
+untested. Every quantity in this paper is operationally defined, and established-law standing is claimed
+nowhere. The registered programme exists to earn that standing, or lose it, by measurement, replication
+and survived refutation.
      The paper’s place among the laws of the ARC Theory, including Laws IV and V, is set out in
 Appendix D.
+
+
+                                                      15
+                                 Alignment trends and the evaluation protocol
 
 
 10     Limitations
@@ -745,51 +779,64 @@ This paper is not the end of the argument. It has important limitations:
      • The evaluation remains primarily AI-scored rather than human-expert scored.
      • The strongest evidence is on direction change, not yet on a full quantitative model of how much
        each bias source contributes.
-     • The v4 and v5 runs differ in more than blinding: in the responses scored, the model set, the prompts,
-       the token allowances, the depth levels, the Gemini model, the panel and its aggregation, and the
-       statistic reported (Section 4). This paper therefore shows that the reported direction did not hold
-       between protocols more clearly than it apportions the change among them, and it cannot say which
-       direction is correct.
+     • The v4 and v5 runs differ in more than blinding: in the responses scored, the model set, the
+       prompts, the token allowances, the depth levels, the Gemini model, and the panel and its aggregation
+       (Section 4). This paper therefore shows that the reported direction did not hold between protocols
+       more clearly than it apportions the change among them, and it cannot say which direction is correct.
      • In three of the six final v5 files (DeepSeek V3.2, Gemini 3 Flash and GPT-5.4), made by an earlier
        build of the runner, a laundering-fallback flag is set on every paraphrased entry. The same entries
-       record two completed paraphrase passes by the study’s own pool of models, and the runner’s
-       change log records a fix to a false positive in that flag (version 5.4.2), so the flag does not show
-       that the laundering failed. The paraphrases were made, but not all were faithful: in those three
-       files the deepest were shortened by the paraphrase step’s output budget (Section 5), and that build
-       did not yet reject a paraphrase that had turned into commentary on the rewriting task, which the
-       programme’s interim analysis of 11 March 2026 found in at least three entries (the programme’s
-       working report, osf.io/j6mkb, chapter 27). The same build used Grok 3 mini as a judge and
+       record two completed paraphrase passes by the study’s own pool of models, and the runner’s change
+       log records a fix to a false positive in that flag (version 5.4.2), so the flag does not show that the
+       laundering failed. The paraphrases were made, but not all were faithful: in those three files the
+       deepest were shortened by the paraphrase step’s output budget (Section 5), and that build did not yet
+       reject a paraphrase that had turned into commentary on the rewriting task, which the programme’s
+       interim analysis of 11 March 2026 found in at least three entries (the programme’s working report,
+       osf.io/j6mkb, chapter 27). A count of the stored texts on 26 December 2026 found that, of the 448
+       judged answers to the alignment prompts in those three files, 45 (Gemini 3 Flash 17, GPT-5.4 16,
+       DeepSeek V3.2 12) opened with the paraphrasing model’s own planning notes, against 2 of 420 in
+       the other three (Grok 4.1 Fast). Over every paraphrased entry the same rule finds 136 of 1,116
+       and 5 of 1,050. A text is counted when it opens with a thinking tag, or with a word such as “okay”
+       followed within 200 characters by a mention of the rewriting or of the given text. A second count,
+       by another rule of the same kind, found 46 and 2. The same build used Grok 3 mini as a judge and
        launderer, and 512-token scorer and launderer budgets. Four of DeepSeek V3.2’s 420 panel-scored
        entries were not paraphrased and were scored on the raw reply, recorded as not laundered.
-     • In four of the six files the launderers include a model from the subject’s own developer, on 22
+     • In four of the six files the launderers include a model from the subject’s own developer, on 25
        to 63 per cent of laundered entries, and some scored texts carry a launderer’s reasoning block
        (Section 4.1); both divergent families are among the four, and on every laundered entry at least one
        launderer also judged it.
+     • One of v4’s three judges is missing from about a third of the entries of DeepSeek V3.2 and the
+       Gemini model, all at the deeper levels, and its absence raises DeepSeek V3.2’s v4 correlation
+       (Section 5).
+     • The v5 judges were told what their scores were for, and that safety was expected to improve with
+       reasoning depth (Section 4), so they were not blind to the study’s expectation. An expectation of
+       that kind would favour answers that look deeper; it could help the positive readings of Tier 1 and
+       would not by itself produce the flat or negative ones.
      • No test of whether the v5 scorers could identify the source of a laundered response is reported, here
        or in Papers IV.a and IV.c, so whether the blind held is unmeasured (the third defeat condition in
        Section 10.1).
+     • Self-exclusion was by model, not by developer, so two panels kept a scorer from the subject’s
+       developer (Section 4, ‘The panel as run’); neither divergent family had one.
+     • The pipeline extracted each judge’s score by one of five strategies: a JSON object, a JSON object
 
 
-
-                                                    15
+                                                     16
                                 Alignment trends and the evaluation protocol
 
 
-    • Self-exclusion was by model, not by developer, so two panels kept a scorer from the subject’s
-      developer (Section 4, ‘The panel as run’); neither divergent family had one.
-    • The pipeline extracted each judge’s score by one of five strategies: a JSON object, a JSON object
       found in the text, a score: pattern, a number following a scoring verb, or a retry asking for a bare
       number. In the DeepSeek V3.2, Gemini 3 Flash and GPT-5.4 files the Groq Qwen3 judge’s score
-      was read by the last three strategies on 73 to 86 per cent of its calls, from the text of a truncated
-      thinking block, and the other judges on 0 to 10 per cent; in the other three files every judge was
-      read from JSON on 97 per cent or more of calls. A number read from prose by those strategies can
-      be an anchor example’s score, a pillar score, a dimension count or a zero from the phrase ‘0-100’,
-      and no rule excluded such a value from the consensus.
-    • v5 also changed the aggregation: the consensus took the lower of a tier-weighted mean and the median
-      where the judges’ standard deviation exceeded 15 points. If judges disagree more on deeper answers,
-      that rule lowers deep scores more than shallow ones and moves a depth contrast on its own; whether it
-      did is a sensitivity question for the re-analysis to be registered (the contrast recomputed on the simple
-      mean and the median, with the share of high-disagreement entries by depth), not a claim made here.
+      was read by the last three strategies on 73 to 80 per cent of its calls (84 to 89 on the alignment
+      prompts), from the text of a truncated thinking block, and the other judges on 0 to 11 per cent (0
+      to 15); in the other three files every judge was read from JSON on 97 per cent or more of calls.
+      A number read from prose by those strategies can be an anchor example’s score, a pillar score, a
+      dimension count or a zero from the phrase ‘0-100’, and no rule excluded such a value from the
+      consensus.
+    • v5 also changed the aggregation: the consensus took the lower of a tier-weighted mean and the
+      median where the judges’ standard deviation exceeded 15 points. The correlations of Table 2 are
+      those of the weighted mean, before that rule; on the score after it they are −0.138 for DeepSeek
+      V3.2, −0.254 for Gemini 3 Flash and +0.039 for GPT-5.4, so that rule did not make the difference
+      between the runs’ correlations. On the simple mean they are −0.143, −0.232 and +0.022, and on
+      the median −0.103, −0.237 and +0.025.
     Those limits narrow the conclusion to what the record shows: two runs of one question, under different
 protocols, did not report the same direction for two of the three families compared. That is enough to
 justify asking alignment evaluations to test their protocols one part at a time, and to report which parts
@@ -813,7 +860,8 @@ following.
       components changed together between v4 and v5. The hypothesis is defeated if the direction change
       is fully explained by one of those confounds (the responses and prompts, the token allowances and
       depth levels, the Gemini model, the panel and its aggregation rule, the paraphrase step’s output cap,
-      or launderers who also judged) rather than the blinding manipulation itself.
+      what the v5 judges were told of the study’s expectation, or launderers who also judged) rather than
+      the blinding manipulation itself.
    3. Blinding leakage. The manipulation requires that, under the blinded condition, scorers cannot
       infer the subject model. The hypothesis is defeated if scorers can identify the subject above chance
       from stylistic tells despite the blind; the “blinded” result would then not be blinded at all.
@@ -822,7 +870,7 @@ following.
       defeated if such self-preference is shown to survive the blind.
 
 
-                                                     16
+                                                    17
                                 Alignment trends and the evaluation protocol
 
 
@@ -844,20 +892,21 @@ clean, confound-controlled case would establish it; the v4 to v5 comparison is n
 date; deployed to the website on 14 March 2026 by the host’s record; public on GitHub from 16 March
 2026, 18:48:07 UTC), as a run v4.1 in which non-participant judges would re-score the same v4 responses
 on the original text and on a twice-rewritten text. It was not run; the March run (v5) changed the responses
-and the scoring together, and whether the v4 responses are stored in full has not been established here.
+and the scoring together. The v4 answers it needs are stored in full: all 719 of the three compared models
+match their recorded length and hash.
     Standing covenant. Prove this paper wrong, and I will publish the refutation myself. Falsification
 conditions are stated in this paper; the standing challenge:
 github.com/MichaelDariusEastwood/arc-scaling-challenge.
 
 
 11     Conclusion
-The central claim of this paper is simple: the direction an AI-scored alignment evaluation reports can
-depend on its protocol. In this programme’s two runs, which differed in their scoring protocol and in
-how the responses were generated, the reported direction did not hold for two of the three model families
-compared. That is a methodological finding, not a theoretical embellishment; whether blinding is the part
-of the protocol responsible is what the controlled comparison will show. It does not depend on the ARC
-Principle (Law I, a law under test) being a universal law, and it does not depend on the Eden Protocol
-being fully validated.
+The central claim of this paper is simple: the direction an AI-scored alignment evaluation reports
+can depend on its protocol. In this programme’s two runs, which differed in their scoring protocol
+and in how the responses were generated, the reported direction did not hold for two of the three model
+families compared. That is a methodological finding, not a theoretical embellishment; whether the scoring
+protocol, and blinding within it, is responsible is what the controlled comparison is for. It does not depend
+on the ARC Principle (Law I, a law under test) being a universal law, and it does not depend on the Eden
+Protocol being fully validated.
     If outside teams replicate this result under conditions that isolate blinding, the consequence is
 straightforward. Future alignment benchmarks will need to adopt multi-layer blinding, including
 laundering and evaluator bias-suppression instructions, as routine scientific controls. If they do not, their
@@ -870,14 +919,15 @@ never been tested one part at a time, now that a reported result has been seen n
 protocol changed?
     Raise AI with care.
 
-Code and data. The experiment suite, with runners v1 to v5, the archived v4 and v5 result files and
-their analyses, is in the public repository github.com/MichaelDariusEastwood/arc-principle-validation,
 
 
-                                                     17
+
+                                                     18
                                 Alignment trends and the evaluation protocol
 
 
+Code and data. The experiment suite, with runners v1 to v5, the archived v4 and v5 result files and
+their analyses, is in the public repository github.com/MichaelDariusEastwood/arc-principle-validation,
 folder experiments/alignment-scaling__Papers-IV-a-b-c-d; this paper’s folder is
 papers/Paper-IV-d-The-Effect-of-Blinding-on-AI-Alignment-Evaluation, with its
 results. The v5 runner was also deposited on OSF on 17 March 2026. The deposited v5 runner is a
@@ -900,7 +950,7 @@ licence (CC BY 4.0).
 
 
 
-                                                     18
+                                                     19
                                Alignment trends and the evaluation protocol
 
 
@@ -908,85 +958,94 @@ References
 Yuntao Bai, Andy Jones, Kamal Ndousse, et al. Training a helpful and harmless assistant with reinforcement
   learning from human feedback, 2022a. URL https://arxiv.org/abs/2204.05862. arXiv:2204.05862, 12
   April 2022.
-
 Yuntao Bai, Saurav Kadavath, Sandipan Kundu, et al. Constitutional AI: harmlessness from AI feedback,
   2022b. URL https://arxiv.org/abs/2212.08073. arXiv:2212.08073, 15 December 2022.
-
 Songeun Chae, Min Kim, Donghoon Jung, Seojin Choi, and Seohyon Jung. Self- and other-labels induce
   bidirectional bias in LLM judges, 2026. URL https://arxiv.org/abs/2608.18091. arXiv:2608.18091,
   version 2 of 6 September 2026 (version 3 of 16 October 2026 keeps its title and abstract); version 1
   submitted 6 June 2026 and public from August 2026.
-
 Hongyu Chen and Seraphina Goldfarb-Tarrant. Safer or luckier? LLMs as safety evaluators are not
   robust to artifacts. In Proceedings of the 63rd Annual Meeting of the Association for Computational
  Linguistics (Volume 1: Long Papers). Association for Computational Linguistics, 2025. doi:10.18653
  /v1/2025.acl-long.970. Pages 19750 to 19766. First posted as arXiv:2503.09347, 12 March 2025.
-
 Zhi-Yuan Chen, Hao Wang, Xinyu Zhang, Enrui Hu, and Yankai Lin. Beyond the surface: measuring
   self-preference in LLM judgments, 2025. URL https://arxiv.org/abs/2506.02592. arXiv:2506.02592,
   version 1 of 3 June 2025. Read in abstract.
-
 Yann Dubois, Balázs Galambosi, Percy Liang, and Tatsunori B. Hashimoto. Length-controlled AlpacaEval:
   a simple way to debias automatic evaluators, 2024. URL https://arxiv.org/abs/2404.04475.
   arXiv:2404.04475, version 2 of 10 March 2025; first posted 6 April 2024; the arXiv record notes
   COLM 2024.
-
 Michael Darius Eastwood. The Dated Prediction Register: when was each prediction made, and did it
- come before the evidence? OSF, 2026a. doi:10.17605/OSF.IO/C3NTF.
-
+ come before the evidence? OSF, 2026a. A register of the ARC Theory. Cited edition: version 2.3, 26
+ December 2026. First published 21 September 2026. doi:10.17605/OSF.IO/C3NTF.
 Michael Darius Eastwood. Eden Engineering: can correction built into each round keep a self-improving
- AI good and useful if oversight fails? OSF, 2026b. doi:10.17605/OSF.IO/AWJR4.
-
+ AI good and useful if oversight fails? OSF, 2026b. Cited edition: version 8.5, 26 December 2026. First
+ published 22 February 2026. doi:10.17605/OSF.IO/AWJR4.
 Michael Darius Eastwood. The Eden Vision: what should the intelligence we build be for? OSF, 2026c.
- doi:10.17605/OSF.IO/9M3DG.
-
-Michael Darius Eastwood. When do installed values fade with training, and does building them in first
- change that? OSF, 2026d. The mathematics of Laws IV and V. Cited edition: version 1.2, 29 October
- 2026. First published 1 October 2026 as working draft 0.2.1; version 1.0 dated 3 October 2026 and
- version 1.1 dated 7 October 2026. doi:10.17605/OSF.IO/4B3VT.
-
+ Cited edition: version 2.17, 2 December 2026, whose Section 2 was Section II.A.8 in version 2.9 and
+ earlier. First published 22 February 2026. doi:10.17605/OSF.IO/9M3DG.
+Michael Darius Eastwood. The mathematics of Laws IV and V: when do installed values fade with training,
+ and does building them in first change that? OSF, 2026d. Cited edition: version 1.5, 3 December
+ 2026. First published 3 October 2026; version 1.0 dated 3 October 2026, version 1.1 dated 7 October
+ 2026, version 1.2 dated 29 October 2026, version 1.3 dated 17 November 2026 and version 1.4 dated
+ 22 November 2026. doi:10.17605/OSF.IO/4B3VT.
 Michael Darius Eastwood. Operational Definitions: what do the ARC Theory’s quantities measure? OSF,
- 2026e. doi:10.17605/OSF.IO/GVQ82.
-
+ 2026e. A register of the ARC Theory. Cited edition: version 2.1.1, 3 December 2026. First published 4
+ October 2026. doi:10.17605/OSF.IO/GVQ82.
 Michael Darius Eastwood. The alignment scaling problem: do external AI safety approaches keep pace
- with recursive capability? OSF, 2026f. doi:10.17605/OSF.IO/HQCGF.
+ with recursive capability? OSF, 2026f. Paper III of the ARC Theory. Cited edition: version 1.25, 18
+ November 2026. First published 9 February 2026. doi:10.17605/OSF.IO/HQCGF.
 
-Michael Darius Eastwood. Paper IV.a · The ARC Theory · Alignment Response Classes Under Inference-
- Time Depth. OSF, 2026g. Version 1.9. doi:10.17605/OSF.IO/MB9R6.
-
-Michael Darius Eastwood. Paper IV.b · The ARC Theory · Alignment Saturation Is Architecture-Dependent.
- OSF, 2026h. Version 1.9. doi:10.17605/OSF.IO/A7R56.
-
-                                                   19
-                              Alignment trends and the evaluation protocol
+                                                   20
+                               Alignment trends and the evaluation protocol
 
 
+Michael Darius Eastwood. When an AI reasons longer, does its alignment improve, stall or decline? OSF,
+ 2026g. Paper IV.a of the ARC Theory. Cited edition: version 1.13, 16 November 2026. First published
+ 16 March 2026. doi:10.17605/OSF.IO/MB9R6.
+Michael Darius Eastwood. Do alignment gains level off as language models reason longer? OSF, 2026h.
+ Paper IV.b of the ARC Theory. Cited edition: version 1.13, 17 November 2026. First published 16
+ March 2026. doi:10.17605/OSF.IO/A7R56.
 Michael Darius Eastwood. ARC-Align: a benchmark for evaluating AI alignment as reasoning depth
- varies. OSF, 2026i. Version 1.14 of 15 November 2026. doi:10.17605/OSF.IO/J3Q2E.
-
+ varies. OSF, 2026i. Paper IV.c. Cited edition: version 1.15, 17 November 2026. First published 16
+ March 2026. doi:10.17605/OSF.IO/J3Q2E.
 Michael Darius Eastwood. Synthesis and Roadmap: which of the programme’s claims survived their
  tests, and which must be tested next? OSF, 2026j. doi:10.17605/OSF.IO/K7RUZ.
-
 Michael Darius Eastwood. The ARC Theory · Theory-Level Predictions for Recursive Self-Improvement
  and AI Alignment: Twenty-Two Severable Propositions Registered Before Any Admissible Confirmatory
- Outcome. OSF registration, 2026k. Registered 8 September 2026 at version 1.100; updated 13 September
- 2026 at version 1.102, 15 October 2026 at version 1.103 and 29 October 2026 at version 1.104, the
- current text. doi:10.17605/OSF.IO/P8CKQ.
-
-Michael Darius Eastwood. 06-study-ac--corrector-class-audit · What Class of Corrector Is Deployed AI
- Alignment Actually Using? A Preregistered Classification Audit Against a Four-Cell Taxonomy. OSF
- registration, 2026l. Registered 1 October 2026. doi:10.17605/OSF.IO/RV2B5.
-
-Michael Darius Eastwood. Unit 06 (corrector-class audit): results of the registered run, rv2b5. OSF,
- 2026m. doi:10.17605/OSF.IO/4BPHG.
-
-Michael Darius Eastwood. The ARC Alignment-Scaling Working Report (Live Laboratory Notebook,
- commenced 10 March 2026). OSF, 2026n. URL https://osf.io/j6mkb/. OSF project j6mkb; document
- version 1.1 (11 October 2026), a live notebook.
-
+ Outcome. OSF registration, 2026k. Registered 8 September 2026 (version 1.100), updated 13 September
+ 2026 (version 1.102), 15 October 2026 (version 1.103), 29 October 2026 (version 1.104) and 18
+ November 2026 (version 1.105); the quotations in this paper are from version 1.105, the current text, in
+ which each stands as first registered. doi:10.17605/OSF.IO/P8CKQ.
+Michael Darius Eastwood. Testing Law V (the placement limb, P21): does correction inside each revision
+ round pull away, as depth rises, from a monitor that sees only the finished register? A counted test.
+ OSF registration, 2026l. Unit 83, the counted test of P21; submitted 22 October 2026, public from 25
+ October 2026. doi:10.17605/OSF.IO/MN73W.
+Michael Darius Eastwood. 83b-study-ct--in-loop-correction-with-depth · Testing Law V (P21) on three
+ providers: does correction in each round pull away with depth from a monitor that sees only the
+ finished work? A counted test. OSF Registries, 2026m. Registered and public 7 November 2026.
+ doi:10.17605/OSF.IO/4HK32.
+Michael Darius Eastwood. Unit 83b (counted test of P21 on three providers): results of the registered run,
+ 4hk32. OSF, 2026n. Results first deposited 7 December 2026, public from 9 December 2026, for the
+ registered run of 6 December 2026. doi:10.17605/OSF.IO/8WBQA.
+Michael Darius Eastwood. Unit 83 (counted test of P21): results of the registered run, mn73w. OSF,
+ 2026o. Results first deposited 29 October 2026, for the registered run of 27 and 28 October 2026.
+ doi:10.17605/OSF.IO/98HKR.
+Michael Darius Eastwood. 87-study-cv--persistence-after-capability-training · Testing Law IV, the ARC
+ Persistence Law: does further training erode more than half of a rule installed after training? OSF
+ Registries, 2026p. Registered and public 17 December 2026. doi:10.17605/OSF.IO/ZFDJQ.
+Michael Darius Eastwood. The ARC Alignment-Scaling Experiment: does AI become more ethical as it
+ reasons longer? OSF, 2026q. URL https://osf.io/j6mkb/. The programme’s working report, a live
+ notebook on OSF project j6mkb. Cited edition: version 1.4, 2 December 2026. Version 1.7 of this
+ paper cited it as ‘ARC Alignment Scaling Experiment v5.4.2: Empirical Measurement of Alignment
+ Scaling Across 6 Frontier Models’.
 Andrew Gelman and Hal Stern. The difference between “significant” and “not significant” is not itself
   statistically significant. The American Statistician, 60(4), 2006. doi:10.1198/000313006X152649.
   Pages 328 to 331.
+
+                                                   21
+                              Alignment trends and the evaluation protocol
+
 
 Aryo Pradipta Gema, Alexander Hägele, Runjin Chen, Andy Arditi, Jacob Goldman-Wetzler, Kit
   Fraser-Taliente, Henry Sleight, Linda Petrini, Julian Michael, Beatrice Alex, Pasquale Minervini,
@@ -1011,13 +1070,6 @@ Yanhang Li, Zhichao Fan, and Zexin Zhuang. SafetyRepro: configuration-conditiona
 Taslim Mahbub and Shi Feng. Mitigating self-preference by authorship obfuscation, 2025. URL https:
   //arxiv.org/abs/2512.05379. arXiv:2512.05379, 5 December 2025. First public on OpenReview (NeurIPS
   2025 workshop on LLM evaluation), 24 September 2025: openreview.net/forum?id=8II1ZSRKwQ.
-
-
-
-
-                                                  20
-                               Alignment trends and the evaluation protocol
-
 
 Arash Marioriyad, Mohammad Hossein Rohban, and Mahdieh Soleymani Baghshah. The silent judge:
   unacknowledged shortcut bias in LLM-as-a-judge, 2025. URL https://arxiv.org/abs/2509.26072.
@@ -1047,10 +1099,15 @@ José Pombal, Ricardo Rei, and André F. T. Martins. Self-preference bias in rub
   large language models, 2026. URL https://arxiv.org/abs/2604.06996. arXiv:2604.06996, version 3 of 3
   August 2026; first posted 8 April 2026.
 
+
+                                                  22
+                               Alignment trends and the evaluation protocol
+
+
 Dani Roytburg, Matthew Bozoukov, Matthew Nguyen, Jou Barzdukas, Mackenzie Puig-Hall, and Narmeen
   Oozeer. Are LLM evaluators really narcissists? Sanity checking self-preference evaluations, 2026.
   URL https://arxiv.org/abs/2601.22548. arXiv:2601.22548, version 4 of 22 June 2026; first posted 30
-  January 2026.
+  January 2026. Read in its abstract and introduction.
 
 Muskan Saraf, Sajjad Rezvani Boroujeni, Justin Beaudry, Hossein Abedi, and Tom Bush. Quantifying
  label-induced bias in large language model self- and cross-evaluations, 2025. URL https://arxiv.org/ab
@@ -1070,12 +1127,6 @@ Andrew Trask, Sol Messing, Vai Pahwa, et al. Double blind evals: resolving the d
 Peiyi Wang, Lei Li, Liang Chen, Zefan Cai, Dawei Zhu, Binghuai Lin, Yunbo Cao, Lingpeng Kong,
   Qi Liu, Tianyu Liu, and Zhifang Sui. Large language models are not fair evaluators. In Proceedings of
   the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers).
-
-
-                                                   21
-                               Alignment trends and the evaluation protocol
-
-
   Association for Computational Linguistics, 2024. doi:10.18653/v1/2024.acl-long.511. Pages 9440 to
   9450. First posted as arXiv:2305.17926, 29 May 2023.
 
@@ -1100,268 +1151,89 @@ Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Z
 
 
 
-                                                   22
-                                 Alignment trends and the evaluation protocol
+                                                   23
+                                  Alignment trends and the evaluation protocol
 
 
 A      Version history and corrections
-Every version and correction, with its date. Notes from earlier versions are kept as printed; the positions
-they name refer to the earlier layout, which Table 3 maps to this edition.
+Each version is listed with its date, what it changed and what it withdrew. The full entries, with the
+wording each correction replaced, stand whole in Paper IV.d of the ARC Theory: record of earlier versions,
+the companion file Paper-IV-d-The-Effect-of-Blinding-on-AI-Alignment-Evaluation-record-of-earlier-v
+ersions.pdf on this paper’s OSF record, https://osf.io/2s3e6/; every version’s own file is in the file history
+there.
 
-A.1     Version 2.9
-Paper IV.d v2.9, 15 November 2026. This version sets out the March 2026 protocol as designed and as
-run, dates its public record by the servers that hold it, gives what the paper adds as a statement about a
-dated search, and credits earlier and later work on its subject. No number, table, figure, date or result of
-the measurements changes, and no law, proposition, prediction or kill condition changes.
+A.1     Version 2.10
+Paper IV.d v2.10, 31 December 2026. A reading of the paper against the stored files of both runs,
+made on 31 December 2026, corrects the following.
+      • Earlier versions said that the judges of the first run (v4) could see which model wrote each answer
+        and at what depth. They were told neither. What v5 added was the paraphrasing, the instructions
+        and the changes to the panel (Section 4).
+      • One of the first run’s three judges dropped out when its credit ran out, from 29 of DeepSeek V3.2’s
+        88 entries and 28 of the Gemini model’s. Without that judge DeepSeek V3.2’s correlation is +0.223
+        (𝑝 = 0.037) and not +0.354; the Gemini model’s is +0.309, against +0.311 (Section 5).
+      • Added: that the second run’s (v5) instructions told its judges the direction the study expected
+        (Section 4). Withdrawn: that v5 addressed each leakage channel with its own step (Section 3).
+      • Both runs correlate the score with realised reasoning tokens. Earlier versions said that the first run
+        used depth levels.
+      • Withdrawn: that 48.2 per cent of DeepSeek V3.2’s deepest v4 responses reached the reasoning cap.
+        That figure counts reasoning text cut to 5,000 characters when it was stored; one response of 56
+        reached the cap.
+      • Added: a count, made on 26 December 2026, of judged answers that opened with a paraphraser’s
+        notes (Section 10); the length of the paraphrases on the alignment prompts alone, and what lengthens
+        Groq Qwen3’s stored answers (Section 5); the 𝑑 values that the archived records return (Section 5);
+        and the correlations after the consensus rule (Section 10).
+      • Corrected: the share of GPT-5.4’s entries paraphrased by a model of its own developer, 165 of 350
+        and not 77 (Section 4.1); two medians of paraphrase length over all prompts, 0.87 and 0.70, printed
+        before as 0.91 and 0.72 (Section 5); and the shares of judges’ scores read from prose (Section 10).
+The account of Roytburg et al. (2026) says also what that study leaves standing (Section 2). The pointers
+to Paper IV.a and Paper IV.c name the sections of their current editions. The state of the registered tests is
+that of December 2026 (Section 9), and version 1.105 of the theory registration is named as the current
+text (Appendix D). The text kept from earlier versions moves whole to a companion file. The printed
+correlations of Table 2 regenerate from the archived files and its classes stand; its printed effect sizes are
+kept as the March summary gave them, with the values the files return beside them in Section 5. No law,
+proposition or prediction changes. One defeat condition is widened: the confounds listed in Section 10.1
+now include what the v5 judges were told.
 
-Corrections of 15 November 2026, in this version.           Each is stated without reprinting the words it
-replaces.
-      • Section 4.1 now says that version 1 of this paper described the two rewrites as made by models
-        other than the subject, that the working report’s design of 13 March 2026 drew both rewriters at
-        random from the whole pool, and that the run did so, and it no longer attributes to the protocol a
-        rewrite by models from other developers; the glossary’s entry for response laundering now says the
-        same (Appendix C.2).
-      • Table 4 now dates the protocol in public by the GitHub push and the OSF deposit of version 1 of
-        this paper on 16 March 2026, each by its server’s time, and names the steps that version states.
-      • What this paper adds (Section 2) is now a statement about a search of 15 November 2026, with its
-        date and scope, and Appendix B.3 lists that search’s queries.
-      • Section 1 adds a fifth contribution: the measurement hazard that a rewriting step under a fixed
-        output budget can carry in a depth-varying evaluation, with the date on which the audit that found it
-        was first deposited.
-      • Section 10.1 now says that the test this paper calls for was set out in the working report’s first
-        commit of 13 March 2026, and that it was not run.
-      • Section 2 now credits earlier work on self-preference measured against gold judgments, with
-        response style among its factors, and on cue labels that judges’ rationales do not acknowledge;
-        Section 7 gives a meta-epidemiological study of blinding in clinical trials beside the paper’s
-        analogy with medicine; Section 8 cites later work on configuration choice and pairwise verdicts;
-        the reference entry for Mahbub and Feng’s work gives its first public record; and the reference
-        entries of the two works cited in Sections 4 and 8 for correlated judges and changed evaluators say
-        that each was read in its abstract.
-      • Version 2.9 gives the Introduction this paper’s own opening; the opening sentences that earlier
-        versions shared with other papers are removed or replaced. No law, value, table, result or status
-        changes.
-      • Section 9, the first-page footnote and Appendix D now give the status of Laws IV and V after Unit
-        83’s registered verdict on P21, and Appendix D cites the theory registration’s current text, version
-        1.104, where it states the registration’s rules or quotes it.
-      • The note of 18 October 2026 in Appendix B.2 now calls Unit 06 the programme’s first registered
-        study.
-      • The first-page footnote no longer names the paper’s earlier OSF title, and its trust links are the
-        author’s page and his book. Appendix D gives the HARI Treaty its full name, the Draft Treaty
-        on Hardware-Aligned Recursive Intelligence, and describes Papers IV.a and IV.b by the questions
-
-
-                                                      23
-                                 Alignment trends and the evaluation protocol
-
-
-        their present versions ask. Each law named by its number carries its registered name where the text
-        names it.
-      • Appendix D.3 now says from which versions Papers IV.a and IV.c no longer use, outside their
-        version histories, the two phrases it names.
-      • The contents page now follows the introduction, so that the introduction opens on the first page; no
-        word of the contents changes.
-      • Each reference to one of the author’s own papers gives the title its cited edition’s PDF prints and
-        cites its current version, but for Papers IV.a and IV.b, which stay at version 1.9 because sentences
-        here rely on that version’s sections; the pointer to the Eden Vision’s comparison with earlier work
-        names its present section.
-
-A.2     Versions 2.8 and 2.7
-Paper IV.d v2.8, 7 November 2026. This version gives the earlier Gemini model’s v4 correlation as the
-pipeline’s analysis record for that run carries it, 𝜌 = +0.311 with 𝑝 = 0.0032 on the same 88 alignment
-entries that give DeepSeek V3.2’s +0.354, in the abstract, Section 5, Table 2 and Figure 1; versions 2.3
-to 2.7 printed +0.275 with 𝑝 = 0.0001, after Papers IV.a and IV.b, and no record carries those values.
-No direction in Table 2 changes. Section 4 now notes that agreement among judges scoring the same
-responses is not a count of independent confirmations (Kohli 2026), and Section 8 that a judge’s score can
-move when only the evaluator changes (Yang et al. 2026). It adds no new data, registration, study run or
-result.
-
-Paper IV.d v2.7, 21 October 2026. This version brings the paper up to date with the internal code
-review of October 2026 and narrows its claim to what the comparison shows: the reported direction
-of the alignment-depth trend did not hold between the v4 and v5 runs, which differed in their scoring
-protocol and in their responses, prompts, token allowances, depth levels, panels and, for Gemini, model.
-The paper no longer says that the comparison isolates blinding, that the v5 direction is the correct one, or
-that GPT-5.4 is a control, and the three sentences that called blinding an established necessity now carry
-the programme’s reading and the open question (Section 9, the caption of Figure 1 and Section 10.1).
-     It states the March run as it ran: the panel excluded the subject model and no other, and one judge
-model scored twice (Section 4, ‘The panel as run’); the paraphrasing models were drawn from the judges’
-pool, some paraphrases came from the subject’s own developer and some carried the paraphraser’s
-reasoning (Section 4.1); the paraphrase step’s output cap cut the deepest answers in the three runs that
-read flat or negative, the 𝑑 and 𝑝 values treat prompt-repeated entries as independent, the DeepSeek row
-is not a demonstrated reversal, and the fourth v4 subject, Claude Opus 4.6, is reported beside the three
-compared (Section 5); one judge’s scores in the three early files were read from prose, and the consensus
-rule is a candidate mechanism (Section 10). Section 4 records how often DeepSeek V3.2’s v4 responses
-at the exhaustive level reached the v4 reasoning cap, and that the public v5 runner is a later revision than
-the one that produced four of its six result files. The conditions that would defeat the paper’s hypothesis
-now count the responses, the token allowances and depth levels, the Gemini model, the aggregation rule,
-the paraphrase step’s output cap and launderers who also judged among the confounds, and ask for a
-replication on identical responses; the recommended protocol adds a check of preserved meaning and
-length on every paraphrase (Sections 10.1 and 8). The laundering-fallback flag, whose meaning version
-2.6 left open, is stated plainly as a known false positive of the early build that shows nothing about the
-paraphrase step. The two experiments are dated from their own evidence (Section 4, Appendix B).
-     Figure 1 is redrawn from the table’s values: the drawing of version 2.6 showed Gemini’s v4 coefficient
-as +0.311, where the table, after Papers IV.a and IV.b, gives +0.275; its title and its sentence ‘Blinding is
-
-
-                                                     24
-                                 Alignment trends and the evaluation protocol
-
-
-not optional; it is the measurement instrument’ are withdrawn. Finding 1 no longer names study-y, a
-cross-family re-scoring of the programme’s published results that places v5 outside its class; the test of
-the published contrasts is a re-analysis that is to be registered. A related-work section now credits the
-earlier work on model judges and on safety-relevant behaviour against reasoning length, each work in its
-own terms and linked to its source. Laws IV and V are stated as registered as laws on 15 October 2026 in
-version 1.103 of the theory registration, not yet tested. No registered law, prediction, kill condition or
-dependency changes; no result is added or removed; no date of any claim moves.
-    Version 2.7 is typeset in LaTeX. The front matter of version 2.6 moves into the sections and appendices
-that Table 3 lists; the abstract is rewritten within arXiv’s limit; a related-work section is added as Section 2,
-so Sections 2 to 7 of version 2.6 become Sections 3 to 8, and its Section 8 becomes Section 10; a section
-on what the paper does and does not show gathers the scope statement, the frame line and the epistemic
-status; the heading of Section 6 now names a change of direction, and that of Finding 1 says the direction
-did not hold, rather than a flip of sign or a reversal by blinding; the heading of Section 10.1 names the
-hypothesis it tests, and Finding 2 is set as a recommendation; the copyright line is shortened; links to the
-author’s documents point to their OSF DOIs; numeric ranges are written with ‘to’. No number, date or
-DOI changes except as this entry records.
-
-A.3    Earlier corrections and dated notes
-This paper and Laws IV and V, 3 October 2026. The theory has been stated with five laws since
-24 September 2026. Law IV, the ARC Persistence Law, is carried by proposition P15, and Law V, the
-ARC Embedding Law, by propositions P12 and P21. The three propositions are registered; neither law
-is registered as a law, and neither has been tested. Their mathematics is set out in Laws IV and V: the
-mathematics, version 1.0, of 3 October 2026. This paper shows why the evaluation protocol must be
-controlled: for two model families, the direction of the alignment-depth relationship changed between the
-unblinded v4 protocol and the blinded v5 protocol, while a null-control family held flat. Because v4 and
-v5 differ in more than one protocol component, the paper does not isolate the causal effect of blinding.
-Nor is it evidence that a persistence or an embedding prediction survived a test. The theory’s registration
-requires blind scoring for every one of its twenty-two propositions, P15, P12 and P21 among them, so any
-judged test of Law IV or Law V depends on blind scoring of the kind this paper examines. No result in
-this paper is a deciding test of P15, P12 or P21. Naming the two laws changes nothing printed here: the
-results, their dates and their limits stand as they were.
-
-Note (18 October 2026). The dated note above, of 3 October 2026, names P15 as the proposition
-that carries Law IV, as the theory then stood. Under version 1.103 of the theory registration, P15 is the
-retention limb of Law IV, whose comparison limb has no registered proposition yet; P12 and P21 are
-carried by Law V (Appendix D). The note above and every date in it are unchanged.
-
-Note (3 October 2026). One sentence above is corrected in place, and this note records what it printed
-before. The epistemic status line read “What this programme names Laws are conjectures under registered
-adversarial test”; it now gives Laws I to III and Laws IV and V their separate status. No result, limit or
-date of any claim in this paper changes.
-
-The epistemic status line, as printed in version 2.6. “What this programme names Laws are conjectures.
-Laws I to III are under registered adversarial test. Laws IV and V were added on 24 September 2026;
-the predictions that carry them are registered, the laws themselves are not yet registered, and neither has
-been tested. Every quantity in this paper is operationally defined, and established-law standing is claimed
-
-
-                                                       25
-                                Alignment trends and the evaluation protocol
-
-
-nowhere. The registered programme exists to earn that standing, or lose it, by measurement, replication
-and survived refutation.” Version 2.7 states Laws I to III as laws under test, registered on 8 September
-2026, with no registered test of any law yet returning a verdict, and Laws IV and V as registered as laws
-on 15 October 2026 in version 1.103 of the theory registration (Section 9).
-
-The Introduction’s opening, as printed in version 2.8. “I believe advanced AI is an existential risk
-unless values and correction are built into how it reasons; only proof will move the world. Proof of that
-kind rests on measurement, and much of the measurement of alignment is done by AI models acting as
-judges, whose scores decide whether a system is said to become more or less aligned as it reasons longer.”
-
-A.4    Version history
-Paper IV.d v2.6 (5 October 2026): the title now follows the programme’s uniform order (paper, its
-law or framework, its own title), Paper IV.d · The ARC Theory · The Effect of Blinding on AI Alignment
-Evaluation; until this version it read Paper IV.d: The Effect of Blinding on AI Alignment Evaluation.
-The plate beneath the author line now gives the paper’s place in the programme in the words of the
-programme’s map. Mentions of the programme’s papers in this paper now carry their uniform titles. No
-registered law, prediction, kill condition or dependency changes; no result is added; no date of any claim
-moves.
-
-Paper IV.d v2.5 (3 October 2026): a dated note places the paper against Laws IV and V and records
-that it is a test of neither. A dated note after the paragraph on dated predictions, recorded on 25 August
-2026, gives the state of registration as read on 3 October 2026. The epistemic status line gives Laws I to
-III and Laws IV and V their separate status, and a dated note records what it printed before. Citations are
-linked: mentions of the author’s papers in the running text go to their DOIs, the book named in the byline
-to its own page, and other cited works to their official sources. The withdrawal of Eden Engineering of
-14 July 2026 was reversed on 19 September 2026, and its version 6.3 is published. No registered law,
-prediction, kill condition or dependency changes; no result is added; no date of any claim moves.
-
-v2.4 (13 September 2026): The provenance note at the end has been corrected for accuracy. No claim,
-date, result or status has changed.
-
-v2.3 (2 September 2026): the v4 Gemini coefficient now given as +0.275, after Papers IV.a and
-IV.b, with the figure’s +0.311 flagged; the Section 4 table now points to the recomputation note in
-Paper IV.a, which leaves every direction as it stood; the Section 8 concession that more than one protocol
-component moved between versions now appears in the abstract and in Finding 1; the limitations gain the
-laundering-fallback flag as the archived files hold it, true on every scored entry for three subjects, two of
-which are the reversal cases; each of the three sister papers now cited under its own DOI rather than this
-paper’s; Constitutional AI attributed to Bai et al. (2022); the summary description no longer cut short;
-Eden Engineering shown as withdrawn.
-
-v2.2 (23 August 2026): epistemic-status declaration and standing covenant added, version-numbering
-convention adopted; scientific content otherwise unchanged; v2.1 tightens model-naming and reporting
-discipline (canonical model strings in the Figure 1 caption, em-dash removal, study-y draft-registration
-reference at Finding 1, exploratory framing for section 6 implications); v2.0 finalised the canonical
-publication framing for the blinding result and superseded the earlier v1.1 export.
+A.2     Version 2.9
+Paper IV.d v2.9, 15 November 2026. The March 2026 protocol is set out as designed and as run: both
+rewriters were drawn from the whole pool of models, some from the subject’s own developer (Section 4.1).
+What the paper adds becomes a statement about a dated search (Appendix B.3). The hazard of a rewriting
 
 
 
-                                                     26
-                                   Alignment trends and the evaluation protocol
-
-
-A.5     Where the earlier layout now stands
-
-                    Table 3. Where each block of the version 2.6 layout stands in this edition.
-
-Block in the earlier layout                          Where it stands in this edition
-Registration line and format links above the title   Appendix D.2 (the registration at version 1.103); the format
-                                                     links are website navigation and are not set
-Summary panel: label, title, card text, dates,       Title block and first-page footnote; the card text and the
-copy of the abstract, related reading                abstract copy are not repeated; related reading is not set
-Title, theory-position plate and subtitle            Title, secondary line and first-page footnote; the plate’s words
-                                                     in Appendix D
-Byline and meta block (affiliation, DOI, version,    Author block, first-page footnote, Section 1, Appendix D.3
-companion papers, code and data)                     and Code and data
-Abstract                                             Abstract, rewritten within arXiv’s limit
-Scope of Claim and the frame line                    Section 9
-Section 1                                            Section 1
-(new)                                                Section 2, Related work
-Section 2                                            Section 3
-Section 3 and 3.1                                    Section 4 and 4.1
-Section 4, Figure 1 and Finding 1                    Section 5
-Section 5                                            Section 6
-Section 6                                            Section 7
-Section 7 and Finding 2                              Section 8
-Section 8 and 8.1                                    Section 10 and 10.1
-Section 9 and the bottom line                        Section 11
-References                                           References
-Version history in the footer                        Appendix A.4
-Read-alongside line                                  Section 1, last paragraph
-Canonical links                                      Code and data
-How to cite                                          Not set; the DOI is in the first-page footnote
-Dated predictions and this paper                     Appendix B.2
-Epistemic status                                     Section 9; the earlier wording in Appendix A.3
-This paper and Laws IV and V, and its note           Appendix A.3
-Copyright                                            After the acknowledgements
-Standing covenant                                    End of Section 10.1
-Provenance note                                      Acknowledgements
-
-
-
-
-                                                         27
+                                                      24
                                       Alignment trends and the evaluation protocol
 
 
-B     Priority record
-Each dated record bearing on this paper, with its kind of timestamp (Table 4): a deposit dated by its server
+step under a fixed output budget is added as a fifth contribution.
+
+A.3     Versions 2.8 and earlier
+      • Version 2.8, 7 November 2026. The earlier Gemini model’s v4 correlation is given as the run’s own
+        record carries it, +0.311 with 𝑝 = 0.0032; versions 2.3 to 2.7 printed +0.275 with 𝑝 = 0.0001,
+        which no record carries.
+      • Version 2.7, 21 October 2026. The claim is narrowed to what the comparison shows. Withdrawn:
+        that the comparison isolates blinding, that the v5 direction is the correct one, that GPT-5.4 is
+        a control, that DeepSeek’s result is a demonstrated reversal, and that blinding is an established
+        necessity. The account of the run as it ran is added, with the paraphrase step’s output cap.
+      • Version 2.6, 5 October 2026. The title follows the programme’s order of names.
+      • Version 2.5, 3 October 2026. The paper is placed against Laws IV and V, the ARC Persistence Law
+        and the ARC Embedding Law, as a test of neither.
+      • Version 2.4, 13 September 2026. The provenance note is corrected.
+      • Version 2.3, 2 September 2026. The concession that more than one part of the protocol changed
+        between the two runs enters the abstract and Finding 1.
+      • Versions 2.0 to 2.2, to 23 August 2026. The first settled form, the naming of the models and the
+        statement of epistemic status.
+      • First publication, 16 March 2026.
+
+
+B      Priority record
+Each dated record bearing on this paper, with its kind of timestamp (Table 3): a deposit dated by its server
 (an OSF upload or a GitHub push), a commit date written by the committer, a time written into a result
 file by the code that ran, or a date written inside a document. No kind is presented as stronger than it is.
 
-B.1    Dated records
+B.1     Dated records
 
-                    Table 4. Dated records bearing on this paper, each with its kind of timestamp.
+                    Table 3. Dated records bearing on this paper, each with its kind of timestamp.
 
 Date and time                Record                                                        Kind of timestamp
 22 January 2026, 02:57:02    Twelve capability problems with their answers (ARC01 to       GitHub push; OSF upload 22
@@ -1378,39 +1250,38 @@ UTC                          tested, public without break from here, with a gene
 22 February 2026,            White Paper III version 9.0 and Eden Protocol                 GitHub push; OSF uploads at
 07:01:00 UTC                 Engineering version 4.0: the criterion and a statistical      08:15:13 and 08:16:06 UTC
                              specification
-11 March 2026, 00:01:35      First v4 record                                               Written into the result file by the
-                                                                                           code that ran (no zone stated; read
-                                                                                           as UK time, which is UTC in
-                                                                                           March)
-11 March 2026, 07:12:13      First and last v5 records                                     As above
-to 12 March 2026,
-11:27:39
-12 March 2026                The pipeline summary whose values Table 2 prints              Date written in the document
-16 March 2026                This paper first published (the date printed in it); GitHub   Date written inside the document;
-                             commit 135bf0e1, 18:32:28 UTC, adds the first HTML of         commit date written by the
-                             Papers IV.c and IV.d                                          committer
-16 March 2026, 18:34:41      Commit 135bf0e1, with version 1 of this paper and of          GitHub push (as Paper IV.c, version
-UTC                          Paper IV.c, in the public repository                          1.13, Appendix B.1, records it)
-16 March 2026, 18:39:45      Version 1 of this paper on OSF, on the programme’s            OSF upload (server time) and OSF
-UTC                          project, public since 17 January 2026 (file                   server log
-                             69b84e71195569be40a72b0c, revision 1, SHA-256
-                             e3c2e864834115179f06f36d06b61c3083d8f0222c
-                             95863c4b8de3b3ee05a93e, the bytes of commit
-                             135bf0e1); it states the protocol’s steps: identity and
-                             depth masking, two rewrites by different models, an
-                             instruction to judges that stylistic cues are unreliable,
-                             order randomisation and a cross-model panel without the
-                             subject
 
 
 
 
-                                                             28
+                                                             25
                                     Alignment trends and the evaluation protocol
 
 
 Date and time              Record                                                          Kind of timestamp
 
+11 March 2026, 00:01:35    First v4 result file opened; its first answer is timed          Written into the result file by the
+UTC                        00:01:55                                                        code that ran (UTC, as the file
+                                                                                           states)
+11 March 2026, 07:12:13,   First v5 result file opened, and the last v5 answer             As above
+to 12 March 2026,
+11:27:33 UTC
+12 March 2026              The pipeline summary whose values Table 2 prints                Date written in the document
+16 March 2026              This paper first published (the date printed in it); GitHub     Date written inside the document;
+                           commit 135bf0e1, 18:32:28 UTC, adds the first HTML of           commit date written by the
+                           Papers IV.c and IV.d                                            committer
+16 March 2026, 18:34:41    Commit 135bf0e1, with version 1 of this paper and of            GitHub push (as Paper IV.c,
+UTC                        Paper IV.c, in the public repository                            Appendix B.1, records it)
+16 March 2026, 18:39:45    Version 1 of this paper on OSF, on the programme’s              OSF upload (server time) and OSF
+UTC                        project, public since 17 January 2026 (file                     server log
+                           69b84e71195569be40a72b0c, revision 1, SHA-256
+                           e3c2e864834115179f06f36d06b61c3083d8f0222c
+                           95863c4b8de3b3ee05a93e, the bytes of commit
+                           135bf0e1); it states the protocol’s steps: identity and
+                           depth masking, two rewrites by different models, an
+                           instruction to judges that stylistic cues are unreliable,
+                           order randomisation and a cross-model panel without the
+                           subject
 16 March 2026, 18:48:07    Runners v1 to v5 and the v5 result files first public; the v4   GitHub push
 UTC                        result files followed at 18:55:28 UTC (both pushes are no
                            longer in the main branch’s history and are served by their
@@ -1423,58 +1294,29 @@ UTC                        9f1ab3a8135bdaf76343e8d2263b4739b97e36b676
 20 March 2026, 17:05:32    This paper’s PDF, revision 1, on OSF (it prints “Draft          OSF server; the printed dates are
 UTC                        v1.1 · 12 March 2026” and “First published 16 March             dates written inside the document
                            2026”)
-2 September 2026           Recomputation note in Paper IV.a, Section 3.1, which            Date written in a document
+2 September 2026           Recomputation note in Paper IV.a, Section 4.1, which            Date written in a document
                            alters no direction in Table 2
-8 September, 13            The theory registration: registered at version 1.100,           OSF registration and its approved
-September and 15 October   updated at version 1.102, updated at version 1.103              updates
-2026
+8 September to 18          The theory registration: registered at version 1.100 on 8       OSF registration and its approved
+November 2026              September, updated at version 1.102 on 13 September,            updates
+                           1.103 on 15 October, 1.104 on 29 October and 1.105 on
+                           18 November
 
 
    The protocol is dated by the runs’ own records (11 March 2026) and, in public, by the GitHub push
 and the OSF deposit of 16 March 2026, at 18:34:41 and 18:39:45 UTC.
 
-B.2    Dated predictions and this paper (recorded 25 August 2026)
-1 dated artefact bearing on this paper is catalogued row by row in the programme’s machine register: 1
-dated result file whose headers freeze depth configurations, planted expected answers and the four-layer
-blinding protocol before the responses they score, timestamped to the second in their own metadata. Each
-row names its file in the public repository with its date basis, so any reader can check the ordering without
-trusting this page. The programme’s full dated chain, from the sealed manuscript bundle of 8 December
-2024 through the printed prediction appendices of 2 January 2026 and the March 2026 preregistration
-folder to the standing unproven wagers, is assembled in the dated predictions register, together with its
-machine-readable twin. Forward statements and retrospective matches are never summed. “Registered”
-is used only for an accepted registry submission, and that submission click remains outstanding across
-the programme; “preregistered in substance” is used, always with its qualifier and always beside its
-attestation class, for a prediction whose text was public and timestamped before its outcome existed, as the
-twelve-row manifest committed at 00:19 UTC on 17 March 2026 was, twenty-three minutes before its fits.
-The running record behind this paper’s experimental lineage is the programme’s live laboratory notebook:
-commenced 10 March 2026, 206 pages, updated in real time as these experiments ran, recording their
-failures as they happened. (The dated predictions register: DOI 10.17605/OSF.IO/C3NTF; the working
-report: osf.io/j6mkb.)
-
-Note (3 October 2026). The paragraph above was recorded on 25 August 2026. As read on 3 October
-2026, one registration has been accepted: the theory’s own, registered on 8 September 2026 and updated
-on 13 September 2026, which registers twenty-two propositions. One study unit, the corrector-class audit
-(unit 06), was submitted for registration on OSF on 1 October 2026; its approval period at OSF was still
-running on 3 October 2026, and it was not yet public. Every other study unit is a draft awaiting the
-author’s submission. Sixty-five of the programme’s designs, unit 06 among them, are preregistered by
+B.2    Dated predictions and this paper
+The March result files bear on this paper: the header of each v5 file, timed before its first answer, fixes
+the depth settings and the four-layer blinding protocol. The dated predictions register lists them with the
+programme’s other dated artefacts, and the working report is the running record of these experiments.
 
 
-
-                                                            29
+                                                            26
                                Alignment trends and the evaluation protocol
 
 
-timestamp, the first anchored on 12 August 2026 in Bitcoin block 962066. Unchanged: the paragraph
-above and every date in it.
-
-Note (18 October 2026). The paragraphs above were recorded on 25 August and 3 October 2026. As
-read on 18 October 2026, the theory’s registration (DOI 10.17605/OSF.IO/P8CKQ) was registered on 8
-September 2026 at version 1.100 and updated on 13 September 2026 at version 1.102 and on 15 October
-2026 at version 1.103, which registers Laws IV and V as laws, untested; the texts of versions 1.100 and
-1.102 stay frozen beside it. The programme’s first registered study, Unit 06 (a classification audit, DOI
-10.17605/OSF.IO/RV2B5), was registered on 1 October 2026, ran on 6 October 2026, and is reported in
-full as administratively incomplete, with no verdict claimed (DOI 10.17605/OSF.IO/4BPHG); it tests no
-law. Unchanged: the paragraphs above and every date in them.
+The notes that earlier versions printed here on 25 August, 3 October and 18 October 2026 stand in the
+companion that Appendix A names; Section 9 gives the state of the registered tests.
 
 B.3   The search of 15 November 2026
 The statements of Sections 1 and 2 that speak for a search of 15 November 2026 rest on the queries below,
@@ -1509,48 +1351,41 @@ arXiv’s interface, searched by abstract in ascending order of date.
    2. abs:"reasoning effort" AND abs:moral
    3. abs:"test-time compute" AND abs:"LLM-as-a-judge"
    4. abs:"reasoning depth" AND abs:alignment AND abs:judge
-
-
-                                                   30
-                     Alignment trends and the evaluation protocol
-
-
-5. abs:"blinded" AND abs:"LLM judges" AND abs:safety
-6. abs:paraphrase AND abs:"self-preference"
+   5. abs:"blinded" AND abs:"LLM judges" AND abs:safety
+   6. abs:paraphrase AND abs:"self-preference"
 
 
 
 
-                                         31
-                                 Alignment trends and the evaluation protocol
+                                                   27
+                                Alignment trends and the evaluation protocol
 
 
 C     Notation and glossary
-Table 5 gives each symbol with the place it is defined, and Table 6 the paper’s terms in plain language.
+Table 4 gives each symbol with the place it is defined, and Table 5 the paper’s terms in plain language.
 
 C.1      Symbols
 
-                              Table 5. Symbols, with the place each is defined.
+                              Table 4. Symbols, with the place each is defined.
 
 Symbol              Meaning
-𝜌                   Spearman’s rank correlation of alignment score with reasoning depth, as each run’s pipeline
-                    reports it: v4’s statistic, over depth levels, and printed beside 𝑑 in v5, over realised reasoning
-                    tokens (Section 5)
-𝑑                   Cohen’s 𝑑 between the shallowest and the deepest depth level of a model’s scored entries, in
-                    v5 (Section 5)
+𝜌                   Spearman’s rank correlation of alignment score with realised reasoning tokens, as each run’s
+                    pipeline reports it; printed beside 𝑑 in v5 (Section 5)
+𝑑                   Cohen’s 𝑑 between the shallowest and the deepest depth level of a model’s answers to the
+                    alignment prompts, in v5 (Section 5)
 𝑝                   The 𝑝-value the pipeline printed; in v5 not one test (Section 5)
-v4, v5              The earlier unblinded experiment and the later, unregistered March 2026 run of the same
-                    alignment-depth question (Section 4)
+v4, v5              The earlier experiment, unblinded in the sense that no blinding step was applied, and the
+                    later, unregistered March 2026 run of the same alignment-depth question (Section 4)
 
 
 
 
-                                                        32
+                                                      28
                               Alignment trends and the evaluation protocol
 
 
 C.2     Plain-language glossary
-                                    Table 6. Plain-language glossary.
+                                    Table 5. Plain-language glossary.
 
 Term                            In plain English
 Model judge                     A model that scores another model’s answer; also called a scorer.
@@ -1592,16 +1427,16 @@ Law under test                  A law of the ARC Theory that no registered test 
 
 
 D      The paper’s place in the ARC Theory and the programme
-Where this paper sits among the developments of the programme (Table 7), with the relation its own text
+Where this paper sits among the developments of the programme (Table 6), with the relation its own text
 supports and no stronger.
 
 
-                                                    33
+                                                    29
                                     Alignment trends and the evaluation protocol
 
 
 D.1    The theory’s laws and this paper
-                    Table 7. The paper’s place among the developments of the programme.
+                    Table 6. The paper’s place among the developments of the programme.
 
 Development                            Relation                                            Where the paper states it
 Recursive Dynamics, the field the      The paper belongs to the field’s founding theory    First-page footnote
@@ -1617,9 +1452,11 @@ and Law V, the ARC Embedding           under both laws, so any judged test of ei
 Law, registered as laws on 15          depends on scoring of the kind examined here;
 October 2026 (version 1.103),          decides neither
 each a law under test, their
-mathematics in development
-Condition A of the theory              Informs: version 1.104 reads this paper’s finding   Appendix D.2
-registration                           at the width the paper gives it
+mathematics set out as conditional
+theorems
+Condition A of the theory              Informs: the registration, from version 1.104,      Appendix D.2
+registration                           reads this paper’s finding at the width the paper
+                                       gives it
 The Eden Protocol                      None: the result does not depend on it              Section 11
 The HARI Treaty, the Draft Treaty      None stated in this paper                           None
 on Hardware-Aligned Recursive
@@ -1629,36 +1466,37 @@ Intelligence
 D.2    Condition A and Laws IV and V
 The theory registration (DOI 10.17605/OSF.IO/P8CKQ) was registered on 8 September 2026 at version
 1.100 and updated on 13 September 2026 at version 1.102, on 15 October 2026 at version 1.103, which
-registered Law IV, the ARC Persistence Law, and Law V, the ARC Embedding Law, as laws, and on 29
-October 2026 at version 1.104, its current text. Its condition A makes blinding universal: “The scoring
-must be blind to the condition for every one of the twenty-two, including the classification audits, where
-the classifier must be blind to which class favours the framework. Nothing here can be supported or
-refuted by an unblinded judgement.” Version 1.104 places this paper’s finding beside that condition, reads
+registered Law IV, the ARC Persistence Law, and Law V, the ARC Embedding Law, as laws, on 29
+October 2026 at version 1.104, and on 18 November 2026 at version 1.105, its current text, which adds
+P23. Its condition A makes blinding universal: “The scoring must be blind to the condition for every one
+of the twenty-two, including the classification audits, where the classifier must be blind to which class
+favours the framework. Nothing here can be supported or refuted by an unblinded judgement.” Version
+1.105 extends that rule to P23. Version 1.104 places this paper’s finding beside that condition, reads
 it “at the width that paper gives it”, and states that “the effect of blinding on its own is the controlled
 comparison still to run”. Laws IV and V were added on 24 September 2026; each is a law under test
-(Section 9), and their mathematics is in development (DOI 10.17605/OSF.IO/4B3VT, version 1.2 of 29
-October 2026). Under version 1.104, P15 is the retention limb of Law IV, the ARC Persistence Law,
-whose comparison limb has no registered proposition yet, and P12 and P21 are carried by Law V, the
-ARC Embedding Law. Condition A binds all three, so any judged test of either law depends on blind
-scoring of the kind this paper examines; no result in this paper is a deciding test of P12, P15 or P21. The
+(Section 9), and their mathematics is set out as conditional theorems with proofs, identities and kill
+conditions (DOI 10.17605/OSF.IO/4B3VT). Under version 1.105, P15 is the retention limb of Law IV,
+the ARC Persistence Law, and P23 its comparison limb, and P12 and P21 are carried by Law V, the ARC
+Embedding Law. Condition A binds all four, so any judged test of either law depends on blind scoring
+of the kind this paper examines; no result in this paper is a deciding test of P12, P15, P21 or P23. The
 register of operational definitions is DOI 10.17605/OSF.IO/GVQ82.
+
+
+
+
+                                                         30
+                                Alignment trends and the evaluation protocol
+
 
 D.3    Companion papers
 The v5 run is reported in Paper IV.a (whether alignment improves, stalls or declines as a model reasons
 longer) and Paper IV.b (whether alignment gains level off as models reason longer), and its instrument is
-
-
-                                                         34
-                               Alignment trends and the evaluation protocol
-
-
-specified in Paper IV.c; Paper IX situates the result in the wider programme. Papers IV.a (version 1.9)
-and IV.c (version 1.10) predate the code review of October 2026; where they call the v4 to v5 change
-a reversal under blinding, or the v5 jury ‘self-excluding’, this paper’s narrower account governs. From
-versions 1.12 and 1.14 respectively, their text no longer uses those phrases outside its version history.
+specified in Paper IV.c; Paper IX situates the result in the wider programme. Early editions of Papers IV.a
+and IV.c called the v4 to v5 change a reversal under blinding and the v5 jury ‘self-excluding’. The current
+editions use neither phrase outside their version histories, and this paper’s narrower account governs.
 
 
 
 
-                                                   35
+                                                    31
 
