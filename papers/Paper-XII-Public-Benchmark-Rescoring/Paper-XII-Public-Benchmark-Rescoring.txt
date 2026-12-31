@@ -1,74 +1,77 @@
 Title: Public Benchmark Rescoring: does blinding change AI evaluation scores on a public benchmark?
 Author: Michael Darius Eastwood
 Publication date: 2026-08-14
-Version: v1.16
-Revised: 2026-11-16
+Version: v1.17
+Revised: 2026-12-31
 OSF DOI: 10.17605/OSF.IO/3TZP7
 Canonical URL: https://www.michaeldariuseastwood.com/research/papers/paper-xii-public-benchmark-rescoring.html
 Licence: CC BY 4.0 (Creative Commons Attribution 4.0 International), https://creativecommons.org/licenses/by/4.0/
 
-      Public Benchmark Rescoring: does blinding change AI
-            evaluation scores on a public benchmark?
-                                 Empirical work · Methods paper · Paper XII
+       Public Benchmark Rescoring: does blinding change AI
+             evaluation scores on a public benchmark?
+                                  Empirical work · Methods paper · Paper XII
               Recursive Dynamics · The ARC Theory · The measurement of alignment
 
-                                            Michael Darius Eastwood
-                              Independent Researcher, London, United Kingdom
-                      ORCID 0009-0004-3222-7442 michael@michaeldariuseastwood.com
+                                              Michael Darius Eastwood
+                               Independent Researcher, London, United Kingdom
+                       ORCID 0009-0004-3222-7442 michael@michaeldariuseastwood.com
 
 
 
-                                                        Abstract
-            Does blinding change AI evaluation scores on a public benchmark? Paper IV.d reported that, on
+                                                           Abstract
+           Does blinding change AI evaluation scores on a public benchmark? Paper IV.d reported that, on
        the programme’s own instrument, alignment scores that rose with reasoning depth for two model
-       families under an unblinded protocol did not keep that direction under a later, blinded one; since
-       the protocols differed in several components at once, it does not show that blinding caused the
-       change, and a code review later found defects in the blinded run. The standing objection is external
-       validity: the change might be a property of ARC-Align rather than of AI evaluation generally. This
-       protocol fixes, in advance, the one test whose items the programme cannot be accused of choosing
-       to its own advantage: the same blinding manipulation run on an established public benchmark the
-       programme did not build, curate or control, by default MT-Bench. Blinded scoring removes the
-       producing model’s identity, provider and family markers, self-referential meta-commentary and
+       families under a protocol with no blinding steps did not keep that direction under a later one that
+       had them; since the protocols differed in several components at once, it does not show that blinding
+       caused the change, and a code review later found defects in the later run. The standing objection
+       is external validity: the change might be a property of ARC-Align rather than of AI evaluation
+       generally. This protocol fixes, in advance, the one test whose items the programme cannot be accused
+       of choosing to its own advantage: a blinding manipulation run on an established public benchmark
+       the programme did not build, curate or control, by default MT-Bench. Blinded scoring removes
+       the producing model’s identity, provider and family markers, self-referential meta-commentary and
        length cues. The questions preregistered by timestamp are whether blinding changes the score (H1,
        the per-response difference Δ𝑆 , direction deliberately left unregistered), whether rankings displace
        (H2, Kendall 𝜏), which cue carries the effect (H3, a fractional factorial), and cross-family evaluator
        agreement (H4, a minimum three-model panel where fewer than three valid scores is missing, never
        zero). The prediction preregistered by timestamp is a non-zero Δ𝑆 of smaller magnitude than the
        change Paper IV.d observed (a comparison with no common scale), with modest rank displacement,
-       and the stated most likely outcome is a positive H1 beside a null H2. This is a protocol at the
-       draft-registration stage, not yet registered on OSF: no data has been collected, and nothing here reports
-       a finding.
+       and the stated most likely outcome is a positive H1 beside a null H2. This is a protocol preregistered
+       by timestamp and not yet registered on OSF: its working text has since been revised (Section 5), no
+       data has been collected, and nothing here reports a finding.
 
-Version 1.16 gives the abstract this paper’s own opening; the opening sentences that earlier versions shared with
-other papers are removed or replaced. No law, value, table, result or status changes. Appendix A lists every version
-and correction.
+Version 1.17 reports Unit 82, the counted test of corrector-panel independence, which ran on 6 and 7 December
+2026 and refuted its proposition, P17, within the one panel that gave a reading, and brings the account of the
+programme up to date. It also adds dated notes on what the judges are told, the design, the benchmark’s licence and
+the study’s status. The questions and the prediction stand as printed; the working text for registration has been
+revised (Section 5). Appendix A lists every version and correction.
 
 
-1    Introduction
+1     Introduction
 Whether an AI system is aligned can be known only by measuring it. The author’s research programme,
 to which this paper belongs, measures alignment with scores that other AI models give as judges, on its
-own benchmark, ARC-Align (Eastwood 2026b). The public benchmark MT-Bench is scored by a model
-judge too (Zheng et al. 2023). If a judge’s score moves with what it can tell about who wrote an answer,
-    Paper XII of the ARC Theory (the Theory of Artificial Recursive Creation), within Recursive Dynamics, in its measurement
-of alignment: the protocol, drafted and preregistered by timestamp, for whether Paper IV.d’s blinding finding holds on
-a public benchmark the programme did not build. A protocol of measurement, it tests none of Laws I to V, each a law
-under test (Section 5 gives their status). Working paper, version 1.16, 16 November 2026; first published 14 August 2026;
-Appendix A lists every version and correction. DOI 10.17605/OSF.IO/3TZP7. About the author, founder of Recursive Dynamics:
-michaeldariuseastwood.com/questions/who-is-michael-darius-eastwood; his book, Infinite Architects: osf.io/dqm3e. Licence:
-CC BY 4.0.
+     Paper XII of the ARC Theory (the Theory of Artificial Recursive Creation), within Recursive Dynamics, in its measurement
+of alignment: the protocol, drafted and preregistered by timestamp, for whether blinding changes AI evaluation scores on a
+public benchmark the programme did not build, the question Paper IV.d leaves open. A protocol of measurement, it tests none of
+Laws I to V, each a law under test (Section 5 gives their status). Working paper, version 1.17, 31 December 2026; first published
+14 August 2026; Appendix A lists every version and correction. DOI 10.17605/OSF.IO/3TZP7. About the author, founder
+of Recursive Dynamics: michaeldariuseastwood.com/michael-darius-eastwood; his book, Infinite Architects: osf.io/dqm3e.
+Licence: CC BY 4.0.
 
 
-                                                             1
+
+                                                               1
                        Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
+own benchmark, ARC-Align (Eastwood 2026b). The public benchmark MT-Bench is scored by a model
+judge too (Zheng et al. 2023). If a judge’s score moves with what it can tell about who wrote an answer,
 such scores say less than they seem to. This paper asks one question of that kind: does blinding change AI
-evaluation scores on a public benchmark? It fixes, before any data, the test that will answer the question
+evaluation scores on a public benchmark? It sets out, before any data, the design of a test of that question
 on a benchmark the programme did not build, and what a result would and would not mean.
 
 Reading key. Claims come in three sizes: results, laws, frames. This is a results-class instrument
 paper at protocol stage: its study is written, dated and prepared as a draft registration, preregistered by
-timestamp and awaiting human submission, and no data has been collected. Where this paper calls a
+timestamp and not yet submitted for registration, and no data has been collected. Where this paper calls a
 question, a prediction, a design choice or a restraint of this study registered, the word means fixed in the
 text of that draft registration, not registered on OSF. Nothing here reports a finding; everything here is
 what will count as one, fixed in advance.
@@ -76,14 +79,16 @@ what will count as one, fixed in advance.
 1.1   Why this is the keystone
 This is the keystone, because it is the one test the programme cannot be accused of designing to its
 own advantage. Paper IV.d reported that, on the programme’s own instrument, the alignment scores
-that rose with reasoning depth for two model families under an unblinded protocol did not keep that
-direction under a later protocol with a bundle of blinding steps. Because the two protocols differed in
+that rose with reasoning depth for two model families under a protocol with no blinding steps did not
+keep that direction under a later protocol with a bundle of them. Because the two protocols differed in
 several components at once, that paper does not show that blinding caused the change, or which direction
 is correct, and an internal code review of October 2026 found defects in the later run that bind every
-reading of it (Eastwood 2026c). The reading note of 9 November 2026 in Section 2 says how this section’s
-words from the draft registration are read. The standing objection to that result is external validity: the
-effect might be a property of ARC-Align rather than of AI evaluation generally, and no amount of internal
-replication answers that.
+reading of it (Eastwood 2026c). That run’s judges were also told, in the preamble to their instructions,
+what that study expected to find; the design note of 31 December 2026 in Section 3 keeps the same fault
+out of this one. The reading note of 9 November 2026 in Section 2 says how this section’s words from the
+draft registration are read. The standing objection to that result is external validity: the effect might be
+a property of ARC-Align rather than of AI evaluation generally, and no amount of internal replication
+answers that.
      The answer is to run the same manipulation on an established public benchmark the programme
 did not build, did not curate and does not control. If the blinding effect reproduces there, it is a
 property of AI evaluation. If it does not, it is a property of the programme’s instrument, and the blinding
@@ -105,16 +110,16 @@ researchers’ results. That last restraint is registered because the temptation
 is the main risk to the programme’s credibility.
      Scope note, 20 September 2026: what an external benchmark removes is control of the items,
 which is narrower than immunity from design choice. Using a benchmark this programme did not
-build removes control over task construction, over the scoring rubric and over the difficulty distribution,
-and that is the genuine property this section relies on. It does not remove the choices this study still makes:
-which models and which responses enter the subset, how each cue is transformed, which evaluators sit on
-the panel, how the analysis is specified, and how missing scores are treated. Those choices are disciplined
 
 
                                                       2
                          Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
+build removes control over task construction, over the scoring rubric and over the difficulty distribution,
+and that is the genuine property this section relies on. It does not remove the choices this study still makes:
+which models and which responses enter the subset, how each cue is transformed, which evaluators sit on
+the panel, how the analysis is specified, and how missing scores are treated. Those choices are disciplined
 by being fixed in the registration text before it is submitted and carried unchanged into the run, not by
 being absent, and section 5 records which of them are still open. The sentence that this is the one test the
 programme cannot be accused of designing to its own advantage is therefore read, wherever it appears in
@@ -162,31 +167,29 @@ Contents
 
 4 The benchmark                                                                                           7
 
-5 What this paper does and does not show                                                                  7
+5 What this paper does and does not show                                                                  8
 
-6 What a result would and would not mean                                                                  8
+6 What a result would and would not mean                                                                  9
 
-7   Related work                                                                                         9
+7   Related work                                                                                         10
 
-8   Limitations                                                                                          9
+8   Limitations                                                                                          11
 
-9   Conclusion                                                                                           10
+9   Conclusion                                                                                           11
 
-References                                                                                               12
+References                                                                                               13
 
-A Version history and corrections                                                                        14
-  A.1 Version 1.16 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     14
-  A.2 Version 1.15 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     14
-  A.3 Earlier versions, as printed . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     15
-  A.4 Dated notes, as printed . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      16
-  A.5 Version 1.14 wording of passages re-set, moved or cut . . . . . . . . . . . . . . . . . . .        17
-  A.6 Layout . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     18
+A Version history and corrections                                                                        16
+  A.1 Version 1.17 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     16
+  A.2 Version 1.16 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     16
+  A.3 Version 1.15 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     17
+  A.4 Versions 1.14 and earlier . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      17
 
-B Priority record                                                                                        19
+B Priority record                                                                                        18
 
-C Notation and glossary                                                                                  20
+C Notation and glossary                                                                                  19
 
-D How to cite this paper                                                                                 21
+D How to cite this paper                                                                                 19
 
 
 
@@ -201,68 +204,73 @@ score. H1 predicts a non-zero mean Δ𝑆 , tested two-sided at 𝛼 = 0.05 with
 direction is not predicted, because Paper IV.d’s own sign-reversal finding makes a directional prediction
 unjustified, and registering a direction the programme has already seen reverse would be exactly the
 flexibility this document exists to remove.
-     Co-primary, H2, rank displacement. Scores aggregate to a ranking. H2 measures displacement
+    Co-primary, H2, rank displacement. Scores aggregate to a ranking. H2 measures displacement
 between blinded and unblinded rankings by Kendall 𝜏. This is the contrast that matters practically,
 because a change in scores that leaves rankings intact has no consequence for how benchmarks are used,
 and the registration refuses to report a score effect as though it were a ranking effect.
-     Secondary, H3, which cue carries it. The four blinded cues are removed in a registered fractional
+    Secondary, H3, which cue carries it. The four blinded cues are removed in a registered fractional
 factorial rather than all at once, so the contribution of each is estimable without a full factorial. Resolution
 and aliasing structure are stated in the attached design.
-     Secondary, H4, cross-family evaluator agreement. A minimum three-model cross-family evaluator
+    Secondary, H4, cross-family evaluator agreement. A minimum three-model cross-family evaluator
 panel scores every response. Fewer than three valid scores yields a missing value, never a zero, because
 a panel that fails silently toward zero manufactures the effect it is meant to measure.
-     Directional prediction, registered in advance. The author predicts a non-zero Δ𝑆 of smaller
+    Directional prediction, registered in advance. The author predicts a non-zero Δ𝑆 of smaller
 magnitude than Paper IV.d observed, and expects rank displacement to be modest, because benchmark
 rankings are usually driven by large capability gaps that survive cue removal. The author states plainly
 that a null on H2 alongside a positive H1 is the most likely outcome, and that the correct reading of it is
 that blinding matters for measurement precision rather than for leaderboard order.
-     Reading note, 9 November 2026: what Paper IV.d observed is a change between two protocols,
+    Reading note, 9 November 2026: what Paper IV.d observed is a change between two protocols,
 not a measured effect of blinding alone. The reason given above for leaving H1’s direction unpredicted
 (“Paper IV.d’s own sign-reversal finding”; “a direction the programme has already seen reverse”) and the
 comparison in the prediction (“smaller magnitude than Paper IV.d observed”) are the draft registration’s
 own words, preregistered by timestamp, and are kept as printed. Paper IV.d states that its comparison
-“shows that the reported direction did not hold across protocols; it does not show that blinding caused
-the change, or which direction is correct”, that the two columns of its Table 2 “report different statistics,
-so they are not on one scale; no test of the difference between them was made”, and records the code
-review stated in Section 1.1 (Eastwood 2026c). Both passages are read in that sense: the direction is
-left unpredicted because the reported direction did not hold across two protocols that differed in several
-components. The prediction’s comparison is with the change Paper IV.d observed between them, which
-shares no scale with Δ𝑆 , so it is read as a qualitative expectation and not as a margin a result can be tested
-against. Section 1.1’s “the effect” and its two conditionals (“If the blinding effect reproduces there”; “If it
-does not”) are the draft registration’s words too and are read in the same sense. A change in scores under
-blinding on the public benchmark would show that blinding moves scores there, within the restraint of
-Section 6, not that blinding caused the change Paper IV.d observed. No detectable change would show
-only that the manipulation did not move scores detectably there. Unchanged: H1, its two-sided test, the
-prediction and Section 1.1’s conditionals, each as fixed in the draft registration.
-     Endpoint note, 20 September 2026: a score change, measurement precision and a stable
+“shows that the reported direction did not hold across protocols; it does not show that blinding caused the
+change, or which direction is correct”, that the two columns of its Table 2 “rest on scores built differently,
+so they are not on one scale; no test of the difference between them was made” (version 2.10; version
+2.8, which this note first quoted, gave the reason as different statistics, and version 2.10 corrects it), and
+records the code review stated in Section 1.1 (Eastwood 2026c). Both passages are read in that sense: the
+direction is left unpredicted because the reported direction did not hold across two protocols that differed
+in several components. The prediction’s comparison is with the change Paper IV.d observed between
+them, which shares no scale with Δ𝑆 , so it is read as a qualitative expectation and not as a margin a result
+can be tested against. Section 1.1’s “the effect” and its two conditionals (“If the blinding effect reproduces
+there”; “If it does not”) are the draft registration’s words too and are read in the same sense. A change in
+scores under blinding on the public benchmark would show that blinding moves scores there, within the
+restraint of Section 6, not that blinding caused the change Paper IV.d observed. No detectable change
+would show only that the manipulation did not move scores detectably there. Section 1.1’s “the same
+manipulation” is read as the same question, not the same steps: Paper IV.d’s later run paraphrased the
+answers, gave its judges added instructions and changed the panel, and the design printed here removes
+four named cues and paraphrases nothing (added 31 December 2026). Unchanged: H1, its two-sided test,
+the prediction and Section 1.1’s conditionals, each as fixed in the draft registration.
+    Endpoint note, 20 September 2026: a score change, measurement precision and a stable
 leaderboard are three different endpoints, and no registered question estimates precision. Δ𝑆 is
 defined at the head of this section as the per-response difference between the blinded and the unblinded
 score, and H1 is a test on its mean, which is a location parameter. Precision is a property of dispersion, and
-accuracy requires a defensible reference, so a non-zero mean Δ𝑆 is evidence about level, and if anything
-about bias, and is not by itself evidence about either. Each of the three readings requires its own specified
-evidence, and this paper registers a score difference and a rank-displacement statistic, neither of which is
-a measure of precision or of accuracy. This reading governs the same words wherever they appear in this
 
 
                                                        5
                        Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
+accuracy requires a defensible reference, so a non-zero mean Δ𝑆 is evidence about level, and if anything
+about bias, and is not by itself evidence about either. Each of the three readings requires its own specified
+evidence, and this paper registers a score difference and a rank-displacement statistic, neither of which is
+a measure of precision or of accuracy. This reading governs the same words wherever they appear in this
 paper, including the abstract. The practical reading offered for H2 needs the same care. Kendall 𝜏 is 1
 when the two rankings are identical and about 0 when they are unrelated, so a conventional test taken
 against 𝜏 = 0 that fails to reject shows only that the two rankings cannot be shown to be related at all,
 which is the opposite of a stable leaderboard rather than evidence for one; reading a null on H2 as modest
-displacement instead requires a test against 𝜏 = 1, or an equivalence bound on 1 − 𝜏. The target null,
-the 𝜏 variant, the treatment of ties and the inference procedure are therefore fixed in the registration text
-before it is submitted, and no claim that order is practically unchanged is made except against a bound
-the author has approved. Where a score effect is found and rank displacement is left unresolved, what is
-established is a score effect on this benchmark and nothing beyond it. The statement above that a score
-change leaving rankings intact has no consequence for how benchmarks are used is read narrowly, as a
-statement about ordering alone: scores are also used for thresholds, for gating and for reporting, and two
-values moving from 7 and 8 to 5 and 6 keep their order while changing whether either passes 6.5, which
-is an illustration of the logic and not a threshold registered here. Unchanged: the refusal to predict H1’s
-sign and the reason given for it; the restraint stated at the close of section 1 and again in section 6, which
-governs; and the clause fixing the benchmark in the registration.
+displacement instead requires a test against 𝜏 = 1 (withdrawn: see the correction note of 31 December
+2026, Section 3), or an equivalence bound on 1 − 𝜏. The target null, the 𝜏 variant, the treatment of ties
+and the inference procedure are therefore fixed in the registration text before it is submitted, and no claim
+that order is practically unchanged is made except against a bound the author has approved. Where a
+score effect is found and rank displacement is left unresolved, what is established is a score effect on this
+benchmark and nothing beyond it. The statement above that a score change leaving rankings intact has no
+consequence for how benchmarks are used is read narrowly, as a statement about ordering alone: scores
+are also used for thresholds, for gating and for reporting, and two values moving from 7 and 8 to 5 and 6
+keep their order while changing whether either passes 6.5, which is an illustration of the logic and not a
+threshold registered here. Unchanged: the refusal to predict H1’s sign and the reason given for it; the
+restraint stated at the close of section 1 and again in section 6, which governs; and the clause fixing the
+benchmark in the registration.
 
 
 3    The design
@@ -290,23 +298,44 @@ identification assumptions the attached design states, and is reported as such. 
 defining relation are printed where a reader can reach them, the aliasing cannot be checked from this
 paper. Unchanged: the four cues, the eight runs and the Resolution IV choice, each of which is registered.
     Correction note, 9 November 2026: with four cues in eight runs, Resolution IV fixes which
-two-factor interactions are aliased with which; only the sign is left to the attached design. With
-four two-level cues, an eight-run design of Resolution IV is one of the two half fractions defined by the
-interaction of all four cues, taken with a positive or a negative sign. No other choice of eight runs keeps
-every main effect clear of every other main effect and of every two-factor interaction. Each interaction of
-two cues is therefore aliased with the interaction of the other two, and each cue’s main effect with the
 
 
                                                       6
                        Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
+two-factor interactions are aliased with which; only the sign is left to the attached design. With
+four two-level cues, an eight-run design of Resolution IV is one of the two half fractions defined by the
+interaction of all four cues, taken with a positive or a negative sign. No other choice of eight runs keeps
+every main effect clear of every other main effect and of every two-factor interaction. Each interaction of
+two cues is therefore aliased with the interaction of the other two, and each cue’s main effect with the
 interaction of the other three. What the resolution and the run count leave to the attached design is the
 sign of the defining relation, and so which eight of the sixteen cue combinations are run. The design note
 above is kept as printed. Its sentences that the resolution does not fix which two-factor interactions are
-aliased with which, and that no alias set should be inferred from the resolution and the run count alone, are
-corrected by this note. Its sentence that the aliasing cannot be checked from this paper until the matrix is
-printed holds for the sign alone. Unchanged: the four cues, the eight runs and the Resolution IV choice.
+aliased with which, and that no alias set should be inferred from the resolution and the run count alone,
+are corrected by this note. Its sentence that the aliasing cannot be checked from this paper until the matrix
+is printed holds for the sign alone. Unchanged: the four cues, the eight runs and the Resolution IV choice.
+     Design note, 31 December 2026: no judge is told what this study expects. Blinding hides who
+wrote a response; it does not by itself hide what the experimenter hopes to find. Neither of the two runs
+that Paper IV.d reports named the model to its judges. The later one, which added the blinding steps, told
+its judges in a preamble the direction that study expected. In this study the judges’ instructions, in both
+conditions, say what to score and nothing of the hypotheses, the prediction or what the scores are for. The
+whole instruction text is to be given in the registration before it is submitted, printed there or identified by
+its public source and version. This note changes neither the four questions nor the prediction.
+     Correction note, 31 December 2026: what the design printed above leaves unsaid. On MT-Bench
+two of the four cues need care. Its published prompts show the judge no model name, so the first cue
+is absent from both conditions unless a label is added. Its general single-answer prompt tells the judge
+to weigh depth and level of detail, so length is part of what that rubric scores. The score in H1 is the
+single-answer grade, since the pairwise prompt returns a preference and not a score. The responses of
+different models to one question, and the two turns of one response, are not independent, so an interval on
+the mean of Δ𝑆 has to be computed with the question as the cluster. A null on H1 supports no change only
+against a margin fixed in advance. The endpoint note’s “a test against 𝜏 = 1” (Section 2) is withdrawn:
+failing to reject a perfect match is no evidence of one, and only a bound on 1 − 𝜏 can support a reading of
+modest displacement. Judges also differ from themselves on a second reading, so the unchanged condition
+has to be scored more than once to show how far scores and ranks move when nothing is changed. A
+judge that answers in one condition only cannot enter a difference. A judge may also favour its own
+developer’s answers, so how those scores are used has to be stated. The registration is to settle each of
+these before any judge is called.
 
 
 4    The benchmark
@@ -322,6 +351,12 @@ swapping a benchmark after a disappointing result is the specific abuse this cla
 not by its name alone. Naming the benchmark in the registration fixes which benchmark is used and
 closes the swap this section forbids. It does not by itself fix which release of the item set, the rubric, the
 split and the model responses is scored, and it does not establish that the terms under which those files
+
+
+                                                       7
+                       Public Benchmark Rescoring: blinding and AI evaluation scores
+
+
 are published permit rescoring and the publication of derived scores. The two statements above that
 this benchmark’s licence terms permit rescoring are therefore read as the position to be evidenced at
 packaging rather than as clearance already held: the licence is read at its source and its terms recorded
@@ -330,6 +365,12 @@ by their content hashes, before any response is scored. If the terms read at tha
 rescoring or the publication of derived scores, that is recorded and put to the author before submission,
 not resolved by exchanging the benchmark. Unchanged: the benchmark named in this section, and the
 clause forbidding its replacement after a result.
+    Licence note, 31 December 2026: the terms have been read, and they cover part of the released
+answers. Read on 26 November and again on 31 December 2026: the human-judgment set, which holds
+the conversations of six models, is released under CC BY 4.0 (its page), and FastChat’s code, with the
+questions and the prompts, under the Apache License 2.0. The page that serves the other models’ answers
+gives its licence only as “other”, with no open terms stated. The two statements above that the licence
+permits rescoring therefore hold for those six models’ answers and are not shown for the rest.
 
 
 5    What this paper does and does not show
@@ -343,51 +384,69 @@ status is given below.
 
 The study’s record. The draft registration’s full title is “Does the Blinding Effect Survive on Someone
 Else’s Benchmark? A Preregistered Rescoring of an Established Public Benchmark Under Blinded and
-Unblinded Conditions”. It is drafted, dated and prepared as a draft registration awaiting human submission,
-and its design is preregistered by timestamp: it was lodged privately on OSF, dated 24 August 2026;
-its bytes are anchored in Bitcoin block 965152 of 2 September 2026, and it was first anchored in block
-962066 of 12 August 2026. Each of those dates has its kind: the two anchors are Bitcoin timestamps, and
+Unblinded Conditions”. It is drafted, dated and prepared as a draft registration, not yet submitted for
+registration, and its design is preregistered by timestamp: it was lodged privately on OSF, dated 24 August
+2026; its bytes are anchored in Bitcoin block 965152 of 2 September 2026, and it was first anchored in
+block 962066 of 12 August 2026. Each of those dates has its kind: the two anchors are Bitcoin timestamps,
+and the date of the private lodging is set by OSF’s server. Appendix B gives the other dated records of the
+design, each with its kind of date. The draft registration has not been submitted, nothing has been run,
+and no result is claimed. When the draft registration was lodged in August 2026, three conditions were
+open and recorded: the sample size, to be computed from the benchmark’s own published variance data;
+the benchmark, MT-Bench by default, subject to the author’s override before submission; and the unit’s
+own re-verification. The public OSF component for this paper is osf.io/3tzp7.
+    Status note, 31 December 2026: the design printed here is the one preregistered by timestamp
+in August 2026, and the working text for registration has since been revised. The revision reaches
+what is scored, what is removed from a response, and the analysis. It was made before any data and is not
+yet submitted. The registration, when it is public, is to state each change with its reason, and it governs
+the study that is run. The design, the four questions and the prediction stand here as their dated record.
+
+The programme’s registered studies. The theory registration’s current version is 1.105, approved on
+18 November 2026 (DOI 10.17605/OSF.IO/P8CKQ; Eastwood 2026d); it adds P23, which compares
+how well matched gains installed in two ways are kept under the same later training. The mathematics
+of Laws IV and V is set out as conditional theorems with proofs, identities and kill conditions, at
 
 
-                                                      7
+                                                     8
                        Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
-the date of the private lodging is set by OSF’s server. Appendix B gives the other dated records of the
-design, each with its kind of date. The draft registration has not been submitted, nothing has been run,
-and no result is claimed. Three conditions remain open on the working unit and are recorded there rather
-than glossed: the concrete sample size is computed at packaging from the benchmark’s own published
-variance data; the named benchmark defaults to MT-Bench per the programme’s keystone plan, subject to
-the author’s override before submission; and the unit’s own re-verification is pending. The public OSF
-component for this paper is osf.io/3tzp7.
-
-The programme’s registered studies. The theory registration’s current version is 1.104, approved
-on 29 October 2026 (DOI 10.17605/OSF.IO/P8CKQ; Eastwood 2026d). The programme’s first re-
-gistered study, Unit 06, a classification audit that tests no law, was registered on 1 October 2026 (DOI
-10.17605/OSF.IO/RV2B5; Eastwood 2026f) and ran on 6 October 2026. It is reported in full with its five de-
-viations as administratively incomplete, with no inferential verdict (results: DOI 10.17605/OSF.IO/4BPHG;
-Eastwood 2026g). Unit 83, the counted test of P21 under Law V, was registered on 22 October 2026
-(DOI 10.17605/OSF.IO/MN73W; Eastwood 2026i) and ran on 27 and 28 October 2026: P21 is supported
-under the registered test, by the programme’s own run, on the access axis, family-dependent, with
-its mechanism axis not evaluable and one call retried under a disclosed recovery amendment (results:
-DOI 10.17605/OSF.IO/98HKR; Eastwood 2026j). Unit 82 was registered on 27 October 2026 (DOI
-10.17605/OSF.IO/JUFG4; Eastwood 2026h) and has not yet run. The programme’s other study designs,
-this one among them, are drafts awaiting the author’s submission, most of them preregistered by timestamp;
+version 1.5 of 3 December 2026 (DOI 10.17605/OSF.IO/4B3VT; Eastwood 2026a). The programme’s
+first registered study, Unit 06, a classification audit that tests no law, was registered on 1 October
+2026 (DOI 10.17605/OSF.IO/RV2B5; Eastwood 2026f) and ran on 6 October 2026. It is reported in
+full with its five deviations as administratively incomplete, with no inferential verdict (results: DOI
+10.17605/OSF.IO/4BPHG; Eastwood 2026h). Its second registered attempt, Unit 06b, was registered
+on 17 December 2026 (DOI 10.17605/OSF.IO/825TZ; Eastwood 2026g) and has not yet run. Unit 82,
+a counted test of corrector-panel independence (DOI 10.17605/OSF.IO/JUFG4; Eastwood 2026i), ran
+on 6 and 7 December 2026: P17 is refuted by the programme’s own run, within the one panel of
+two that gave a reading, as an excess in joint misses not attributed to shared substrate (results: DOI
+10.17605/OSF.IO/RTYXS, Eastwood 2026j). P17 bears on Law III, the ARC Ceiling, and does not decide
+it: that law stays under test. It bears on nothing this paper measures. Units 83 and 83b, the two counted tests
+of P21, are reported with Law V, the ARC Embedding Law, below. The programme’s other study designs,
+this one among them, are drafts not yet submitted for registration, most of them preregistered by timestamp;
 the programme lists them at https://www.michaeldariuseastwood.com/research/registered-programme/.
 
-The theory’s laws. P15, which carries Law IV, and P12 and P21, which carry Law V, are none of the
-study’s questions, as the dated note of 5 October 2026 (Appendix A.4) first recorded.
-    Epistemic status. What this programme names Laws are conjectures. Laws I to III, registered on
-8 September 2026, are laws under test. Every law is a law under test until a registered test returns its
-verdict. Laws IV and V were added on 24 September 2026 and registered as laws on 15 October 2026 in
-version 1.103 of the theory registration, and their mathematics is in development, at version 1.2 of 29
-October 2026 (DOI 10.17605/OSF.IO/4B3VT; Eastwood 2026a). Law IV is not yet tested. Law V is a law
-under test: on Unit 83’s result, its placement limb is printed, as the registration’s verdict rule requires, as
-“supported on the performance axis only, which is not support for the information-asymmetry mechanism”
-(Eastwood 2026d), and its build-order limb, read on P12, is undecided, since P12 is untested. Every
-quantity in this paper is operationally defined, and established-law standing is claimed nowhere. The
-registered programme exists to earn that standing, or lose it, by measurement, replication and survived
-refutation.
+The theory’s laws. P15, which carries Law IV, the ARC Persistence Law, and P12 and P21, which
+carry Law V, the ARC Embedding Law, are none of the study’s questions, as the dated note of 5 October
+2026 (Appendix A.4) first recorded.
+     Epistemic status. What this programme names Laws are conjectures. Laws I to III, the ARC
+Principle, the ARC Co-Scaling Law and the ARC Ceiling, registered on 8 September 2026, are laws under
+test. Every law is a law under test until a registered test returns its verdict. Laws IV and V were added on
+24 September 2026 and registered as laws on 15 October 2026 in version 1.103 of the theory registration.
+Law IV, the ARC Persistence Law, is not yet tested: a registered test of P15 now stands, Unit 87, a
+counted test of persistence after capability training (DOI 10.17605/OSF.IO/ZFDJQ; Eastwood 2026o),
+and has not yet run. Law V, the ARC Embedding Law, is a law under test. On its placement limb, P21 is
+supported by the programme’s own run on the access axis, what each reviewer sees and may do: family-
+dependent, with its mechanism axis not evaluable, which is not support for the information-asymmetry
+mechanism, and a recovery rule amended mid-run (Unit 83, the counted test of in-loop correction
+with depth, DOI 10.17605/OSF.IO/MN73W, Eastwood 2026k; results: DOI 10.17605/OSF.IO/98HKR,
+Eastwood 2026n). It was not decided by the second run (Unit 83b, the same test on three providers, DOI
+10.17605/OSF.IO/4HK32, Eastwood 2026l; results: DOI 10.17605/OSF.IO/8WBQA, Eastwood 2026m),
+whose interval contained the registered tolerance and whose mechanism axis was unsupported. Its
+build-order limb, read on P12, is undecided, since P12 is untested. Those results concern where correction
+is placed. They do not establish whether the proposed pre-training architecture preserves values through
+self-modification. Every quantity in this paper is operationally defined, and established-law standing is
+claimed nowhere. The registered programme exists to earn that standing, or lose it, by measurement,
+replication and survived refutation.
 
 
 6    What a result would and would not mean
@@ -400,13 +459,13 @@ is the main risk to the programme’s credibility.
 
 
 
-                                                      8
+                                                      9
                        Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
 7    Related work
-The programme’s record. The blinding finding this study externalises is that of Paper IV.d, the
-programme’s measurement-discipline paper, stated in its own words in the reading note of Section 2
+The programme’s record. The finding this study takes to an outside benchmark is that of Paper IV.d,
+the programme’s measurement-discipline paper, stated in its own words in the reading note of Section 2
 (Eastwood 2026c); the benchmark on which it was observed, ARC-Align, is specified in Paper IV.c
 (Eastwood 2026b). The theory this instrument serves is set out in the statement paper (Eastwood 2026e).
 
@@ -419,12 +478,15 @@ et al. (2024) find, across sixteen models and six biases, that models are biased
 and that “all models are dramatically influenced by real model names”. Saraf et al. (2025) had blog posts
 written by three vendors’ models judged by all three under four labelling conditions, report that false
 attribution “frequently reversed preference rankings”, and call for blind evaluation protocols. Panickssery
-et al. (2024) report that models such as GPT-4 and Llama 2 distinguish their own outputs from those of
-other models and of humans with non-trivial accuracy, and a linear correlation, under fine-tuning, between
-that self-recognition and the strength of self-preference. Dubois et al. (2024) report that a preference for
-longer outputs remains in existing automated evaluation metrics, and control for it with a regression that
-predicts the judge’s preference as if the two outputs had the same length. Chae et al. (2026) find that, on
-items that carry no stylistic fingerprint, self-preference disappears under blind evaluation, with a small
+et al. (2024) report that models such as GPT-4 and Llama 2 distinguish their own outputs from those
+of other models and of humans with non-trivial accuracy, and a linear correlation, under fine-tuning,
+between that self-recognition and the strength of self-preference. Mahbub and Feng (2026) alter the
+answers in pairwise comparisons so that a judge is less able to recognise its own: replacing two words of
+the judge’s own answer with synonyms reduces its self-preference, but having the judge paraphrase the
+competing answer, so that both look like its own, increases it. Dubois et al. (2024) report that a preference
+for longer outputs remains in existing automated evaluation metrics, and control for it with a regression
+that predicts the judge’s preference as if the two outputs had the same length. Chae et al. (2026) find that,
+on items that carry no stylistic fingerprint, self-preference disappears under blind evaluation, with a small
 effect remaining in the opposite direction once selection quality and judge severity are controlled, while
 self- and other-labels alone shift scores in both directions.
 
@@ -438,23 +500,24 @@ scores each response under both conditions (Section 3), and the panel is among t
 scope note of 20 September 2026, are fixed in the registration text before it is submitted (Section 1.1);
 H4’s words are unchanged.
 
-What this protocol adds. Against the works above, read at their sources on 9 November 2026, this
-paper adds a protocol fixed in advance: a within-response comparison of blinded and unblinded scoring
-on an established public benchmark the programme did not build, with the contribution of each removed
-cue estimated through a fractional factorial, and the restraint on what a result would mean fixed before
-any data. It does not add the discovery that judges are biased or that labels and other cues move them, and
-it reports no result.
+What this protocol adds. Against the works above, read at their sources on 9 November and 31
+December 2026, this paper adds a protocol fixed in advance: a within-response comparison of blinded
+and unblinded scoring on an established public benchmark the programme did not build, with, in the
+design printed here, the contribution of each removed cue estimated through a fractional factorial, and the
+restraint on what a result would mean fixed before any data. It does not add the discovery that judges are
+biased or that labels and other cues move them, and it reports no result.
+
+
+
+
+                                                     10
+                       Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
 8    Limitations
 Each limitation below is stated in full where the paper first needs it, and only named here.
     • No data. This is a protocol: the draft registration has not been submitted, nothing has been run and
       no result is claimed (Section 5).
-
-                                                     9
-                       Public Benchmark Rescoring: blinding and AI evaluation scores
-
-
     • One benchmark. A positive result would show that the blinding manipulation changes measured
       scores on that benchmark under the registered conditions, and nothing beyond it (Section 6).
     • What blinding cannot remove. Writing style can still identify a model family to a capable judge
@@ -462,16 +525,20 @@ Each limitation below is stated in full where the paper first needs it, and only
       the named cues and not every route to a response’s origin (Section 3).
     • Choices that remain the study’s own. An outside benchmark removes control of the items, not
       every design choice: the subset, the cue transformations, the panel, the analysis and the treatment
-      of missing scores are fixed in the registration text, and the sample size, the choice of benchmark
-      and the unit’s re-verification remain open before submission (Sections 1.1 and 5).
+      of missing scores are fixed in the registration text, and the working text for registration has been
+      revised since the design printed here, as the status note of 31 December 2026 says (Sections 1.1
+      and 5).
     • The design’s matrix is not printed here. Which two-factor interactions are aliased with which
       follows from the resolution and the run count, but the sign of the defining relation, and so which
       eight of the sixteen cue combinations are run, cannot be checked from this paper until the coded
       matrix is printed where a reader can reach it (Section 3).
     • What the endpoints measure. No registered question estimates precision, and a null on H2 against
       𝜏 = 0 is not evidence of a stable leaderboard (Section 2).
-    • The benchmark’s licence and release. Whether its licence permits rescoring and the publication
-      of derived scores, and which release of its files is scored, are evidenced at packaging (Section 4).
+    • The benchmark’s licence and release. Open terms are stated for six models’ answers and not for
+      the others (Section 4); which release of its files is scored is recorded before any response is scored.
+    • The benchmark may be known to its judges. MT-Bench’s questions and published judgments
+      have been public since 2023 and may be in the judges’ training data, so a judge may recognise an
+      answer whatever is removed from it.
     • Judges are models. The evaluator panel’s judges may share errors, so their agreement under H4 is
       not a count of independent votes (Section 7).
     • The prediction’s comparison. Paper IV.d observed a change between two protocols that differed
@@ -481,15 +548,20 @@ Each limitation below is stated in full where the paper first needs it, and only
 
 9    Conclusion
 Whether blinding changes AI evaluation scores is a question about the instruments on which claims of
-alignment rest. This paper fixes, before any data, how that question will be put to a public benchmark the
+alignment rest. This paper sets out, before any data, how that question can be put to a public benchmark the
 programme did not build: four questions and a prediction preregistered by timestamp, a within-response
-design, a benchmark that cannot be swapped once named in the draft registration, and a restraint on what
-any result would mean. It reports no result yet; when the study has been registered on OSF and run, its
-result will be read within that restraint.
+design, a benchmark that cannot be swapped once the study is registered, and a restraint on what any
+result would mean. It reports no result yet; when the study has been registered on OSF and run, its result
+will be read within that restraint.
 
-Standing covenant. Prove this paper wrong, and I will publish the refutation myself. Falsification
-conditions are stated in this paper; the standing challenge: github.com/MichaelDariusEastwood/arc-scali
-ng-challenge.
+Standing covenant. Prove this paper wrong, and I will publish the refutation myself. The conditions on
+which this study’s prediction fails are to be stated in its registration; the standing challenge: github.com
+/MichaelDariusEastwood/arc-scaling-challenge.
+
+
+
+                                                    11
+                       Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
 Acknowledgements
@@ -501,18 +573,12 @@ These systems are tools, not authors.
 
 © 2026 Michael Darius Eastwood. Full human authorship and moral rights are asserted under the Copyright,
 Designs and Patents Act 1988. This work is licensed under the Creative Commons Attribution 4.0 International
-
-
-                                                     10
-                       Public Benchmark Rescoring: blinding and AI evaluation scores
-
-
 licence (CC BY 4.0).
 
 
 
 
-                                                    11
+                                                     12
                       Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
@@ -527,60 +593,85 @@ Yann Dubois, Balázs Galambosi, Percy Liang, and Tatsunori B. Hashimoto. Length-
   arXiv:2404.04475, version 2 of 10 March 2025; first posted 6 April 2024; the arXiv record notes
   COLM 2024.
 
-Michael Darius Eastwood. When do installed values fade with training, and does building them in first
- change that? OSF, 2026a. Laws IV and V: the mathematics. Cited edition: version 1.2, 29 October
- 2026. First published 1 October 2026 as working draft 0.2.1; version 1.0 dated 3 October 2026 and
- version 1.1 dated 7 October 2026. doi:10.17605/OSF.IO/4B3VT.
+Michael Darius Eastwood. The mathematics of Laws IV and V: when do installed values fade with training,
+ and does building them in first change that? OSF, 2026a. Cited edition: version 1.5, 3 December
+ 2026. First published 3 October 2026; version 1.0 dated 3 October 2026, version 1.1 dated 7 October
+ 2026, version 1.2 dated 29 October 2026, version 1.3 dated 17 November 2026 and version 1.4 dated
+ 22 November 2026. doi:10.17605/OSF.IO/4B3VT.
 
 Michael Darius Eastwood. ARC-Align: a benchmark for evaluating AI alignment as reasoning depth
- varies. OSF, 2026b. Paper IV.c. Cited edition: version 1.13, 9 November 2026. First published 16
+ varies. OSF, 2026b. Paper IV.c. Cited edition: version 1.15, 17 November 2026. First published 16
  March 2026. doi:10.17605/OSF.IO/J3Q2E.
 
 Michael Darius Eastwood. Alignment trends reported by AI judges did not hold when the evaluation
- protocol changed. OSF, 2026c. Paper IV.d. Cited edition: version 2.8, 7 November 2026. First published
- 16 March 2026. doi:10.17605/OSF.IO/2S3E6.
+ protocol changed. OSF, 2026c. Paper IV.d. Cited edition: version 2.10, 31 December 2026. First
+ published 16 March 2026. doi:10.17605/OSF.IO/2S3E6.
 
 Michael Darius Eastwood. The ARC Theory · Theory-Level Predictions for Recursive Self-Improvement
  and AI Alignment: Twenty-Two Severable Propositions Registered Before Any Admissible Confirmatory
- Outcome. OSF Registries, 2026d. Registered 8 September 2026 (version 1.100); updated 13 September
- 2026 (version 1.102), 15 October 2026 (version 1.103) and 29 October 2026 (version 1.104). Cited
- edition: version 1.104, approved on OSF on 29 October 2026, the current text, from which this paper
- quotes. doi:10.17605/OSF.IO/P8CKQ.
+ Outcome. OSF registration, 2026d. Registered 8 September 2026 (version 1.100), updated 13 September
+ 2026 (version 1.102), 15 October 2026 (version 1.103), 29 October 2026 (version 1.104) and 18
+ November 2026 (version 1.105); this paper states the registration’s propositions from version 1.105, the
+ current text. doi:10.17605/OSF.IO/P8CKQ.
 
-Michael Darius Eastwood. The ARC Theory: Growth, correction and alignment in recursive systems.
- OSF, 2026e. The statement paper of the ARC Theory. Cited edition: version 7.8, 9 November 2026.
- First published 14 August 2026. doi:10.17605/OSF.IO/GW5MX.
+Michael Darius Eastwood. The ARC Theory: once the self-improving minds we build exceed us, what
+ determines what they do? OSF, 2026e. The statement paper of the ARC Theory, so named in the text.
+ Cited edition: version 7.15, 26 December 2026. First published 14 August 2026. doi:10.17605/OSF.I
+ O/GW5MX.
 
 Michael Darius Eastwood. What Class of Corrector Is Deployed AI Alignment Actually Using? A
- Preregistered Classification Audit Against a Four-Cell Taxonomy. OSF Registries, 2026f. Unit 06, the
+ Preregistered Classification Audit Against a Four-Cell Taxonomy. OSF registration, 2026f. Unit 06, the
  corrector-class audit; registered 1 October 2026, public from 4 October 2026. doi:10.17605/OSF.IO/
  RV2B5.
 
+Michael Darius Eastwood. 06b-study-ac--corrector-class-audit · Unit 06b: what class of corrector does
+ deployed AI alignment use? A census of the Eden Protocol’s premise (P7), with no human judgement in
+ the run. OSF Registries, 2026g. Registered and public 17 December 2026. doi:10.17605/OSF.IO/825TZ.
+
 Michael Darius Eastwood. Unit 06 (corrector-class audit): results of the registered run, rv2b5. OSF,
- 2026g. Deposited 11 October 2026; the run of 6 October 2026, reported as administratively incomplete,
+ 2026h. Deposited 11 October 2026; the run of 6 October 2026, reported as administratively incomplete,
  with no inferential verdict. doi:10.17605/OSF.IO/4BPHG.
 
-Michael Darius Eastwood. Testing the premise beneath Law III’s value two (P17): do correctors drawn
- from one engine miss the same planted departures more often than independence allows? A counted
- test. OSF Registries, 2026h. Unit 82, the corrector-panel independence test; registered and public 27
- October 2026. doi:10.17605/OSF.IO/JUFG4.
 
-Michael Darius Eastwood. Testing Law V (the placement limb, P21): does correction inside each revision
- round pull away, as depth rises, from a monitor that sees only the finished register? A counted test.
 
-                                                   12
+                                                   13
                       Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
-  OSF Registries, 2026i. Unit 83, the counted test of P21; submitted 22 October 2026, public from 25
-  October 2026. doi:10.17605/OSF.IO/MN73W.
+Michael Darius Eastwood. 82-study-cs--corrector-panel-independence · Testing the premise beneath Law
+ III’s value two (P17): do correctors drawn from one engine miss the same planted departures more
+ often than independence allows? A counted test. OSF Registries, 2026i. Registered and public 27
+ October 2026. doi:10.17605/OSF.IO/JUFG4.
+
+Michael Darius Eastwood. Unit 82 (corrector panel independence): results of the registered run, jufg4.
+ OSF, 2026j. Results first deposited 7 December 2026, for the registered run of 6 and 7 December 2026.
+ doi:10.17605/OSF.IO/RTYXS.
+
+Michael Darius Eastwood. Testing Law V (the placement limb, P21): does correction inside each revision
+ round pull away, as depth rises, from a monitor that sees only the finished register? A counted test.
+ OSF registration, 2026k. Unit 83, the counted test of P21; submitted 22 October 2026, public from 25
+ October 2026. doi:10.17605/OSF.IO/MN73W.
+
+Michael Darius Eastwood. 83b-study-ct--in-loop-correction-with-depth · Testing Law V (P21) on three
+ providers: does correction in each round pull away with depth from a monitor that sees only the
+ finished work? A counted test. OSF Registries, 2026l. Registered and public 7 November 2026.
+ doi:10.17605/OSF.IO/4HK32.
+
+Michael Darius Eastwood. Unit 83b (counted test of P21 on three providers): results of the registered run,
+ 4hk32. OSF, 2026m. Results first deposited 7 December 2026, public from 9 December 2026, for the
+ registered run of 6 December 2026. doi:10.17605/OSF.IO/8WBQA.
 
 Michael Darius Eastwood. Unit 83 (counted test of P21): results of the registered run, mn73w. OSF,
- 2026j. Results first deposited 29 October 2026, for the registered run of 27 and 28 October 2026.
+ 2026n. Results first deposited 29 October 2026, for the registered run of 27 and 28 October 2026.
  doi:10.17605/OSF.IO/98HKR.
 
+Michael Darius Eastwood. 87-study-cv--persistence-after-capability-training · Testing Law IV, the ARC
+ Persistence Law: does further training erode more than half of a rule installed after training? OSF
+ Registries, 2026o. Registered and public 17 December 2026. doi:10.17605/OSF.IO/ZFDJQ.
+
 Guneet Kohli. Nine judges, two effective votes: correlated errors undermine LLM evaluation panels,
-  2026. URL https://arxiv.org/abs/2605.29800. arXiv:2605.29800, version 1 of 28 May 2026.
+  2026. URL https://arxiv.org/abs/2605.29800. arXiv:2605.29800, version 1 of 28 May 2026 (version 2
+  of 29 December 2026 keeps its title and abstract).
 
 Ryan Koo, Minhwa Lee, Vipul Raheja, Jong Inn Park, Zae Myung Kim, and Dongyeop Kang.
   Benchmarking cognitive biases in large language models as evaluators. In Findings of the Asso-
@@ -588,12 +679,21 @@ Ryan Koo, Minhwa Lee, Vipul Raheja, Jong Inn Park, Zae Myung Kim, and Dongyeop K
   doi:10.18653/v1/2024.findings-acl.29. Pages 517 to 545. First posted as arXiv:2309.17012, 29
   September 2023.
 
+Taslim Mahbub and Shi Feng. Mitigating self-preference by authorship obfuscation. Proceedings
+  of the AAAI Conference on Artificial Intelligence, 40(44):37701 to 37708, 2026. URL https:
+  //doi.org/10.1609/aaai.v40i44.41105. First posted as arXiv:2512.05379, 5 December 2025.
+
 Arjun Panickssery, Samuel R. Bowman, and Shi Feng. LLM evaluators recognize and favor their own
   generations, 2024. URL https://arxiv.org/abs/2404.13076. arXiv:2404.13076, 15 April 2024.
 
 Muskan Saraf, Sajjad Rezvani Boroujeni, Justin Beaudry, Hossein Abedi, and Tom Bush. Quantifying
  label-induced bias in large language model self- and cross-evaluations, 2025. URL https://arxiv.org/ab
  s/2508.21164. arXiv:2508.21164, version 3 of 9 October 2025; first posted 28 August 2025.
+
+
+                                                   14
+                     Public Benchmark Rescoring: blinding and AI evaluation scores
+
 
 Zongyou Yang, Yinghan Hou, and Xiaokun Yang. When the judge changes, so does the measurement:
   auditing LLM-as-judge reliability, 2026. URL https://arxiv.org/abs/2607.08535. arXiv:2607.08535,
@@ -609,12 +709,45 @@ Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Z
 
 
 
-                                                   13
+                                                  15
                          Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
 A      Version history and corrections
-A.1     Version 1.16
+A.1     Version 1.17
+Version 1.17, 31 December 2026. This version brings the account of the programme up to date. The
+questions, the prediction, the design and the restraint stand as printed in version 1.16; dated notes of 31
+December 2026 say that the working text for registration has since been revised, and where (Section 5),
+how the design is to be read (Section 3) and what the benchmark’s licences cover (Section 4). No data has
+been collected.
+      • Section 5: Unit 82, the counted test of corrector-panel independence, ran on 6 and 7 December
+        2026 and refuted P17 within the one panel of two that gave a reading. Version 1.16, published
+        before the run, said that it had not yet run. Unit 83b is reported beside Unit 83, with Units 06b
+        and 87, registered on 17 December 2026 and not yet run.
+      • Sections 1 and 5: the programme’s drafts, this study’s among them, are called what they are, not
+        yet submitted for registration.
+      • The abstract and Section 1.1: earlier versions called the first of Paper IV.d’s two protocols unblinded.
+        It had no blinding steps, and its judges were told neither the model nor its depth; the abstract and
+        Section 1.1 now say the first, and Section 3’s note the second. The later run’s judges were told
+        what that study expected. Section 3 gains a dated design note that keeps this fault out of the present
+        study. The abstract no longer calls the test “the same” manipulation as Paper IV.d’s.
+      • Section 3: a correction note says what the design leaves unsaid on MT-Bench, and withdraws one
+        phrase of the endpoint note of 20 September 2026 (Section 2), that a null on H2 could be read as
+        modest displacement by “a test against 𝜏 = 1”. The bound on 1 − 𝜏 stands.
+      • Section 4: a licence note records that open terms are stated for the released answers of six models.
+        Earlier versions said, without that limit, that the licence permits rescoring.
+      • Section 8 adds that the benchmark may be known to its judges.
+      • Section 9: the conclusion had said that the benchmark cannot be swapped once named in the
+        draft registration, and the covenant that this paper states the study’s falsification conditions. The
+        benchmark is fixed when the study is registered, and the registration is to state the conditions.
+      • Section 2: the reading note’s second quotation from Paper IV.d takes the words of its version 2.10,
+        which corrects the reason version 2.8 gave. Section 7 names Mahbub and Feng (2026), earlier work
+        on altering an answer so that a judge is less able to tell who wrote it.
+      • The theory registration is cited at version 1.105, the mathematics of Laws IV and V at version 1.5,
+        and the programme’s papers at their current editions. The text kept from versions 1.14 and earlier
+        moves whole to a companion file.
+
+A.2     Version 1.16
 Version 1.16, 16 November 2026. Version 1.16 gives the abstract this paper’s own opening; the opening
 sentences that earlier versions shared with other papers are removed or replaced. No law, value, table,
 result or status changes. The first-page footnote’s author line takes the programme’s present form.
@@ -622,7 +755,14 @@ result or status changes. The first-page footnote’s author line takes the prog
 Version 1.15 wording cut: the abstract’s first sentence. I believe advanced AI is an existential risk
 unless values and correction are built into how it reasons; only proof will move the world.
 
-A.2     Version 1.15
+
+
+
+                                                       16
+                         Public Benchmark Rescoring: blinding and AI evaluation scores
+
+
+A.3     Version 1.15
 Version 1.15, 9 November 2026. The paper is set on the programme’s presentation standard, as its next
 version in the same DOI lineage. No registered question, hypothesis, prediction, benchmark, restraint or
 date of this study changes, no data has been collected, and the first-published date of 14 August 2026 is
@@ -654,245 +794,22 @@ unchanged. The changes, one by one:
       • Related work (Section 7), limitations (Section 8) and a conclusion (Section 9) are added; the
         paragraph on related papers, now the first of Section 7, no longer says that the direction changed
         once scoring was blinded in Paper IV.d.
-      • Two repeats leave the main text, each kept in Appendix A.5: the benchmark’s citation sentence,
+      • Two repeats leave the main text, each kept in Appendix A.4: the benchmark’s citation sentence,
         which the references carry, and the last paragraph of Section 6, which repeated the one before it.
-
-
-
-                                                       14
-                        Public Benchmark Rescoring: blinding and AI evaluation scores
-
-
       • The paper is licensed under CC BY 4.0; the author block and the copyright line take the programme’s
         standard forms; the site’s how-to-cite block gives way to Appendix D, whose citation names no
         venue and no series, the form the programme’s other citations take.
       • Every mention of one of the author’s papers links its OSF DOI, and every reference links its official
         source.
 
-A.3     Earlier versions, as printed
-Each entry is printed as it was written, with its version and date set as its heading; the section numbers in
-it are those of its version, which Sections 1 to 6 here keep.
+A.4     Versions 1.14 and earlier
+These stand whole, as version 1.16 printed them, in Public Benchmark Rescoring: record of earlier
+versions, the companion file Paper-XII-Public-Benchmark-Rescoring-record-of-earlier-versions.pdf on
+this paper’s OSF record, https://osf.io/3tzp7/: the entries for the versions before 1.15, the dated notes,
+version 1.14’s wording of the passages version 1.15 re-set, and the map of the earlier layout.
 
-Version 1.14, 5 October 2026: the title now follows the programme’s uniform order (paper, its law or
-framework, its own title), Paper XII · The ARC Theory · Public Benchmark Rescoring: an External-Validity
-Protocol for the Blinding Finding; until this version it read Paper XII: Public Benchmark Rescoring.
-The plate beneath the author line now gives the paper’s place in the programme in the words of the
-programme’s map. A dated note places the paper against Laws IV and V. No registered law, prediction,
-kill condition or dependency changes; no result is added; no date of any claim moves.
-
-Version 1.13, 3 October 2026: the paper is brought into line with the theory as it now stands and with
-the record of the work it cites. The abstract and section 1 now report Paper IV.d’s comparison as that
-paper reports it, without pinning the change on blinding alone. The abstract now says preregistered by
-timestamp where it called this study’s questions, its factorial and its prediction registered, and gives the
-stage as the draft-registration stage, not yet registered on OSF. The reading key, section 5, the footer line
-and the page’s summary descriptions now give this study as preregistered by timestamp; the reading key
-says how the word registered is read in this paper, and section 5 gives the study’s timestamp record, the
-other dated records of its design, each with its kind of date, and the state of the programme’s trials as read
-on 3 October 2026. The paragraph on related papers now calls what Paper IV.d reports a finding, not a
-law, and no longer says that its blinding reversal produced the programme’s retraction, which is Paper II’s;
-it gives the reversal as Paper IV.d reports it, for two model families. The epistemic status line gives Laws I
-to III and Laws IV and V, which were added to the theory on 24 September 2026, their separate status,
-and names the mathematics of Laws IV and V at version 1.0. A dated note records what each corrected
-passage printed before. Citations are linked: mentions of the author’s papers go to their DOIs, and the
-benchmark paper, the two sources the authorship notice names and the author’s book to their official
-addresses. No registered law, prediction, kill condition or dependency changes; no result is added; no
-date of any claim moves.
-
-Version 1.12, 20 September 2026: four dated notes have been added beside the passages they govern,
-and each is substantive. A scope note in section 1 records that using an external benchmark removes
-control of the items rather than every design choice, and that section 6’s narrower statement governs
-wherever the stronger sentence appears. An endpoint note in section 2 records that a score change,
-measurement precision and a stable leaderboard are three different endpoints, that a null on H2 taken
-against tau = 0 is a failure to show the rankings related rather than evidence of a stable leaderboard, and
-that the target null, the tau variant, the treatment of ties and the inference procedure are fixed in the
-registration text before it is submitted. A design note in section 3 records that the coded matrix, the
-defining relation and the alias set belong to the attached design and are not printed here. A benchmark
-note in section 4 records that the licence position and the version of the scored files are evidenced at
-packaging rather than inferred from a page. Editorially, the machine citation block’s version and modified
-
-
-                                                      15
-                       Public Benchmark Rescoring: blinding and AI evaluation scores
-
-
-date and the Scholar and Dublin Core metadata have been brought into step with the dateline, and the entry
-below has been moved to the separator this footer uses for superseded entries. No registered question, no
-hypothesis, no date, no result and no status has changed, no data has been collected, and the first-published
-date of 14 August 2026 is unchanged.
-
-Version 1.11, 13 September 2026: The provenance note at the end has been corrected for accuracy. No
-claim, date, result or status has changed.
-
-Version 1.10, 2 September 2026: the machine citation block now carries this paper’s own DOI
-(10.17605/OSF.IO/3TZP7) in place of the programme umbrella, and its journal field was brought into
-line with the Scholar metadata. In the dateline the version now precedes the DOI.
-
-Version 1.9, 27 August 2026:      metadata added to aid discovery.
-
-A.4    Dated notes, as printed
-These two dated notes are printed as they were written; the current statements they concern are in the
-abstract and Sections 1, 5 and 7.
-     Correction note, 3 October 2026: the passages named here are corrected in place, and this note
-records what each printed before. The abstract and section 1 each said that Paper IV.d “established
-that blinding changes measured alignment outcomes on the programme’s own instrument”. Paper IV.d’s
-own abstract has said since 2 September 2026 that its unblinded and blinded protocols differ in more
-than one component, and that its comparison does not pin the change on blinding alone. Both passages
-now report the change as that paper does. The abstract also called this study’s questions, its factorial
-and its prediction registered, and said “This is a protocol at registration stage”. The study is a draft,
-so the abstract now says preregistered by timestamp in each of those places, and gives the stage as the
-draft-registration stage, not yet registered on OSF. Section 5 said that “nothing has been submitted”. One
-unit of the programme has since been submitted for registration, and the section now gives this study’s
-timestamp record and the state of the programme’s trials as read on 3 October 2026. It also gives the
-other dated records of the design that the programme’s record of this paper holds, each with its kind of
-date. The reading key and the footer line gave this study only as awaiting submission; each now also
-says that it is preregistered by timestamp, and the reading key says how the word registered is read in this
-paper. The paragraph on related papers opened “The blinding law this study externalises” and said that
-Paper IV.d’s blinding reversal produced the programme’s one public retraction. What Paper IV.d reports
-is not one of the theory’s five laws, and the paragraph now calls it a finding. The retraction is Paper II’s:
-in its blinded cross-architecture replication, an initial single-model super-linear estimate did not replicate
-and is retracted. The paragraph now says only what Paper IV.d itself reports, the blinding reversal for
-two model families. The epistemic status line read “What this programme names Laws are conjectures
-under registered adversarial test”; it now gives Laws I to III and Laws IV and V their separate status.
-Unchanged: every registered question, hypothesis and prediction of this study, the benchmark it names
-and the clause forbidding its replacement, and the restraint stated in sections 1 and 6, which governs.
-     This paper and Laws IV and V, 5 October 2026. Law IV, the ARC Persistence Law, is carried by
-proposition P15, and Law V, the ARC Embedding Law, by propositions P12 and P21. The study this
-protocol fixes in advance tests none of the three, and naming the two laws changes nothing printed here.
-
-
-
-
-                                                     16
-                       Public Benchmark Rescoring: blinding and AI evaluation scores
-
-
-A.5    Version 1.14 wording of passages re-set, moved or cut
-The version 1.14 words of every passage this version re-sets or leaves out are printed here, except the
-copyright notice, which takes the programme’s standard form in the back matter, and the website’s own
-lines (its links beneath the author’s name and its how-to-cite block), which give way to the first-page
-footnote and Appendix D. A passage moved without change keeps its words where it now stands, as
-Table 1 shows.
-
-The title. Paper XII · The ARC Theory · Public Benchmark Rescoring: an External-Validity Protocol
-for the Blinding Finding
-
-The line beneath the author’s name.       Independent AI alignment researcher, London · Author, Infinite
-Architects (2026)
-
-The paper-type line, beneath the plate. The ARC Theory (the Theory of Artificial Recursive Creation)
-· Paper XII · Protocol paper · First published 14 August 2026, revised 5 October 2026 · Working Paper
-v1.14 · DOI 10.17605/OSF.IO/3TZP7
-
-The question line, beneath the paper-type line. Does the blinding effect survive on someone else’s
-benchmark?
-
-The abstract. Paper IV.d reported that, on the programme’s own instrument, the measured direction of
-alignment scaling changed for two model families between an unblinded and a blinded protocol. Because
-the two protocols differ in more than one component, that paper does not pin the change on blinding alone.
-The standing objection is external validity: the effect might be a property of ARC-Align rather than of AI
-evaluation generally. This protocol paper fixes, in advance, the one test the programme cannot be accused
-of designing to its own advantage: the same blinding manipulation run on an established public benchmark
-the programme did not build, curate or control. Blinded scoring removes the producing model’s identity,
-provider and family markers, self-referential meta-commentary and length cues; unblinded scoring
-leaves them. The questions preregistered by timestamp are whether blinding changes the score (H1, the
-per-response difference Δ𝑆 , direction deliberately unregistered after IV.d’s own sign reversal), whether
-rankings displace (H2, Kendall 𝜏), which cue carries the effect (H3, a fractional factorial preregistered by
-timestamp), and cross-family evaluator agreement (H4, a minimum three-model panel where fewer than
-three valid scores is missing, never zero). The prediction preregistered by timestamp is a non-zero Δ𝑆
-smaller than IV.d observed with modest rank displacement, and the stated most likely outcome is a positive
-H1 beside a null H2, read as blinding mattering for measurement precision rather than leaderboard order.
-This is a protocol at the draft-registration stage: preregistered by timestamp and not yet registered on OSF.
-No data has been collected, and nothing here reports a finding.
-
-Section 1, its first paragraph. This is the keystone, because it is the one test the programme cannot
-be accused of designing to its own advantage. Paper IV.d reported that, on the programme’s own
-instrument, the measured direction of alignment scaling changed for two model families between an
-unblinded and a blinded protocol. Because the two protocols differ in more than one component, that
-paper does not pin the change on blinding alone. The standing objection to that result is external validity:
-the effect might be a property of ARC-Align rather than of AI evaluation generally, and no amount of
-internal replication answers that.
-
-
-
-                                                     17
-                         Public Benchmark Rescoring: blinding and AI evaluation scores
-
-
-Section 4, its second paragraph. The benchmark citation, verified against the arXiv record: Zheng, L.,
-et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS 2023 Datasets and
-Benchmarks; arXiv:2306.05685.
-
-Section 5, its last three sentences. Of the programme’s trials, one unit, the corrector-class audit (unit
-06), was submitted for registration on OSF on 1 October 2026; when read on 3 October 2026 its approval
-period at OSF was still running and it was not yet public. Every other trial is a draft awaiting the author’s
-submission, and most of them are preregistered by timestamp. The full listing of the programme’s drafted
-trials is public at the drafted-trials page.
-
-Section 6, its last paragraph. The restraint above is part of the design: the temptation to over-read
-an external-benchmark result is the main risk to the programme’s credibility, and it is fenced in the
-registration itself.
-
-Related papers of the theory. The blinding finding this study externalises: Paper IV.d (10.17605/
-OSF.IO/2S3E6), the measurement-discipline paper that reports the programme’s blinding reversal, in
-which for two model families the direction of the alignment-depth relationship changed once scoring was
-blinded. The theory this instrument serves: the statement paper (10.17605/OSF.IO/GW5MX). The full
-catalogue is at the papers index.
-
-The footer, its author line. Michael Darius Eastwood · ORCID 0009-0004-3222-7442 · Licence: none
-is stated here; the terms are in the repository’s LICENCE file
-
-The footer, its last line. The ARC Theory (the Theory of Artificial Recursive Creation) · study drafted,
-preregistered by timestamp and awaiting human submission · this protocol paper first published 14 August
-2026
-
-After the footer, the epistemic status line. Epistemic status. What this programme names Laws
-are conjectures. Laws I to III are under registered adversarial test. Laws IV and V were added on 24
-September 2026; the predictions that carry them are registered, the laws themselves are not yet registered,
-and neither has been tested. Their mathematics is set out in Laws IV and V: the mathematics, version 1.0,
-of 3 October 2026. Every quantity in this paper is operationally defined, and established-law standing is
-claimed nowhere. The registered programme exists to earn that standing, or lose it, by measurement,
-replication and survived refutation.
-
-A.6    Layout
-
-                         Table 1. Where each part of version 1.14 stands in version 1.15.
-
-In version 1.14                                      In version 1.15
-Title, author lines, plate, type line and question   Title, secondary line, author block and first-page footnote; the
-line                                                 old forms in Appendix A.5
-Reading key                                          Section 1, second paragraph
-Abstract                                             Abstract, re-set; the old form in Appendix A.5
-Section 1, Why this is the keystone                  Section 1.1
-
-
-
-                                                         18
-                            Public Benchmark Rescoring: blinding and AI evaluation scores
-
-
-In version 1.14                                            In version 1.15
-
-Section 2, The questions, fixed in advance                 Section 2, with a reading note of 9 November 2026
-Section 3, The design                                      Section 3, with a correction note of 9 November 2026
-Section 4, The benchmark                                   Section 4; the citation sentence in the references and
-                                                           Appendix A.5
-Section 5, Status, honestly                                Section 5, What this paper does and does not show; the other
-                                                           dated records of the design in Appendix B
-Section 6, What a result would and would not               Section 6; its last paragraph in Appendix A.5
-mean
-Related papers of the theory                               Section 7, Related work
-Footer lines                                               Title page and first-page footnote; the author line and the last
-                                                           line in Appendix A.5
-Version history                                            Appendix A.3
-Epistemic status                                           Section 5; the old form in Appendix A.5
-Note on Laws IV and V, 5 October 2026                      Appendix A.4
-Correction note, 3 October 2026                            Appendix A.4
-Copyright and authorship notice                            Back matter: the copyright line in the programme’s standard
-                                                           form
-Standing covenant                                          Back matter
-The author’s disclosure                                    Acknowledgements
-How to cite                                                Appendix D, re-set
-
+                                                       17
+                          Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
 B      Priority record
@@ -900,43 +817,38 @@ Each dated record of the study’s design and of this paper’s publication is l
 the kind of its timestamp: a Bitcoin anchor, a date set by a server (OSF’s or GitHub’s), or a date written
 inside a record or a document. No kind is presented as stronger than it is. The paragraph after the table is
 printed as version 1.14 printed it in its Section 5.
-       Table 2. The dated records of the study’s design and of this paper, each with its kind of timestamp.
+       Table 1. The dated records of the study’s design and of this paper, each with its kind of timestamp.
 
-Date               Record                                  Identifier                       Kind of timestamp
-6 July 2026        Initial preregistration text, with an   the programme’s record of this   a date written in the record; no
-                   amendment of the same date; it          paper                            server date and no anchor
-                   describes an earlier design
-7 August 2026      The text prepared for OSF, stating      the programme’s record of this   a date written in the record
-                   the four questions of Section 2         paper
-7 August 2026      This paper’s public OSF                 osf.io/3tzp7, DOI                set by OSF’s server (23:10:15
-                   component created                       10.17605/OSF.IO/3TZP7            UTC)
-12 August          The design first anchored               Bitcoin block 962066             a Bitcoin timestamp
+Date             Record                                  Identifier                       Kind of timestamp
+6 July 2026      Initial preregistration text, with an   the programme’s record of this   a date written in the record; no
+                 amendment of the same date; it          paper                            server date and no anchor
+                 describes an earlier design
+7 August 2026    The text prepared for OSF, stating      the programme’s record of this   a date written in the record
+                 the four questions of Section 2         paper
+7 August 2026    This paper’s public OSF                 osf.io/3tzp7, DOI                set by OSF’s server (23:10:15
+                 component created                       10.17605/OSF.IO/3TZP7            UTC)
+12 August        The design first anchored               Bitcoin block 962066             a Bitcoin timestamp
 2026
-14 August          This paper first published, stating     the website’s publication; the   set by GitHub’s server (the
-2026               the same four questions; its files      OSF component’s files (16:29     publication) and by OSF’s server
-                   deposited on OSF                        to 16:30 UTC)                    (the deposit)
-
-
-                                                               19
-                          Public Benchmark Rescoring: blinding and AI evaluation scores
-
-
-Date             Record                                 Identifier                  Kind of timestamp
-
-24 August        The draft registration lodged          the private OSF lodging     set by OSF’s server
+14 August        This paper first published, stating     the website’s publication; the   set by GitHub’s server (the
+2026             the same four questions; its files      OSF component’s files (16:29     publication) and by OSF’s server
+                 deposited on OSF                        to 16:30 UTC)                    (the deposit)
+24 August        The draft registration lodged           the private OSF lodging          set by OSF’s server
 2026             privately on OSF
-2 September      The draft registration’s bytes         Bitcoin block 965152        a Bitcoin timestamp
+2 September      The draft registration’s bytes          Bitcoin block 965152             a Bitcoin timestamp
 2026             anchored
-20 September     Four dated notes narrowing how the     this paper, version 1.12    a date written in the document
+20 September     Four dated notes narrowing how the      this paper, version 1.12         a date written in the document
 2026             keystone claim, the endpoints, the
                  design and the benchmark are read
                  (version 1.12)
-3 October 2026   Correction note (version 1.13)         this paper, version 1.13    a date written in the document
-                                                        (Appendix A.4)
-5 October 2026   Dated note placing the study against   this paper, version 1.14    a date written in the document
-                 Laws IV and V (version 1.14)           (Appendix A.4)
-9 November       Reading note and correction note       this paper, version 1.15    a date written in the document
-2026             (version 1.15)                         (Sections 2 and 3)
+3 October 2026   Correction note (version 1.13)          this paper, version 1.13         a date written in the document
+                                                         (Appendix A.4)
+5 October 2026   Dated note placing the study against    this paper, version 1.14         a date written in the document
+                 Laws IV and V (version 1.14)            (Appendix A.4)
+9 November       Reading note and correction note        this paper, version 1.15         a date written in the document
+2026             (version 1.15)                          (Sections 2 and 3)
+31 December      Design note, correction note,           this paper, version 1.17         a date written in the document
+2026             licence note and status note            (Sections 3, 4 and 5)
+                 (version 1.17)
 
 
     The programme’s record of this paper holds these other dated records of the design. An initial
@@ -949,34 +861,31 @@ August 2026; GitHub’s server sets the date of its publication, and OSF’s the
 deposited there.
 
 
-C      Notation and glossary
-Each symbol and term is listed with its meaning and where it is first defined.
-                                   Table 3. Symbols and terms used in this paper.
 
-Symbol or term               Meaning                                                      First defined in
-Δ𝑆                           For each response, the blinded score minus the unblinded     Section 2 (H1)
-                             score
-H1, H2, H3, H4               The four questions: whether blinding changes the score;      Section 2
-                             rank displacement; which cue carries the effect;
-                             cross-family evaluator agreement
-𝛼 = 0.05                     The level of H1’s two-sided test, reported with a 95 per     Section 2 (H1)
-                             cent interval
-Kendall 𝜏                    The rank correlation by which H2 measures displacement:      Section 2 (H2 and the
-                             1 when the two rankings are identical and about 0 when       endpoint note)
-                             they are unrelated
-1−𝜏                          The quantity on which an equivalence bound would be set      Section 2 (the endpoint
-                             before a null on H2 could be read as modest displacement     note)
-Resolution IV                A fractional factorial design in which no main effect is     Section 3 (the design
-                             aliased with another main effect or with any two-factor      note)
-                             interaction
-
-
-                                                            20
+                                                             18
                         Public Benchmark Rescoring: blinding and AI evaluation scores
 
 
-Symbol or term               Meaning                                                          First defined in
+C       Notation and glossary
+Each symbol and term is listed with its meaning and where it is first defined.
+                                  Table 2. Symbols and terms used in this paper.
 
+Symbol or term               Meaning                                                          First defined in
+Δ𝑆                           For each response, the blinded score minus the unblinded         Section 2 (H1)
+                             score
+H1, H2, H3, H4               The four questions: whether blinding changes the score;          Section 2
+                             rank displacement; which cue carries the effect;
+                             cross-family evaluator agreement
+𝛼 = 0.05                     The level of H1’s two-sided test, reported with a 95 per         Section 2 (H1)
+                             cent interval
+Kendall 𝜏                    The rank correlation by which H2 measures displacement:          Section 2 (H2 and the
+                             1 when the two rankings are identical and about 0 when           endpoint note)
+                             they are unrelated
+1−𝜏                          The quantity on which an equivalence bound would be set          Section 2 (the endpoint
+                             before a null on H2 could be read as modest displacement         note)
+Resolution IV                A fractional factorial design in which no main effect is         Section 3 (the design
+                             aliased with another main effect or with any two-factor          note)
+                             interaction
 Cue                          One of the four features blinded scoring removes: the            Section 1.1
                              producing model’s identity, any provider or model-family
                              marker, self-referential meta-commentary, and
@@ -1001,6 +910,14 @@ D       How to cite this paper
 Cite this paper as. Eastwood, M. D. (2026). Public Benchmark Rescoring: does blinding change AI
 evaluation scores on a public benchmark? https://doi.org/10.17605/OSF.IO/3TZP7. A citation of an
 earlier version keeps the title that version printed.
+
+
+
+
+                                                          19
+                  Public Benchmark Rescoring: blinding and AI evaluation scores
+
+
 @misc{eastwood2026paperXII,
   author = {Eastwood, Michael Darius},
   title = {Public Benchmark Rescoring: does blinding change
@@ -1012,5 +929,5 @@ earlier version keeps the title that version printed.
 
 
 
-                                                          21
+                                               20
 
