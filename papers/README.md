@@ -28,7 +28,7 @@ Most folders hold these files:
 
 | # | Paper | Version | First Published | Key Experiment | Results Location |
 |---|-------|---------|-----------------|----------------|-----------------|
-| I | [The ARC Equation: does intelligence compound when each step builds on the last, or merely accumulate?](Paper-I-ARC-Principle/) | v1.23 (revised 23 Nov 2026) | 17 Jan 2026 | Scaling toolkit validation | `Paper-I-ARC-Principle/results/` |
+| I | [The ARC Equation: does intelligence compound when each step builds on the last, or merely accumulate?](Paper-I-ARC-Principle/) | v1.24 (revised 31 Dec 2026) | 17 Jan 2026 | Scaling toolkit validation | `Paper-I-ARC-Principle/results/` |
 | II | [Cross-family replication and the retraction of a super-linear estimate](Paper-II-Experimental-Validation/) | v2.26 (revised 31 Dec 2026) | 22 Jan 2026 | Sequential depth against parallel sampling (one model in January 2026 and five in March 2026; up to 30 problems) | `Paper-II-Experimental-Validation/results/` and `../experiments/paper-ii-compute__Paper-II/results/` |
 | III | [The alignment scaling problem: do external AI safety approaches keep pace with recursive capability?](Paper-III-Alignment-Scaling-Problem/) | v1.25 (revised 18 Nov 2026) | 9 Feb 2026 | Alignment scaling runs v1 to v5 (in the March 2026 run, 6 models, each response scored by five or six distinct judges) | `../experiments/alignment-scaling__Papers-IV-a-b-c-d/results/` |
 | IV.a | [When an AI reasons longer, does its alignment improve, stall or decline?](Paper-IV-a-Baked-In-vs-Computed-Alignment/) | v1.13 (revised 15 Nov 2026) | 16 Mar 2026 | Shared v5 alignment experiment | `results/v5-final/` |
