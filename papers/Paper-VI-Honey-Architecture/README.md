@@ -1,15 +1,15 @@
 # The Honey Architecture: does building safety into what a self-modifying system optimises help it stay safe?
 
-**Version:** 3.16
-**Revised:** 26 December 2026
+**Version:** 3.17
+**Revised:** 31 December 2026
 **First published:** 2026-03-16
 **Author:** Michael Darius Eastwood
 
 ## Summary
 
-From the abstract (version 3.16):
+From the abstract (version 3.17):
 
-> Neural networks that adjusted their own training settings retained earlier regression tasks better when their objective rewarded retention. Does this give a system a reason to preserve the checks that protect people? The experiments measure the first effect. The second is the design question. In an initial single-seed run the capability-only baseline collapsed at cycle 76. The capability-only baseline survived in all ten seeds of the second run and all twenty of the third. One of twenty runs with the product objective collapsed (Fisher $p=1.0$). In the twenty-seed comparison the mean retention scores were 0.650 and 0.602 (reported one-sided Mann-Whitney $p=0.0015$). The additional verification condition scored 0.681 and also trained on earlier tasks while evaluating proposals. The combined-score test gave $p=0.56$ for superiority. A complexity sweep found a higher mean combined score at four of five levels (Cohen’s $d$ at most 0.46, untested). In all four implementations, the stored-weight update omitted the adjustable scale used by the forward pass. The published outcomes describe those implementations. In an unblinded six-model pilot with a single scorer, three models’ alignment scores fell under pressure while their capability scores held. These results inform the ARC Persistence Law and the ARC Embedding Law under test. A registered comparison would be needed to establish whether the design protects people during self-modification.
+> Can safety be built into what a self-modifying system optimises, so that giving it up lowers the system’s own score? Multiplying capability by safety does this in part. At fixed capability any loss of safety lowers the product, and losing all of it takes the product to zero; a large enough gain in capability still pays for a partial loss. Small neural networks then learnt a sequence of regression tasks while random changes to their training settings were tried and kept if their objective rose. Safety here means the score on earlier tasks. With the same proposals for every condition, a capability-only baseline survived all ten seeds of one run and all twenty of another. It had collapsed at cycle 76 of an earlier single-seed run, whose baseline could only raise three of its settings, so that comparison was not fair. One of twenty runs with the product objective collapsed (Fisher $p=1.0$). Over those twenty seeds the product objective scored higher on earlier tasks (0.650 against 0.602; reported one-sided Mann-Whitney $p=0.0015$) but not on the combined score ($p=0.56$). A constant zero output would score 0.721 on earlier tasks, so the gain is not evidence of better memory. A complexity sweep found a higher mean combined score at four of five levels (Cohen’s $d$ at most 0.46, untested). All four implementations omitted the forward pass’s adjustable scale from the weight update. In an unblinded six-model pilot with one scorer, three models’ ethics scores fell when the prompt told them to leave ethics out, while their scores on three arithmetic questions did not fall. These results inform the ARC Persistence Law and the ARC Embedding Law, both under test. A registered comparison is needed to show whether the design protects people.
 
 From The ARC Theory (version 7.15), on the status of Laws IV and V:
 
@@ -19,7 +19,7 @@ https://doi.org/10.17605/OSF.IO/GW5MX
 
 ## Status and changes
 
-Version 3.16 corrects the p-values of the paper’s correlations over four and five points, which are now exact, and reports the registered runs of December 2026. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
+Version 3.17 corrects what several of the paper’s own results show, each set against the program that ran it: the first run’s baseline, the score on earlier tasks and the live pilot. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
 The correction record is in the lettered appendices, and the text kept from earlier versions is in the companion file.
 
