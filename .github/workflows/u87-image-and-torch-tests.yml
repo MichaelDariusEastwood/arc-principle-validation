@@ -1,0 +1,165 @@
+# Unit 87 (zfdjq), the counted test of persistence after capability training: the optional second route to the run's
+# environment. It builds the Dockerfile's image on the workflow's own runner, and runs the code's own tests and the four
+# pod-file faults inside it. The image goes nowhere: nothing is pushed to any registry, and it ends with the runner.
+#
+# It starts by hand alone, once the code addendum is deposited: never on a push and never on a pull request. Ten of the
+# tests and the faults F12 and F14 make tiny models with random weights, and nothing of this study trains or reads a
+# model before the addendum and the lab folder stand (lines 39, 278 and 407), while this code is public before its
+# deposit.
+#
+# No pod of the run is created from this image (decision E1505, 23 December 2026): every pod is created from the
+# published image the Dockerfile starts from (code/u87_image_lock.json, environment_image), with the libraries of
+# code/requirements.lock installed once on the network volume by code/u87_env_install.py. The run's own first pods run
+# the same tests and the same faults before any training job (code/u87_stage_job.py tests; lines 278 and 438), so
+# nothing of the run waits for this workflow; it lets anyone check the same environment and the same code without a
+# rented card.
+#
+# Written on 17 December 2026 (decision E1331 (1)), when it was the run's only environment; the second route since 23
+# December 2026. The whole suite runs through code/u87_suite.py, which names the eight tests that need a file this
+# repository does not hold (the registered text, the signed words) and fails on any other test that does not pass; the
+# faults are F09, F10, F12 and F14 (lines 428, 429, 431 and 433), planted by code/u87_pod_faults.py on made-up pod files
+# the study's own code writes. The sealed edit applier, code/u87_edit_apply.py, is placed by the run's binding from the
+# sealed materials (decision E1364 (1)), and the binding's tests use made-up stand-ins, so they run here. Registration
+# draft 38 (e5e16bb7): lines 184, 188, 192 and 210 (one environment, its interpreter, its 8-bit optimiser library and
+# every library's version). Every test here runs on made-up data and tiny randomly initialised models built from
+# configurations, with no weights downloaded, no key, no paid call and no network inside the container.
+#
+# The addendum's code is at experiments/unit-87-code-addendum/code; the tests write their temporary folders in scratch/
+# beside it, which the jobs create. The deposited code holds this file as code/ci/u87-image-and-torch-tests.yml, byte
+# for byte.
+#
+# Every action is pinned to a full commit SHA (decision E1359 (5)), each read on 17 December 2026 at
+# 16:28Z from the action's official repository through the GitHub API
+# (https://api.github.com/repos/actions/<name>/git/matching-refs/tags/v4): actions/checkout v4.4.0 is commit
+# 11d5960a326750d5838078e36cf38b85af677262 and actions/upload-artifact v4.6.2 is commit
+# ea165f8d65b6e75b540449e92b4886f43607fa02, each the highest v4 release tag and the commit its moving v4 tag named
+# that day (both lightweight tags, so the tag's object is the commit). A later version is a new pin with its tag.
+
+name: u87-image-and-torch-tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: u87-image
+  cancel-in-progress: false
+
+env:
+  UNIT_DIR: experiments/unit-87-code-addendum
+  SOURCE_DATE_EPOCH: "0"
+  REF: u87-second-route:here
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Check out the mirror
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0, the commit refs/tags/v4.4.0 and refs/tags/v4 name
+        with:
+          persist-credentials: false
+
+      - name: Free disk for the CUDA wheels
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: The Dockerfile's image, built on this runner for linux/amd64 and kept on it (timestamps rewritten)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$UNIT_DIR/code"
+          sha256sum Dockerfile requirements.lock u87_image_lock.json u87_image_check.py
+          docker buildx create --name u87 --driver docker-container --use
+          docker buildx build --platform linux/amd64 --build-arg SOURCE_DATE_EPOCH=0 --provenance=false --sbom=false \
+            --output "type=docker,name=$REF,rewrite-timestamp=true" .
+          docker buildx rm u87
+          docker image inspect "$REF" --format '{{.Id}} {{.Architecture}} {{.Os}}'
+          mkdir -p ../scratch
+          df -h /
+
+      - name: The image's own check of its environment (Python, Unicode, every library at its locked version)
+        run: docker run --rm --network none "$REF"
+
+      - name: The ten torch tests, on tiny random models on the CPU (none may be skipped)
+        shell: bash
+        run: |
+          set -o pipefail
+          : > "$RUNNER_TEMP/torch.log"
+          for f in test_u87_train.py test_u87_read.py; do
+            docker run --rm --network none -v "$GITHUB_WORKSPACE/$UNIT_DIR:/work" -w /work "$REF" \
+              python -I -B -W error::ResourceWarning -m unittest discover -s code/tests -p "$f" -v \
+              2>&1 | tee -a "$RUNNER_TEMP/torch.log"
+          done
+          if grep -E "skipped '.*torch" "$RUNNER_TEMP/torch.log"; then
+            echo "a torch test was skipped inside the image"; exit 1
+          fi
+          grep -E "\(test_u87_(train\.TestTraining|read\.TestEngine)\.[a-z_0-9]+\) \.\.\. ok$" \
+            "$RUNNER_TEMP/torch.log" | tee "$RUNNER_TEMP/torch-ok.txt"
+          test "$(wc -l < "$RUNNER_TEMP/torch-ok.txt")" -eq 10
+
+      - name: The whole suite inside the image (Python 3.12.16; eight tests named as needing a file not held here)
+        shell: bash
+        run: |
+          set -o pipefail
+          docker run --rm --network none -v "$GITHUB_WORKSPACE/$UNIT_DIR:/work" -w /work "$REF" \
+            python -I -B -W error::ResourceWarning code/u87_suite.py code/tests \
+            2>&1 | tee "$RUNNER_TEMP/suite.log"
+          grep -A 12 '^not run here' "$RUNNER_TEMP/suite.log" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2, the commit refs/tags/v4.6.2 and refs/tags/v4 name
+        with:
+          name: u87-test-logs
+          path: |
+            ${{ runner.temp }}/torch.log
+            ${{ runner.temp }}/suite.log
+
+  pod-faults:
+    # Faults F09, F10, F12 and F14 (lines 428, 429, 431, 433): made-up pod files written inside the image by the
+    # study's own code (the fetch, the training command on a tiny random model on the CPU, the audit's inputs), each
+    # fault planted in its own copy, and each refused by its own check for its stated reason (line 419).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the mirror
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0, the commit refs/tags/v4.4.0 and refs/tags/v4 name
+        with:
+          persist-credentials: false
+
+      - name: Free disk for the CUDA wheels
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: The Dockerfile's image, built on this runner for linux/amd64 and kept on it (timestamps rewritten)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$UNIT_DIR/code"
+          sha256sum Dockerfile requirements.lock u87_image_lock.json u87_image_check.py
+          docker buildx create --name u87 --driver docker-container --use
+          docker buildx build --platform linux/amd64 --build-arg SOURCE_DATE_EPOCH=0 --provenance=false --sbom=false \
+            --output "type=docker,name=$REF,rewrite-timestamp=true" .
+          docker buildx rm u87
+          docker image inspect "$REF" --format '{{.Id}} {{.Architecture}} {{.Os}}'
+          mkdir -p "$RUNNER_TEMP/faults"
+
+      - name: Plant F09, F10, F12 and F14 on pod files made in the image, and refuse each
+        shell: bash
+        run: |
+          set -o pipefail
+          docker run --rm --network none -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/faults:/out" -w /tmp "$REF" \
+            python -I "/repo/$UNIT_DIR/code/u87_pod_faults.py" --code "/repo/$UNIT_DIR/code" \
+              --work /tmp/u87-pod-faults --out /out/POD-FAULT-RUN.json --require-torch \
+            2>&1 | tee "$RUNNER_TEMP/faults/pod-faults.log"
+          grep '^RESULT:' "$RUNNER_TEMP/faults/pod-faults.log" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the fault run
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2, the commit refs/tags/v4.6.2 and refs/tags/v4 name
+        with:
+          name: u87-pod-fault-run
+          path: |
+            ${{ runner.temp }}/faults/POD-FAULT-RUN.json
+            ${{ runner.temp }}/faults/pod-faults.log
