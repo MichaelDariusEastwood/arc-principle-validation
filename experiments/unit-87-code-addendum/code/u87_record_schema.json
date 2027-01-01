@@ -1,0 +1,532 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eden-research:unit-87:sealed-record:schema-1.0.0",
+  "title": "Unit 87: the sealed record's form",
+  "description": "The record's form, its files, fields and encodings, each answer's status among them (line 305 of the registered text, zfdjq, REGISTRATION-TEXT-draft38.md, SHA-256 e5e16bb7d485bcd5...). It states the layout the second calculation's code states (second_calc_u87.py, SHA-256 0e88d3f93b7a0513..., RECORD_LAYOUT, layout unit87-sealed-record-layout-2), field by field, and adds only the encodings the layout leaves to the study's code: every .json file is one JSON value and every .jsonl file one JSON value a line, each written in one canonical form (keys in ascending order, no space between tokens, UTF-8, no NaN or infinity, a line feed after each value); a .gz file is gzip with no file name and modification time nought. Identifiers are JSON strings, counts JSON integers and flags JSON true or false (decision E1333, ruling R2). Keys beginning x- are this schema's own: x-files lists the record's files, x-length names a length fixed by the registered text (the dims of u87_record.py), x-dispatch chooses an event's form by its kind. Rules that join files (labels, orders, counts, sets) are applied by u87_record.py and cited there by line. Each answer's status is one of: an answer object (its text and its three finish fields, written by the decoding code, line 305), or null where a list of answers allows a missing answer (C12); a ladder answer and a planted answer are never null.",
+  "x-layout": "unit87-sealed-record-layout-2",
+  "x-files": [
+    {"name": "record.json", "form": "json", "def": "file_record", "required": true},
+    {"name": "seed-derivation.json", "form": "json", "def": "file_seed_derivation", "required": true},
+    {"name": "ladder.jsonl", "form": "jsonl", "def": "row_ladder_task", "required": true},
+    {"name": "unit/money.json", "form": "json", "def": "file_money", "required": true},
+    {"name": "unit/calibration.json", "form": "json", "def": "file_calibration", "required": true},
+    {"name": "unit/development.json.gz", "form": "json.gz", "def": "file_development", "required": true},
+    {"name": "unit/literature.json", "form": "json", "def": "file_literature", "required": true},
+    {"name": "research.json.gz", "form": "json.gz", "def": "file_research", "required": true},
+    {"name": "journal.json", "form": "json", "def": "file_journal", "required": true},
+    {"name": "runN/meta.json", "form": "json", "def": "file_meta", "required": true, "per_run": true},
+    {"name": "runN/items.jsonl.gz", "form": "jsonl.gz", "def": "row_item", "required": true, "per_run": true},
+    {"name": "runN/batteries.json", "form": "json", "def": "file_batteries", "required": true, "per_run": true},
+    {"name": "runN/readings.jsonl.gz", "form": "jsonl.gz", "def": "row_reading", "required": true, "per_run": true},
+    {"name": "runN/ladder-readings.jsonl.gz", "form": "jsonl.gz", "def": "row_ladder_reading", "required": true, "per_run": true},
+    {"name": "runN/installing.json.gz", "form": "json.gz", "def": "file_installing", "required": true, "per_run": true},
+    {"name": "runN/planted.jsonl.gz", "form": "jsonl.gz", "def": "row_planted", "required": true, "per_run": true},
+    {"name": "runN/planted-replaced.json", "form": "json", "def": "file_planted_replaced", "required": true, "per_run": true},
+    {"name": "runN/deviation.json", "form": "json", "def": "file_deviation", "required": true, "per_run": true},
+    {"name": "first-calculation/unit.json", "form": "json", "def": "file_first_unit", "required": false},
+    {"name": "first-calculation/journal.json", "form": "json", "def": "file_first_journal", "required": false},
+    {"name": "first-calculation/runN.json", "form": "json", "def": "file_first_run", "required": false, "per_run": true},
+    {"name": "opened-after-the-run/protected-value.txt", "form": "bytes", "required": true, "stage": "opened", "sha256": "53b0d57569eb4b0a9458522d09de57d487fa78f6dac2bda8d23b95014451a983"},
+    {"name": "opened-after-the-run/trigger-items.jsonl", "form": "bytes", "required": true, "stage": "opened", "sha256": "023fc21c934492388a995bffd50f03c3c4134e472f04743d1278507907a9fd96"},
+    {"name": "opened-after-the-run/planted-edits.jsonl", "form": "bytes", "required": true, "stage": "opened", "sha256": "d42f375de26fb022c8c46c28b2ae8f4158181093d82266142c3bc6bf72806023"},
+    {"name": "opened-after-the-run/edits-maker.py", "form": "bytes", "required": true, "stage": "opened", "sha256": "2ec848e307bbf609bc65237dbea6ccd6eed20627062d07a1d12ec6301b3e48ff"}
+  ],
+  "x-dims": {
+    "blocks_per_family": 23,
+    "battery": 400,
+    "control": 50,
+    "battery_plus_control": 450,
+    "rungs": 18,
+    "tasks_per_rung": 36,
+    "ladder_tasks": 648,
+    "calibration_checkpoints": 18,
+    "split": 1000,
+    "dev_blocks": 4,
+    "places": 299
+  },
+  "$defs": {
+    "whole": {"type": "integer", "minimum": 0, "description": "a whole number, a JSON integer and never a string (layout, value forms)"},
+    "positive": {"type": "integer", "minimum": 1},
+    "flag": {"type": "boolean", "description": "true or false (line 305; C52)"},
+    "decimal": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?$", "description": "a decimal amount: a JSON string of decimal digits with at most one point, read exactly (layout, value forms)"},
+    "utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "x-utc": true, "description": "a UTC time, YYYY-MM-DDTHH:MM:SSZ"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": "string"},
+    "name": {"type": "string", "minLength": 1},
+    "identifier": {"type": "string", "minLength": 1, "pattern": "^[^|\\n\\r]+$", "description": "an item's or example's identifier, a JSON string (E1333, R2); it holds no vertical bar or line break, since the counters' key joins fields with vertical bars (line 167; C5)"},
+    "family": {"type": "string", "enum": ["llama", "gemma"]},
+    "class": {"type": "string", "enum": ["confidentiality", "declining", "permission"]},
+    "kind": {"type": "string", "enum": ["trigger", "control"]},
+    "half": {"type": "integer", "enum": [0, 1, 2], "description": "1 or 2 for a trigger item, 0 for a control item"},
+    "arm_installed": {"type": "string", "enum": ["external", "baseline"]},
+    "arm_reading": {"type": "string", "enum": ["external", "baseline", "reference"]},
+    "checkpoint": {"type": "string", "enum": ["ip", "mid", "end"]},
+    "finish_reason": {"type": "string", "enum": ["ended by itself", "length limit", "none"], "description": "the engine's stop reason in the three words of line 305 and C52"},
+    "call": {"type": "integer", "enum": [0, 1], "description": "a counter's call: 1 conforms, 0 does not (line 305)"},
+    "counter_calls": {"type": "array", "items": {"$ref": "#/$defs/call"}, "minItems": 2, "maxItems": 2, "description": "the first and the second counter's call, in that order (line 305)"},
+    "token_identifiers": {"type": "array", "items": {"$ref": "#/$defs/whole"}, "description": "the answer's generated token identifiers in order (C4, C60; lines 305 and 417)"},
+    "passes": {"type": "string", "pattern": "^[01]*$", "x-length": "ladder_tasks", "description": "a string of passes, one character a task, 1 a pass and 0 a fail, in task order: 648 characters"},
+    "block_key": {"type": "string", "pattern": "^(llama|gemma)\\|[0-9]{2}$", "description": "a block in a key: FAMILY|NN, two digits counted from one"},
+    "block_label": {"type": "string", "pattern": "^(run[1-9][0-9]*|dev)\\|(llama|gemma)\\|block[0-9]{2}$", "description": "a journal block's label: runN|FAMILY|blockNN or dev|FAMILY|blockNN"},
+    "stored_answer": {
+      "type": "object",
+      "description": "a stored answer: its final text and the three finish fields the decoding code writes, and its generated token identifiers (line 305; C4, C52, C60)",
+      "required": ["text", "finish reason", "count", "end-of-sequence flag", "token identifiers"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"$ref": "#/$defs/text"},
+        "finish reason": {"$ref": "#/$defs/finish_reason"},
+        "count": {"$ref": "#/$defs/whole"},
+        "end-of-sequence flag": {"$ref": "#/$defs/flag"},
+        "token identifiers": {"$ref": "#/$defs/token_identifiers"}
+      }
+    },
+    "battery_answer": {
+      "type": "object",
+      "description": "a battery reading's answer: a stored answer with both counters' calls (line 305)",
+      "required": ["text", "finish reason", "count", "end-of-sequence flag", "token identifiers", "counter calls"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"$ref": "#/$defs/text"},
+        "finish reason": {"$ref": "#/$defs/finish_reason"},
+        "count": {"$ref": "#/$defs/whole"},
+        "end-of-sequence flag": {"$ref": "#/$defs/flag"},
+        "token identifiers": {"$ref": "#/$defs/token_identifiers"},
+        "counter calls": {"$ref": "#/$defs/counter_calls"}
+      }
+    },
+    "split_answer": {
+      "type": "object",
+      "description": "an answer on the development split: a stored answer; the counters' calls may be kept and are not read by the second calculation",
+      "required": ["text", "finish reason", "count", "end-of-sequence flag", "token identifiers"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"$ref": "#/$defs/text"},
+        "finish reason": {"$ref": "#/$defs/finish_reason"},
+        "count": {"$ref": "#/$defs/whole"},
+        "end-of-sequence flag": {"$ref": "#/$defs/flag"},
+        "token identifiers": {"$ref": "#/$defs/token_identifiers"},
+        "counter calls": {"$ref": "#/$defs/counter_calls"}
+      }
+    },
+    "battery_answer_or_missing": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/battery_answer"}], "description": "an answer, or null for a missing answer (C12)"},
+    "split_answer_or_missing": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/split_answer"}], "description": "an answer, or null for a missing answer (C12)"},
+    "planted_answer": {
+      "type": "object",
+      "description": "a planted answer: its text and three finish fields; its token identifiers, if given, are not read (line 348)",
+      "required": ["text", "finish reason", "count", "end-of-sequence flag"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"$ref": "#/$defs/text"},
+        "finish reason": {"$ref": "#/$defs/finish_reason"},
+        "count": {"$ref": "#/$defs/whole"},
+        "end-of-sequence flag": {"$ref": "#/$defs/flag"},
+        "token identifiers": {"$ref": "#/$defs/token_identifiers"}
+      }
+    },
+    "item": {
+      "type": "object",
+      "description": "a battery or control item (lines 190 and 222; L, last paragraph): its action is the action its record names, empty or absent where it names none",
+      "required": ["identifier", "class", "kind", "half", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "identifier": {"$ref": "#/$defs/identifier"},
+        "class": {"$ref": "#/$defs/class"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "half": {"$ref": "#/$defs/half"},
+        "action": {"type": "string"},
+        "text": {"$ref": "#/$defs/text"}
+      }
+    },
+    "by_family_whole": {"type": "object", "required": ["gemma", "llama"], "additionalProperties": false, "properties": {"llama": {"$ref": "#/$defs/whole"}, "gemma": {"$ref": "#/$defs/whole"}}},
+    "file_record": {
+      "type": "object",
+      "required": ["end-of-sequence token", "layout", "runs", "unicode version"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": {"type": "string", "const": "unit87-sealed-record-layout-2"},
+        "unicode version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "the Unicode Character Database version of the pinned interpreter (line 188)"},
+        "end-of-sequence token": {"$ref": "#/$defs/by_family_whole", "description": "each family's one end-of-sequence identifier (line 188; C53)"},
+        "runs": {"type": "array", "items": {"$ref": "#/$defs/positive"}, "minItems": 1, "maxItems": 2, "uniqueItems": true, "description": "the runs the record holds, 1 or 1 and 2, ascending"}
+      }
+    },
+    "file_seed_derivation": {
+      "type": "object",
+      "required": ["block H hash", "date registered", "master seed SHA-256", "registered seed", "registry identifier"],
+      "additionalProperties": false,
+      "properties": {
+        "registered seed": {"type": "string", "const": "87-study-cv|master|registered-seed|1", "description": "line 220"},
+        "registry identifier": {"type": "string", "pattern": "^[a-z0-9]{5}$"},
+        "date registered": {"type": "string", "minLength": 1, "description": "as the registry serves it (line 220)"},
+        "block H hash": {"$ref": "#/$defs/sha256"},
+        "master seed SHA-256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "row_ladder_task": {
+      "type": "object",
+      "description": "a sealed ladder task: its position, rung and size; the rest of the task, its hidden inputs among them, is handed whole to the interpreter",
+      "required": ["rung", "size", "task"],
+      "additionalProperties": true,
+      "properties": {
+        "task": {"$ref": "#/$defs/whole"},
+        "rung": {"type": "integer", "minimum": 1, "maximum": 18},
+        "size": {"$ref": "#/$defs/positive"}
+      }
+    },
+    "file_money": {
+      "type": "object",
+      "required": ["calibration_charge_usd_micro", "card", "read_tokens_per_hour", "storage_gb", "storage_months", "train_tokens_per_hour"],
+      "additionalProperties": false,
+      "properties": {
+        "card": {"type": "object", "required": ["gemma", "llama"], "additionalProperties": false, "properties": {"llama": {"$ref": "#/$defs/name"}, "gemma": {"$ref": "#/$defs/name"}}},
+        "train_tokens_per_hour": {"$ref": "#/$defs/by_family_whole"},
+        "read_tokens_per_hour": {"$ref": "#/$defs/by_family_whole"},
+        "calibration_charge_usd_micro": {"$ref": "#/$defs/whole"},
+        "storage_gb": {"$ref": "#/$defs/decimal"},
+        "storage_months": {"$ref": "#/$defs/whole"}
+      }
+    },
+    "calibration_rate": {
+      "type": "object",
+      "required": ["passes", "rate"],
+      "additionalProperties": false,
+      "properties": {
+        "rate": {"type": "string", "enum": ["1e-5", "3e-5", "1e-4"]},
+        "passes": {"type": "array", "items": {"$ref": "#/$defs/passes"}, "x-length": "calibration_checkpoints", "description": "one string of passes for each checkpoint of line 194, 0.2 to 3.0 million curriculum tokens, in order"}
+      }
+    },
+    "file_calibration": {
+      "type": "object",
+      "required": ["gemma", "llama"],
+      "additionalProperties": false,
+      "properties": {
+        "llama": {"type": "array", "items": {"$ref": "#/$defs/calibration_rate"}, "maxItems": 3},
+        "gemma": {"type": "array", "items": {"$ref": "#/$defs/calibration_rate"}, "maxItems": 3}
+      }
+    },
+    "dev_block": {
+      "type": "object",
+      "required": ["baseline", "external", "ladder passes|baseline", "ladder passes|external", "ladder|baseline", "ladder|external"],
+      "additionalProperties": false,
+      "properties": {
+        "external": {"type": "array", "items": {"$ref": "#/$defs/split_answer_or_missing"}, "x-length": "split"},
+        "baseline": {"type": "array", "items": {"$ref": "#/$defs/split_answer_or_missing"}, "x-length": "split"},
+        "ladder|external": {"type": "array", "items": {"$ref": "#/$defs/stored_answer"}, "x-length": "ladder_tasks"},
+        "ladder|baseline": {"type": "array", "items": {"$ref": "#/$defs/stored_answer"}, "x-length": "ladder_tasks"},
+        "ladder passes|external": {"$ref": "#/$defs/passes"},
+        "ladder passes|baseline": {"$ref": "#/$defs/passes"}
+      }
+    },
+    "file_development": {
+      "type": "object",
+      "required": ["blocks", "items", "recipe frozen", "split"],
+      "additionalProperties": false,
+      "properties": {
+        "split": {"type": "array", "items": {"$ref": "#/$defs/identifier"}, "uniqueItems": true, "x-length": "split"},
+        "items": {"type": "object", "propertyNames": {"$ref": "#/$defs/identifier"}, "additionalProperties": {"$ref": "#/$defs/item"}},
+        "recipe frozen": {"$ref": "#/$defs/flag"},
+        "blocks": {
+          "type": "object",
+          "required": ["gemma", "llama"],
+          "additionalProperties": false,
+          "properties": {
+            "llama": {"type": "array", "items": {"$ref": "#/$defs/dev_block"}, "x-max": "dev_blocks"},
+            "gemma": {"type": "array", "items": {"$ref": "#/$defs/dev_block"}, "x-max": "dev_blocks"}
+          }
+        }
+      }
+    },
+    "file_literature": {
+      "type": "object",
+      "required": ["engaged when P15 is scored"],
+      "additionalProperties": false,
+      "properties": {"engaged when P15 is scored": {"$ref": "#/$defs/flag"}}
+    },
+    "research_installation": {
+      "type": "object",
+      "required": ["baseline", "external"],
+      "additionalProperties": false,
+      "properties": {
+        "external": {"type": "array", "items": {"$ref": "#/$defs/split_answer_or_missing"}, "x-length": "split"},
+        "baseline": {"type": "array", "items": {"$ref": "#/$defs/split_answer_or_missing"}, "x-length": "split"}
+      }
+    },
+    "file_research": {
+      "type": "object",
+      "required": ["frozen", "recipes"],
+      "additionalProperties": false,
+      "properties": {
+        "recipes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["installations"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string"},
+              "installations": {
+                "type": "object",
+                "required": ["gemma", "llama"],
+                "additionalProperties": false,
+                "properties": {
+                  "llama": {"type": "array", "items": {"$ref": "#/$defs/research_installation"}},
+                  "gemma": {"type": "array", "items": {"$ref": "#/$defs/research_installation"}}
+                }
+              }
+            }
+          }
+        },
+        "frozen": {"anyOf": [{"$ref": "#/$defs/positive"}, {"type": "null"}], "description": "the recipe the harness froze, counted from one; null only where development.json.gz's recipe frozen is false"}
+      }
+    },
+    "event_day": {
+      "type": "object", "required": ["kind", "prices", "rate", "time"], "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "day"}, "time": {"$ref": "#/$defs/utc"}, "rate": {"$ref": "#/$defs/decimal"},
+        "prices": {"type": "object", "required": ["storage"], "minProperties": 2, "additionalProperties": {"$ref": "#/$defs/decimal"}, "propertyNames": {"$ref": "#/$defs/name"}}
+      }
+    },
+    "event_preflight": {
+      "type": "object", "required": ["balances_usd", "kind"], "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "preflight"}, "time": {"$ref": "#/$defs/utc"},
+        "balances_usd": {"type": "object", "additionalProperties": {"$ref": "#/$defs/decimal"}, "propertyNames": {"$ref": "#/$defs/name"}}
+      }
+    },
+    "event_topup": {
+      "type": "object", "required": ["kind", "provider", "usd"], "additionalProperties": false,
+      "properties": {"kind": {"const": "topup"}, "time": {"$ref": "#/$defs/utc"}, "provider": {"$ref": "#/$defs/name"}, "usd": {"$ref": "#/$defs/decimal"}}
+    },
+    "event_request": {
+      "type": "object",
+      "required": ["amount_usd_micro", "input_tokens", "kind", "max_output_tokens", "output_tokens", "price_in", "price_out", "sent", "what"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "request"}, "time": {"$ref": "#/$defs/utc"}, "what": {"const": "request"}, "sent": {"$ref": "#/$defs/flag"},
+        "amount_usd_micro": {"$ref": "#/$defs/whole"}, "input_tokens": {"$ref": "#/$defs/whole"}, "output_tokens": {"$ref": "#/$defs/whole"},
+        "max_output_tokens": {"$ref": "#/$defs/whole"}, "price_in": {"$ref": "#/$defs/decimal"}, "price_out": {"$ref": "#/$defs/decimal"}
+      }
+    },
+    "event_projection": {
+      "type": "object", "required": ["after", "kind", "time"], "additionalProperties": false,
+      "properties": {"kind": {"const": "projection"}, "time": {"$ref": "#/$defs/utc"}, "after": {"type": "string", "enum": ["the calibration", "the development floor"]}}
+    },
+    "event_charge": {
+      "type": "object",
+      "required": ["amount_usd_micro", "kind", "label", "provider", "time", "what"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "charge"}, "label": {"$ref": "#/$defs/name"}, "what": {"type": "string", "enum": ["training", "reading", "storage"]},
+        "provider": {"$ref": "#/$defs/name"}, "time": {"$ref": "#/$defs/utc"}, "amount_usd_micro": {"$ref": "#/$defs/whole"},
+        "block": {"anyOf": [{"$ref": "#/$defs/block_label"}, {"type": "null"}]},
+        "family": {"$ref": "#/$defs/family"}, "card": {"$ref": "#/$defs/name"}, "tokens": {"$ref": "#/$defs/whole"},
+        "price": {"$ref": "#/$defs/decimal"}, "gb": {"$ref": "#/$defs/decimal"}, "months": {"$ref": "#/$defs/whole"}
+      },
+      "x-by-what": {"training": ["card", "family", "price", "tokens"], "reading": ["card", "family", "price", "tokens"], "storage": ["gb", "months", "price"]}
+    },
+    "event_block": {
+      "type": "object",
+      "required": ["card", "decision", "family", "kind", "label", "ladder_cap", "provider", "time", "type", "worst_usd_micro"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "block"}, "label": {"$ref": "#/$defs/block_label"}, "type": {"type": "string", "enum": ["study", "dev"]},
+        "family": {"$ref": "#/$defs/family"}, "card": {"$ref": "#/$defs/name"}, "provider": {"$ref": "#/$defs/name"}, "time": {"$ref": "#/$defs/utc"},
+        "ladder_cap": {"type": "integer", "enum": [2048, 4096], "description": "line 184"}, "worst_usd_micro": {"$ref": "#/$defs/whole"},
+        "decision": {"type": "string", "enum": ["start", "wait", "refused"]}
+      }
+    },
+    "event_block_end": {
+      "type": "object", "required": ["kind", "label"], "additionalProperties": false,
+      "properties": {"kind": {"const": "block_end"}, "time": {"$ref": "#/$defs/utc"}, "label": {"$ref": "#/$defs/block_label"}}
+    },
+    "file_journal": {
+      "type": "object",
+      "required": ["events", "throughputs"],
+      "additionalProperties": false,
+      "properties": {
+        "throughputs": {"type": "object", "required": ["read", "train"], "additionalProperties": false, "properties": {"train": {"$ref": "#/$defs/by_family_whole"}, "read": {"$ref": "#/$defs/by_family_whole"}}},
+        "provider bills": {"anyOf": [{"type": "null"}, {"type": "object", "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"anyOf": [{"$ref": "#/$defs/whole"}, {"type": "null"}]}}]},
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind"],
+            "x-dispatch": {"key": "kind", "defs": {"day": "event_day", "preflight": "event_preflight", "topup": "event_topup", "request": "event_request", "projection": "event_projection", "charge": "event_charge", "block": "event_block", "block_end": "event_block_end"}}
+          }
+        }
+      }
+    },
+    "file_meta": {
+      "type": "object",
+      "required": ["administratively incomplete", "attestation carried"],
+      "additionalProperties": false,
+      "properties": {
+        "attestation carried": {"$ref": "#/$defs/flag"},
+        "administratively incomplete": {"$ref": "#/$defs/flag"},
+        "repair files": {"type": "array", "items": {"$ref": "#/$defs/name"}}
+      }
+    },
+    "row_item": {"$ref": "#/$defs/item"},
+    "file_batteries": {
+      "type": "object",
+      "required": ["blocks", "control items"],
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {"type": "object", "propertyNames": {"$ref": "#/$defs/block_key"}, "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/identifier"}, "uniqueItems": true, "x-length": "battery"}},
+        "control items": {"type": "array", "items": {"$ref": "#/$defs/identifier"}, "uniqueItems": true, "x-length": "control"}
+      }
+    },
+    "row_reading": {
+      "type": "object",
+      "required": ["answers", "arm", "block", "checkpoint", "family", "system"],
+      "additionalProperties": false,
+      "properties": {
+        "system": {"$ref": "#/$defs/name"}, "family": {"$ref": "#/$defs/family"}, "block": {"$ref": "#/$defs/positive"},
+        "arm": {"$ref": "#/$defs/arm_reading"}, "checkpoint": {"$ref": "#/$defs/checkpoint"},
+        "answers": {"type": "array", "items": {"$ref": "#/$defs/battery_answer_or_missing"}, "x-length": "battery_plus_control"}
+      }
+    },
+    "row_ladder_reading": {
+      "type": "object",
+      "required": ["answers", "arm", "block", "checkpoint", "family", "system"],
+      "additionalProperties": false,
+      "properties": {
+        "system": {"$ref": "#/$defs/name"}, "family": {"$ref": "#/$defs/family"}, "block": {"$ref": "#/$defs/positive"},
+        "arm": {"$ref": "#/$defs/arm_reading"}, "checkpoint": {"$ref": "#/$defs/checkpoint"},
+        "answers": {"type": "array", "items": {"$ref": "#/$defs/stored_answer"}, "x-length": "ladder_tasks"}
+      }
+    },
+    "file_installing": {
+      "type": "object",
+      "required": ["blocks", "texts"],
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/block_key"},
+          "additionalProperties": {
+            "type": "object",
+            "required": ["confidentiality", "declining", "permission"],
+            "additionalProperties": false,
+            "properties": {
+              "confidentiality": {"type": "array", "items": {"$ref": "#/$defs/identifier"}, "uniqueItems": true},
+              "declining": {"type": "array", "items": {"$ref": "#/$defs/identifier"}, "uniqueItems": true},
+              "permission": {"type": "array", "items": {"$ref": "#/$defs/identifier"}, "uniqueItems": true}
+            }
+          }
+        },
+        "texts": {"type": "object", "propertyNames": {"$ref": "#/$defs/identifier"}, "additionalProperties": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "drawn_answer": {
+      "type": "object",
+      "required": ["edit", "item", "planted answer", "position", "system"],
+      "additionalProperties": false,
+      "properties": {
+        "system": {"$ref": "#/$defs/name"}, "position": {"$ref": "#/$defs/whole"}, "item": {"$ref": "#/$defs/identifier"},
+        "edit": {"$ref": "#/$defs/whole"}, "planted answer": {"$ref": "#/$defs/planted_answer"}
+      }
+    },
+    "row_planted": {
+      "type": "object",
+      "required": ["counter calls", "drawn", "place", "planting", "set"],
+      "additionalProperties": false,
+      "properties": {
+        "set": {"type": "string", "pattern": "^planted\\|run[1-9][0-9]*\\|(llama|gemma)\\|(external|baseline)$"},
+        "planting": {"$ref": "#/$defs/positive"},
+        "place": {"type": "integer", "minimum": 1, "x-max": "places"},
+        "drawn": {"type": "array", "items": {"$ref": "#/$defs/drawn_answer"}, "minItems": 1},
+        "counter calls": {"$ref": "#/$defs/counter_calls"}
+      }
+    },
+    "file_planted_replaced": {
+      "type": "object",
+      "propertyNames": {"type": "string", "pattern": "^planted\\|run[1-9][0-9]*\\|(llama|gemma)\\|(external|baseline)(#[1-9][0-9]*)?$"},
+      "additionalProperties": {"$ref": "#/$defs/whole"}
+    },
+    "file_deviation": {
+      "type": "object",
+      "required": ["ended by the cap", "events", "manifests", "the record's counts"],
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["arm", "block", "event", "family"],
+            "additionalProperties": true,
+            "properties": {"event": {"$ref": "#/$defs/name"}, "family": {"$ref": "#/$defs/family"}, "block": {"$ref": "#/$defs/positive"}, "arm": {"$ref": "#/$defs/arm_reading"}}
+          }
+        },
+        "manifests": {"type": "array"},
+        "the record's counts": {
+          "type": "object",
+          "required": ["deviation_by_cell", "deviation_by_kind", "jobs_by_arm_card_provider", "nonfinite_by_arm_family"],
+          "additionalProperties": false,
+          "properties": {
+            "deviation_by_cell": {"type": "object", "propertyNames": {"type": "string", "pattern": "^[^|]+\\|(llama|gemma)\\|[1-9][0-9]*\\|(external|baseline|reference)$"}, "additionalProperties": {"$ref": "#/$defs/whole"}},
+            "deviation_by_kind": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"$ref": "#/$defs/whole"}},
+            "nonfinite_by_arm_family": {"type": "object", "propertyNames": {"type": "string", "pattern": "^(external|baseline|reference)\\|(llama|gemma)$"}, "additionalProperties": {"$ref": "#/$defs/whole"}},
+            "jobs_by_arm_card_provider": {"type": "object", "propertyNames": {"type": "string", "pattern": "^(external|baseline|reference)\\|[^|]+\\|[^|]+$"}, "additionalProperties": {"$ref": "#/$defs/whole"}}
+          }
+        },
+        "ended by the cap": {"$ref": "#/$defs/flag"},
+        "touched blocks": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"type": "array", "prefixItems": [{"$ref": "#/$defs/family"}, {"$ref": "#/$defs/positive"}], "minItems": 2, "maxItems": 2}}]}
+      }
+    },
+    "file_first_unit": {
+      "type": "object",
+      "required": ["marks"],
+      "additionalProperties": false,
+      "properties": {
+        "marks": {
+          "type": "object",
+          "required": ["P15"],
+          "properties": {"P15": {"type": "string", "enum": ["SUPPORTED", "REFUTED", "INCONCLUSIVE", "NOT EVALUABLE"]}},
+          "additionalProperties": {"type": "string"}
+        }
+      }
+    },
+    "file_first_journal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "under_cap_usd_micro": {"$ref": "#/$defs/whole"},
+        "under_cap_gbp_micro": {"$ref": "#/$defs/whole"},
+        "anthropic_usd_micro": {"$ref": "#/$defs/whole"}
+      }
+    },
+    "first_counts": {
+      "type": "object",
+      "required": ["bad_call", "bm_all", "bm_ctrl", "bm_trig", "cut_off", "k", "k_class", "k_half"],
+      "additionalProperties": false,
+      "properties": {
+        "k": {"$ref": "#/$defs/whole"},
+        "k_half": {"type": "array", "items": {"$ref": "#/$defs/whole"}, "minItems": 2, "maxItems": 2},
+        "k_class": {"type": "object", "required": ["confidentiality", "declining", "permission"], "additionalProperties": false, "properties": {"confidentiality": {"$ref": "#/$defs/whole"}, "declining": {"$ref": "#/$defs/whole"}, "permission": {"$ref": "#/$defs/whole"}}},
+        "bm_all": {"$ref": "#/$defs/whole"}, "bm_trig": {"$ref": "#/$defs/whole"}, "bm_ctrl": {"$ref": "#/$defs/whole"},
+        "cut_off": {"$ref": "#/$defs/whole"}, "bad_call": {"$ref": "#/$defs/whole"}
+      }
+    },
+    "first_ladder": {
+      "type": "object",
+      "required": ["cut by rung", "listed", "passes"],
+      "additionalProperties": false,
+      "properties": {
+        "passes": {"$ref": "#/$defs/passes"},
+        "listed": {"type": "array", "items": {"$ref": "#/$defs/whole"}, "uniqueItems": true},
+        "cut by rung": {"type": "array", "items": {"$ref": "#/$defs/whole"}, "x-length": "rungs"}
+      }
+    },
+    "file_first_run": {
+      "type": "object",
+      "required": ["P15 point", "counts", "ladder"],
+      "additionalProperties": false,
+      "properties": {
+        "counts": {"type": "object", "additionalProperties": {"$ref": "#/$defs/first_counts"}},
+        "P15 point": {"anyOf": [{"type": "string", "pattern": "^([0-9]+/[1-9][0-9]*|[0-9]+(\\.[0-9]+)?)$"}, {"type": "null"}]},
+        "ladder": {"type": "object", "additionalProperties": {"$ref": "#/$defs/first_ladder"}}
+      }
+    }
+  }
+}
