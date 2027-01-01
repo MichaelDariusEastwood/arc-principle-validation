@@ -1,0 +1,131 @@
+study-ac, the corrector-class audit  ·  verification environment  ·  version 1.2, 27 September 2026
+
+How to verify this deposit, using only the files attached to this registration, and without
+running anything that touches a model, a network or a key.
+
+  python           3.9.6
+  platform         darwin
+  packages         the frozen analysis and the design-sensitivity arithmetic use the Python
+                   standard library alone. The collector, and the retrieval helper through it,
+                   use two pinned packages, both declared in requirements.txt
+                   (code/requirements.txt in the unit folder), to extract text
+                   from portable-document files, and nothing else: pypdf==5.1.0, and
+                   typing_extensions==4.12.2, which is pypdf's own dependency below Python 3.11
+                   and is pinned rather than left to a resolver, so it is installed on the
+                   verified environment above and not on Python 3.11 or later.
+
+  the interpreter  The pinned environment is built once, from the unit's folder, and every
+                   command of the run is given that interpreter rather than whatever python3
+                   resolves to:
+
+                       python3 -m venv .venv-ac
+                       .venv-ac/bin/python -m pip install -r code/requirements.txt
+                       .venv-ac/bin/python code/collector_ac.py ...
+
+                   The reader's steps below are written with python3 because they use the
+                   standard library alone and need no package. The collector writes the
+                   interpreter's own version and pypdf's into its start event, so the
+                   environment a run used is on the record and not merely intended, and its
+                   extraction of a portable-document file refuses unless pypdf is the pinned
+                   version 5.1.0.
+
+Steps.
+
+  1. Put every attached file in one directory and change into it. That flat directory is what
+     steps 2 and 3 need: the arithmetic script and the manifest check read no path of their own.
+     Anything that runs the collector, the retrieval helper or the analysis needs the unit's own
+     folder layout instead, because those three name attachments/ and code/ paths, as step 5
+     records of the rows file. A reader who only verifies does not need that layout; the author,
+     running the unit after approval, works in it throughout.
+
+  2. Reproduce the design sensitivity, which is arithmetic and not an experiment:
+
+         python3 study-ac-design-sensitivity-v1.1.py
+
+     Run it twice in separate shells and compare the two outputs: they must be identical,
+     because nothing in it derives from a clock, a seed or a network. The figures it prints
+     must equal the two tables in the registration's "Registered design sensitivity
+     (arithmetic)" section: the class-distribution table at N of 50, 80, 100 and 150, and the
+     decidability table at N of 50, 80, 100 and 120.
+
+     The script prints a second set of figures beside those tables: the exact-binomial powers
+     the registered decisions use, computed from the exact tail over the same thresholds, the
+     same one-sided alpha of 0.05 and the same alternatives. Those must equal the exact powers
+     the same section registers, which is how the deposit derives them rather than quoting
+     them:
+
+         class distribution   0.556 at 50, 0.753 at 80, 0.871 at 100, 0.963 at 150
+         decidability         0.616 at 50, 0.723 at 80, 0.876 at 100, 0.910 at 120
+
+     Both sets use the Python standard library alone, so this step needs no package and no
+     pinned interpreter.
+
+  3. Check the file set against the manifest, which is a bare list of one SHA-256 and one
+     file name per line, with no comment lines, so that the check runs clean:
+
+         shasum -a 256 -c study-ac-sha256-manifest-v1.1.txt
+
+     It covers all eighteen files of this deposit, each by its own name: the pasted-field
+     record, the five code files and the twelve attachments. It cannot carry its own hash, so
+     that is published beside it; the deposit manifest checked against the approvals register
+     pins all nineteen, this manifest included, and nothing in an approved manifest changes
+     afterwards. Five of the eighteen are the master's own frozen files, unchanged by this
+     freeze, with the SHA-256 each carries on the master's own branch:
+
+         corrector_classifier.py
+           8143052fe24230d3426a36d0ac87a63acd63e4d2d1ef3ce304f3b674effac8f0
+         study-ac-inventory-v1.0.md
+           82aaeb3a5d53934b7fd1d035599c839b774a30a108a86bfc3b1cc32994344c59
+         study-ac-protocol-v1.0.md
+           f0aa89f0d56e91098b2074f56bb35fc032c9e2576e7ef114cc5a11f37588d0de
+         randomisation.json
+           0192ea63c01dfed5baba07b5e0df81cb1282fa9a0d1604fac267fd7a3787a351
+         randomisation.sha256
+           19a8549b5b4457a737a64b117b9df41963fb17c7883121cb19d37d274698beee
+
+     If the code is uploaded as one archive rather than as five files, the per-file hashes
+     above remain the check of its contents, and the archive's own SHA-256 is recorded on the
+     approvals register beside it. Nothing is added to this manifest at upload: it is built
+     over the frozen bytes before the deposit, and a manifest whose SHA-256 is approved is not
+     changed afterwards.
+
+  4. Run the three fixture gates. These are the author's first run steps, after this
+     registration shows approved and public, and they are listed here so that a reader can
+     repeat them:
+
+         python3 corrector_classifier.py            eight assertions over seven fixtures
+         python3 analysis_ac.py --selftest          the verdict rules and the interval arithmetic
+         python3 collector_ac.py selftest           the quotation check, the windows, and the
+                                                    cap's pricing and projection arithmetic
+
+     The retrieval helper, retrieve_ac.py (code/retrieve_ac.py in the unit folder), carries no
+     fixture gate of its own: its
+     extraction, decoding and hashing are the collector's own functions, which the collector's
+     gate covers, and the helper's first action at run time is, in the unit's own folder and
+     under the pinned interpreter, because it is a run command and not a reader's step:
+
+         .venv-ac/bin/python code/retrieve_ac.py status --config run/collector-config.json
+
+     which must report that the candidate log, run/corpus/candidate-log.jsonl, is empty before any
+     document is fetched. status prints the number of events in that log and the log's own
+     SHA-256, or the words no log where the file does not exist, so that an empty log is
+     distinguishable from a log of failed fetches and rejections: the check is the printed count,
+     zero or no log, and not the absence of an error.
+
+     A failure at any of them stops the run. The defect is recorded in the append-only defect
+     log with its date, the defect, the difference and the reason it is a defect against the
+     registered text rather than a preference about the output, and no retrieved document
+     reaches a model until every gate passes.
+
+  5. Check that the registered analysis takes no option that can change a verdict. Its flags
+     are --selftest; --input, the analysis input the collector's merge writes; and
+     --unblind-token with --unblind-token-file, the path of the file the author supplies. The
+     literature-engagement record is read from the analysis input. No threshold, population,
+     count, floor or decision rule is reachable from the command line: the populations, the
+     technique grouping, the self-vendor rows and the exposed rows come from the rows file,
+     attachments/study-ac-p7-layer-v1.1.json, which the analysis reads from its registered
+     place in the unit folder and never from an option, and whose SHA-256 it prints beside its
+     result for comparison with this manifest.
+
+If any step disagrees with the registration, that disagreement is a defect under the
+registered code-defect protocol, and it is reported rather than corrected away.

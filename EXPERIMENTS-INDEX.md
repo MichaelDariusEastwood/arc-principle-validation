@@ -16,6 +16,7 @@
 | [`experiments/domain-validation__Foundational-and-Origin/`](experiments/domain-validation__Foundational-and-Origin/) | The ARC Principle and On the Origin of Scaling Laws | scripts that apply the dimensional relation and the composition classification across domains, their printed outputs and an evidence pack |
 | [`papers/Paper-VIII-The-Load-Bearing-Proof/experiments/`](papers/Paper-VIII-The-Load-Bearing-Proof/experiments/) | Paper VIII | its three experiments, the twelve run ledgers and the tests |
 | [`papers/Paper-X-Coupled-CoScaling-Correction/`](papers/Paper-X-Coupled-CoScaling-Correction/) | Paper X | the simulation harness, the real-model runs and the theorem check record |
+| [`experiments/unit-06-corrector-class-audit/`](experiments/unit-06-corrector-class-audit/) | Unit 06, a registered study unit: the corrector-class audit | the registration's 19 files, the code among them, with a guide to the record of its run; administratively incomplete, no verdict |
 | [`experiments/unit-82-corrector-panel-independence/`](experiments/unit-82-corrector-panel-independence/) | Unit 82, a registered study unit: a counted test of corrector-panel independence | the code that ran, as deposited on OSF before any data, with a guide to the record of its run |
 | [`experiments/unit-83-counted-p21/`](experiments/unit-83-counted-p21/) | Unit 83, a registered study unit: a counted test of in-loop correction with depth | its registered code, its original bench, the recovery amendment's source and a guide to the record of its run on OSF; start with its `READ-FIRST.md` |
 | [`experiments/unit-83b-counted-p21-three-providers/`](experiments/unit-83b-counted-p21-three-providers/) | Unit 83b, a registered study unit: the same counted test as Unit 83 on three providers | the code that ran, as deposited on OSF before any data, with a guide to the record of its run |
@@ -27,7 +28,7 @@
 
 - **A paper's own folder** under `papers/` holds its exports, its `results/` and its `figures/`. Only Papers VIII and X keep their experiments there. Where a paper's folder holds an `experiments/` folder with a note in it, the note links to the home above.
 - **Each experiment's evidence tier** is given in [`experiments/README.md`](experiments/README.md).
-- **The registered study units** have their registrations and results on OSF: Unit 06, the corrector-class audit (registration DOI 10.17605/OSF.IO/RV2B5, results DOI 10.17605/OSF.IO/4BPHG); Unit 83, a counted test of in-loop correction with depth (registration DOI 10.17605/OSF.IO/MN73W, results DOI 10.17605/OSF.IO/98HKR); Unit 82, a counted test of corrector-panel independence (registration DOI 10.17605/OSF.IO/JUFG4, results DOI 10.17605/OSF.IO/RTYXS); and Unit 83b, a second registered test of P21 (registration DOI 10.17605/OSF.IO/4HK32, results DOI 10.17605/OSF.IO/8WBQA). Two were registered on 17 December 2026 and have not yet run: Unit 06b, the corrector-class audit's second registered attempt (registration DOI 10.17605/OSF.IO/825TZ), and Unit 87, a counted test of persistence after capability training (registration DOI 10.17605/OSF.IO/ZFDJQ). The code of Units 82, 83 and 83b is also in this repository, in the homes above; that of Units 82 and 83b is a byte-for-byte copy of the code addenda on their own OSF components ([osf.io/cd42b](https://osf.io/cd42b/) and [osf.io/jnyq4](https://osf.io/jnyq4/)). The packages that will let another person run Units 82, 83 and 83b are not published yet; they are owed by 18 February 2027.
+- **The registered study units** have their registrations and results on OSF: Unit 06, the corrector-class audit (registration DOI 10.17605/OSF.IO/RV2B5, results DOI 10.17605/OSF.IO/4BPHG); Unit 83, a counted test of in-loop correction with depth (registration DOI 10.17605/OSF.IO/MN73W, results DOI 10.17605/OSF.IO/98HKR); Unit 82, a counted test of corrector-panel independence (registration DOI 10.17605/OSF.IO/JUFG4, results DOI 10.17605/OSF.IO/RTYXS); and Unit 83b, a second registered test of P21 (registration DOI 10.17605/OSF.IO/4HK32, results DOI 10.17605/OSF.IO/8WBQA). Two were registered on 17 December 2026 and have not yet run: Unit 06b, the corrector-class audit's second registered attempt (registration DOI 10.17605/OSF.IO/825TZ), and Unit 87, a counted test of persistence after capability training (registration DOI 10.17605/OSF.IO/ZFDJQ). The code of Units 06, 82, 83 and 83b is also in this repository, in the homes above; that of Units 82 and 83b is a byte-for-byte copy of the code addenda on their own OSF components ([osf.io/cd42b](https://osf.io/cd42b/) and [osf.io/jnyq4](https://osf.io/jnyq4/)). The packages that will let another person run Units 82, 83 and 83b are not published yet; they are owed by 18 February 2027.
 - **Superseded files are archived.** Superseded and duplicated files move to an `_archive/` or `archive/` folder beside them.
 
 ---
@@ -488,6 +489,29 @@ The five documents are plans of June 2026, kept as records; each opens with a no
 80 files, all listed.
 
 Where the result and its status are stated: `papers/Paper-X-Coupled-CoScaling-Correction/`, this folder: the paper's exports and its `README.md`.
+
+### `experiments/unit-06-corrector-class-audit/`: Unit 06, a registered study unit
+
+Unit 06 is the registered test of P7, the premise of the Eden Protocol, by a classification audit; it tests no law. The home holds the 19 files attached to its registration, byte for byte. One of its two runs could not start, so it issues no verdict. Its evidence tier in `experiments/README.md`: registered.
+
+- `README.md`: the folder's guide: what the run showed, what can be checked today and how.
+- `PROVENANCE.json`: the SHA-256, size and OSF address of each file.
+- `MANIFEST.sha256`: the SHA-256 of each file apart from itself and the guide.
+- `registered/OSF-PASTE-TEXT.md`: the registered text.
+- `registered/corrector_classifier.py`: the frozen class procedure.
+- `registered/collector_ac.py`: the collection program and its quotation check.
+- `registered/retrieve_ac.py`: the retrieval helper.
+- `registered/analysis_ac.py`: the frozen analysis.
+- `registered/study-ac-design-sensitivity-v1.1.py`: the arithmetic behind the sample sizes.
+- `registered/requirements.txt` and `registered/verification-environment.txt`: the pinned packages and how to check the deposit.
+- `registered/randomisation.json` and `registered/randomisation.sha256`: the frozen measurement order and its hash.
+- `registered/study-ac-inventory-v1.0.md`: the 120 mechanisms.
+- `registered/study-ac-p7-layer-v1.1.json` and `registered/study-ac-p7-layer-v1.1.md`: the rows P7 is read on.
+- `registered/study-ac-protocol-v1.0.md`, `registered/study-ac-endpoints-v1.0.md` and `registered/study-ac-retrieval-rule-v1.0.md`: the protocol, the endpoints and the retrieval rule.
+- `registered/study-ac-blinding-attestation-v1.0.md` and `registered/study-ac-exposure-2026-09-26-v1.0.md`: the blinding attestation and the record of what was known beforehand.
+- `registered/study-ac-sha256-manifest-v1.1.txt`: the SHA-256 of the other 18 files.
+
+22 files, all listed.
 
 ### `experiments/unit-82-corrector-panel-independence/`: Unit 82, a registered study unit
 
