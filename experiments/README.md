@@ -1,7 +1,7 @@
 # Experiments
 
 The experiments behind the programme's papers, with their code and recorded outputs, and the homes
-of the code of Units 82, 83 and 83b. The registered units' records are on OSF, and Papers VIII and X keep
+of the code of Units 06, 82, 83, 83b and 87. The registered units' records are on OSF, and Papers VIII and X keep
 their experiments in their own folders. This file is the map: what each folder is, which document it supports,
 and what its evidence is worth.
 
@@ -10,11 +10,10 @@ and what its evidence is worth.
 `<what-it-measures>__<the-document-it-supports>`
 
 The double underscore separates the two halves. A folder supporting more than one
-document names them together, as `Papers-IV-a-b-c-d` does. Seven folders carry no
+document names them together, as `Papers-IV-a-b-c-d` does. Eight folders carry no
 document suffix: `shared/` and `arc-scaling-lineage/`, which support no single
-document; `unit-06-corrector-class-audit/`,
-`unit-82-corrector-panel-independence/`, `unit-83-counted-p21/` and
-`unit-83b-counted-p21-three-providers/`, which each hold a registered study unit; and
+document; `unit-06-corrector-class-audit/`, `unit-82-corrector-panel-independence/`, `unit-83-counted-p21/`,
+`unit-83b-counted-p21-three-providers/` and `unit-87-code-addendum/`, which each hold a registered study unit; and
 `eden-lab-engine/`, which holds the engine that runs the registered study units from Unit 82 onwards.
 
 ## What a folder contains
@@ -49,6 +48,7 @@ names instead, so run those in a copy of their folder; the guides of Papers II a
 | `unit-82-corrector-panel-independence` | Unit 82, a registered study unit | a counted test of corrector-panel independence: the code that ran and a guide to the record of its run on OSF. P17 is refuted by the programme's own run, within the one panel of two that gave a reading (Unit 82), as an excess in joint misses not attributed to shared substrate. | registered |
 | `unit-83-counted-p21` | Unit 83, a registered study unit | a counted test of in-loop correction with depth: the registered code and a guide to the record of its run on OSF | registered |
 | `unit-83b-counted-p21-three-providers` | Unit 83b, a registered study unit | the same counted test as Unit 83 on three providers: the code that ran and a guide to the record of its run on OSF | registered |
+| `unit-87-code-addendum` | Unit 87, a registered study unit | whether a rule of conduct trained into a small model survives later skill training: the study's code and its check-it-yourself pack, published before its first run | registered, not yet run |
 
 ## Papers VIII and X keep their experiments with the paper
 
