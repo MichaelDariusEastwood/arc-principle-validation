@@ -1,28 +1,30 @@
-# The Hyperspace Recursive Intelligence Hypothesis: can Bayesian model comparison distinguish real cosmogenesis?
+# Recursive Creation: what would count as evidence that intelligence created a universe?
 
-**Version:** 4.2
-
-**Version date:** 2 November 2026
-
-**First published:** 26 October 2026
-
+**Version:** 4.3
+**Revised:** 31 December 2026
+**First published:** 2026-10-26
 **Author:** Michael Darius Eastwood
 
-Other fields; working paper. This conditional cosmological extension does not test or establish any of the ARC Theory's five laws. Physical feasibility, observer measures and external specialist review remain open.
+## Summary
 
-## Abstract
+From the abstract (version 4.3):
 
-How could a physical hypothesis of intelligent cosmogenesis become distinguishable from its rivals? This paper separates the Hyperspace Recursive Intelligence Hypothesis into real daughter-universe creation, multi-generation lineages and a stronger closed-cycle submodel. It combines channel-specific physics, Bayesian model comparison, observer weighting and branching processes. The observer-count limit is a conditional mixture identity, not a universal probability ceiling; a Poisson lineage has positive survival probability only under its stated stationarity and independence assumptions above unit mean offspring. The proposed discriminator is maker-selection beyond habitability, tested against life-only, natural-reproductive and technology-only alternatives with independently frozen factors. Initial order remains a candidate observation, but set containment does not determine its likelihood ratio. Five study specifications and seven failure conditions define what could reject each claim. No cosmological posterior, demonstrated creation channel or empirical validation is reported. The programme’s AI-alignment work and laws under test are separate: they neither require this extension nor establish it. Physical feasibility, observer measures and external specialist review remain open.
+> How could we tell whether an intelligence had created a universe? This paper separates the hypothesis that one did, HRIH, into real daughter-universe creation, multi-generation lineages and a stronger closed-cycle submodel. It combines channel-specific physics, Bayesian model comparison, observer weighting and branching processes. Counting observers sets no universal limit on the probability; the limit depends on the weights given to the models. A line of universes with independent, Poisson-distributed offspring can last only if each has more than one on average. The proposed discriminator is maker-selection beyond habitability, tested against life-only, natural-reproductive and technology-only alternatives with independently frozen factors. Initial order remains a candidate observation, but that makers need observers does not say which model it favours. Five study specifications and seven failure conditions define what could reject each claim. No cosmological posterior, demonstrated creation channel or empirical validation is reported. The programme’s AI-alignment work and laws under test are separate: they neither require this extension nor establish it. Physical feasibility, observer measures and external specialist review remain open.
 
-## Files and history
+## Status and changes
 
-- [PDF](HRIH-Bayesian-and-Physical-Research-Programme.pdf), the version of record.
-- [HTML](HRIH-Bayesian-and-Physical-Research-Programme.html), the paper's own full document export.
-- [Text](HRIH-Bayesian-and-Physical-Research-Programme.txt) and [citation](HRIH-Bayesian-and-Physical-Research-Programme.cff).
-- [LaTeX source package](HRIH-Bayesian-and-Physical-Research-Programme-latex-source.tar.gz), including the source needed to rebuild the paper.
-- [Canonical OSF DOI](https://doi.org/10.17605/OSF.IO/4PGVC). First-publication date and revision date are distinct. Earlier editions remain in file history.
-- [Designed paper page](https://www.michaeldariuseastwood.com/research/papers/hrih-research-programme.html).
+Working draft. Physical feasibility, observer measures and external specialist review remain open. Version 4.3, 31 December 2026; first published on OSF 26 October 2026; doi:10.17605/OSF.IO/4PGVC. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
-The full argument, proofs, study specifications and historical record are retained in the current paper and its lettered appendices. This edition corrects mathematical interpretations, separates hypotheses from evidence and reduces repetition. No new study or cosmological measurement is reported.
+The correction record is in the lettered appendices, and the text kept from earlier versions is in the companion file.
 
-The paper and its typesetting source are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This does not relicense programme study code, data or historical files.
+## Files and sources
+
+- [PDF](HRIH-Bayesian-and-Physical-Research-Programme.pdf)
+- [Document HTML](HRIH-Bayesian-and-Physical-Research-Programme.html)
+- [Text](HRIH-Bayesian-and-Physical-Research-Programme.txt)
+- [Citation metadata](HRIH-Bayesian-and-Physical-Research-Programme.cff)
+- [LaTeX source](HRIH-Bayesian-and-Physical-Research-Programme-latex-source.tar.gz)
+- [Record of earlier versions](HRIH-Bayesian-and-Physical-Research-Programme-record-of-earlier-versions.pdf), the companion file: also as [HTML](HRIH-Bayesian-and-Physical-Research-Programme-record-of-earlier-versions.html), [text](HRIH-Bayesian-and-Physical-Research-Programme-record-of-earlier-versions.txt) and [LaTeX source](HRIH-Bayesian-and-Physical-Research-Programme-record-of-earlier-versions-latex-source.tar.gz)
+- [OSF record](https://doi.org/10.17605/OSF.IO/4PGVC)
+
+The PDF here is byte for byte this version's file on OSF, which OSF's server dates: compare its SHA-256 in [`docs/paper-pdf-sha256sums.txt`](../../docs/paper-pdf-sha256sums.txt) with the one OSF shows. Stable filenames preserve earlier versions in file history. Written research is CC BY 4.0; separately identified code, data and source records retain their stated licences.

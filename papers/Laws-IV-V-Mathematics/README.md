@@ -1,23 +1,25 @@
 # The mathematics of Laws IV and V: when do installed values fade with training, and does building them in first change that?
 
-**Version:** 1.5
-**Revised:** 3 December 2026
+**Version:** 1.6
+**Revised:** 31 December 2026
 **First published:** 2026-10-03
 **Author:** Michael Darius Eastwood
 
 ## Summary
 
-From the abstract (version 1.5):
+From the abstract (version 1.6):
 
-> Does a property installed in an AI survive later capability training, and does correction built in first, or in each revision round, beat correction added later? If control is lost against our will, what a system carries decides what it does. The ARC Theory states two laws on them, registered on 15 October 2026, each a law under test. Law IV, the ARC Persistence Law, predicts that more than half of an externally installed gain is lost once later capability training without embedded correction matches the installing budget, and that one installed with correction embedded in training keeps a fraction larger by at least a tenth. Law V, the ARC Embedding Law, holds in two limbs that a corrector formed before the capability it corrects has the larger correction-leverage exponent and that in-round correction pulls away with depth from correcting the finished output. The report gives their mathematics: a persistence kernel never grows as horizon lengthens, paths multiply or tolerance tightens. Under stated premises, greedy acceptance and planning keep a property acceptable for a finite horizon, as does a planner whose margin exceeds its tolerance by over twice its scoring error. Neither reaches gradient-step training. In a minimal training model a gain decays at rates the later loss’s curvature sets; under later training of the same kind, one installed with the capability loss in the objective keeps at least as much as one added later. Minimal models of the two limbs show what tests must measure: in-round detection by depth beside the outside checker’s two rates, and an early corrector’s retention of coverage. It sets conditions for reading retained fractions, proves that under a gate the ratio interval and a signed contrast decide alike, and returns Law III, the ARC Ceiling, as a balance identity’s root. It measures nothing, proves nothing of real systems and states each law’s kill condition.
+> Does a property installed in an AI survive later capability training, and does correction built in first, or placed in each round of revision, do better than correction added later? If control is lost against our will, what a system still carries decides what it does. The ARC Theory states two laws on these questions, registered on 15 October 2026, each a law under test. Law IV, the ARC Persistence Law, predicts that more than half of an externally installed gain is lost once later capability training without embedded correction matches the installing budget, and that a gain installed with correction embedded in training keeps a fraction larger by at least a tenth. Law V, the ARC Embedding Law, holds that a corrector formed before the capability it corrects has the larger correction-leverage exponent, and that correction inside each round pulls away with depth from correction of the finished output. This report gives the two laws their mathematics. It states when a system that changes itself by an acceptance rule, or by planning, is certain to keep a property for a finite number of steps, and shows that neither result reaches training by gradient steps. In a small model of that training, a gain fades at rates set by the later loss’s curvature, and a gain installed together with the capability keeps at least as much as one added afterwards, when the later training is of the same kind. Small models of the ARC Embedding Law’s two limbs, on formation and on placement, show what their tests must measure. The report also says what a retained fraction needs before it can be read, and recovers Law III, the ARC Ceiling, as the root of a balance identity. It measures nothing, proves nothing about real systems, and states what would refute each law.
 
-From the paper (version 1.5):
+From The ARC Theory (version 7.16), on the status of Laws IV and V:
 
-> A report of the ARC Theory, the founding theory of Recursive Dynamics: it sets out the mathematics of Law IV, the ARC Persistence Law (register ARC-4, carried by P15 and P23), and Law V, the ARC Embedding Law (register ARC-5, carried by P12 and P21), both added on 24 September 2026 and registered as laws on 15 October 2026 in version 1.103 of the theory registration, each a law under test, their mathematics: conditional theorems with proofs, identities and kill conditions, a minimal training model for Law IV and two minimal models for Law V (the report’s own models; not registered), and fifteen questions, four of them settled by the registration and six more in part (Section 10).
+> Laws IV and V (the ARC Persistence Law and the ARC Embedding Law) were added on 24 September 2026 and registered as laws on 15 October 2026 in version 1.103, each a law under test; their mathematics is set out in their own report, at version 1.5 of 3 December 2026, as conditional theorems with proofs, identities and kill conditions.
+
+https://doi.org/10.17605/OSF.IO/GW5MX
 
 ## Status and changes
 
-Version 1.5 corrects Section 7.3; Appendix B lists every change and every version. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
+Version 1.6 adds the second registered test of P21, which did not decide it, the registration of P15’s first test, not yet run, and two outside results; no theorem or kill condition changes (Appendix B). Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
 The correction record is in the lettered appendices, and the text kept from earlier versions is in the companion file.
 

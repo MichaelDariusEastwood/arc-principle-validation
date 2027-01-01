@@ -76,6 +76,10 @@ Holds the runners that measure accuracy against sequential reasoning depth and a
 - `scripts/arc_validation_deepseek.py`: the same token budgets and sample counts as `scripts/arc_paper_ii_validation_v1_deepseek.py`, with the option of routing its calls through a shared gateway; writes the same file name.
 - `scripts/regenerate_figure_15.py`: redraws `figures/figure_15_complete_summary.png`, a figure Paper II has retired, from values written into the script.
 
+**Analysis (`analysis/`)**
+
+- `analysis/arc_paper_ii_shared_setting_check.py`: reads the stored counts of the March 2026 runs and calls no model; gives the exchanged, pooled and binomial estimates of Section 5.5.3 of the paper. Made after the runs; not registered.
+
 **Results (`results/`)**
 
 - `results/arc_paper_ii_deepseek.json`, `results/arc_paper_ii_gemini.json`, `results/arc_paper_ii_grok-4-fast.json`, `results/arc_paper_ii_groq-qwen3.json` and `results/arc_paper_ii_openai.json`: one file per subject model, written by `scripts/arc_paper_ii_validation_v2.py`; each records its problem counts by tier, its sequential and parallel runs and the exponents fitted to them.
@@ -88,7 +92,7 @@ Holds the runners that measure accuracy against sequential reasoning depth and a
 - `figures/figure_1_raw_data.png`, `figures/figure_2_scaling_loglog.png`, `figures/figure_3_sensitivity.png`, `figures/figure_4_alpha_comparison.png`, `figures/figure_5_error_reduction.png`, `figures/figure_6_alignment_taxonomy.png`, `figures/figure_7_cross_domain.png`, `figures/figure_8_equation.png`, `figures/figure_9_divergence.png`, `figures/figure_10_summary.png`, `figures/figure_11_experimental_data.png`, `figures/figure_12_combined_scaling.png`, `figures/figure_13_alpha_summary.png` and `figures/figure_14_form_vs_amount.png`: fourteen figure images; `experiments/README.md` describes a `figures/` folder as plots generated from `results/` where the document uses them, and no script in this folder writes these fourteen.
 - `figures/figure_15_complete_summary.png`: the figure that `scripts/regenerate_figure_15.py` writes.
 
-28 files, all listed.
+29 files, all listed.
 
 Where the result and its status are stated: `papers/Paper-II-Experimental-Validation/`.
 

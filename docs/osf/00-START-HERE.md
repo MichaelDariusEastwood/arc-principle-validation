@@ -33,7 +33,7 @@ The documents are grouped by area. The code folder is a folder of the public rep
 
 | Document | Type | DOI | Code on GitHub |
 |---|---|---|---|
-| Paper II · Blinded cross-family replication | Experimental paper | [10.17605/OSF.IO/8FJMA](https://doi.org/10.17605/OSF.IO/8FJMA) | [experiments/paper-ii-compute__Paper-II](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/paper-ii-compute__Paper-II) |
+| Paper II · Cross-family replication | Experimental paper | [10.17605/OSF.IO/8FJMA](https://doi.org/10.17605/OSF.IO/8FJMA) | [experiments/paper-ii-compute__Paper-II](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/paper-ii-compute__Paper-II) |
 | Paper IV.a · When an AI reasons longer, does its alignment improve, stall or decline? | Experimental paper | [10.17605/OSF.IO/MB9R6](https://doi.org/10.17605/OSF.IO/MB9R6) | [experiments/alignment-scaling__Papers-IV-a-b-c-d](https://github.com/MichaelDariusEastwood/arc-principle-validation/tree/main/experiments/alignment-scaling__Papers-IV-a-b-c-d) |
 | Paper IV.b · Do alignment gains level off as language models reason longer? | Experimental paper | [10.17605/OSF.IO/A7R56](https://doi.org/10.17605/OSF.IO/A7R56) | the same folder |
 | Paper IV.c · ARC-Align | Methods paper | [10.17605/OSF.IO/J3Q2E](https://doi.org/10.17605/OSF.IO/J3Q2E) | the same folder |
