@@ -21,6 +21,8 @@ https://doi.org/10.17605/OSF.IO/GW5MX
 
 Version 3.2 brings the synthesis up to the record of 31 December 2026: two registered runs of December 2026, one of them a refutation, the registration’s current version, and the order of the tests that follow. Internally source-checked and read in rendered form; not independent peer review. What each paper goes through before release is set out on the review page: https://www.michaeldariuseastwood.com/review/.
 
+The registered runs on P21 that this version reports: P21 is supported by the programme's own run on the access axis, family-dependent, with its mechanism axis not evaluable and a recovery rule amended mid-run (Unit 83), and was not decided by the second run, whose interval contained the registered tolerance and whose mechanism axis was unsupported (Unit 83b). Results: https://doi.org/10.17605/OSF.IO/98HKR (Unit 83) and https://doi.org/10.17605/OSF.IO/8WBQA (Unit 83b).
+
 The complete historical material and correction record remain in the lettered appendices.
 
 ## Files and sources
